@@ -1,0 +1,31 @@
+// Build-time policy for the synthetic route deployment, not an app route or Vercel hook.
+import {resolve,relative,isAbsolute,sep} from 'node:path';
+const inside=(root,path)=>{const rel=relative(root,path);return !!rel&&!isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+sep);};
+const fail=()=>{throw Error('MEDIA_TRACE_UNREVIEWED_PATH');};
+export function decoderDeploymentFiles({repository,project,artifact,assetPaths,files}){
+  repository=resolve(repository);project=resolve(project);artifact=resolve(artifact);
+  if(!inside(repository,project)||!inside(project,artifact))fail();
+  const assets=new Set(assetPaths.map(path=>{
+    if(isAbsolute(path)||path.includes('\\')||path.includes(':')||path.split('/').some(p=>!p||p==='..'||p==='.'))fail();
+    const file=resolve(artifact,path);if(!inside(artifact,file))fail();return file;
+  }));
+  const selected=new Set(),excluded=new Set(),server=resolve(project,'.next/server'),modules=resolve(repository,'node_modules');
+  for(const raw of files){
+    const file=resolve(raw);if(!inside(repository,file))fail();
+    if(inside(artifact,file)){if(!assets.has(file))fail();selected.add(file);continue;}
+    if(inside(project,file)){
+      if(inside(server,file)||file===resolve(project,'package.json'))selected.add(file);
+      else excluded.add(file); // No source/private files are part of the runtime contract.
+      continue;
+    }
+    if(file===resolve(repository,'package.json')){selected.add(file);continue;}
+    if(inside(modules,file)){
+      const path=relative(modules,file).split(sep);
+      if(path[0].startsWith('.')||path.some(part=>/^\.env(?:\.|$)/.test(part)))fail();
+      selected.add(file);continue;
+    }
+    fail();
+  }
+  if([...assets].some(file=>!selected.has(file)))throw Error('MEDIA_TRACE_ASSET_MISSING');
+  return {selected,excluded};
+}

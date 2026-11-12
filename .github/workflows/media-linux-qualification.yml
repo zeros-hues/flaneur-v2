@@ -1,0 +1,50 @@
+name: Synthetic Linux media qualification
+
+on:
+  push:
+    branches:
+      - 'codex/media-linux-qualification-20261112'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: ci/media-qualification
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Check out reviewed source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install locked dependencies with native optional packages
+        run: npm ci --include=optional --ignore-scripts --no-audit --no-fund
+      - name: Run synthetic Linux qualification
+        run: npm run media:validate-linux
+      - name: Publish metadata summary
+        if: success()
+        shell: bash
+        run: |
+          printf '%s\n' '### Synthetic Linux media qualification' '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat node_modules/.cache/flaneur/linux-qualification-results.json >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Show bounded synthetic diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          for log in node_modules/.cache/flaneur/linux-native-contracts.log node_modules/.cache/flaneur/linux-deployment.log; do
+            if [ -f "$log" ]; then
+              tail -n 60 "$log"
+            fi
+          done
