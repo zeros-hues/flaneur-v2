@@ -17,8 +17,8 @@ async function walk(dir){
  }
 }
 await walk(output);
-if(!functions||!decoderAssets||envFiles)throw Error('OUTPUT_INSPECTION_FAILED');
 const summary={platform:process.platform,node:process.versions.node,functions,files,links,environmentFiles:envFiles,decoderAssets,
   reviewedAllowlist:false,releaseGatePassed:false,realImages:0,databaseAccess:false,providerCalls:0};
-await writeFile(join(cache,'vercel-linux-output-summary.json'),JSON.stringify(summary,null,2)+'\n');
 console.log(JSON.stringify(summary));
+if(!functions||!decoderAssets||envFiles)throw Error('OUTPUT_INSPECTION_FAILED');
+await writeFile(join(cache,'vercel-linux-output-summary.json'),JSON.stringify(summary,null,2)+'\n');
