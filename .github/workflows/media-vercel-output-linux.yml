@@ -29,7 +29,7 @@ jobs:
       - name: Install public locked fixture dependencies
         run: npm ci --include=optional --ignore-scripts --no-audit --no-fund
       - name: Validate final-output verifier
-        run: node --test scripts/visual-context/vercel-output-gate.test.mjs
+        run: node --test scripts/visual-context/vercel-output-gate.test.mjs scripts/visual-context/inspect-output-links.test.mjs
       - name: Prepare synthetic project and local-only settings
         run: |
           node scripts/visual-context/prepare-vercel-smoke.mjs
