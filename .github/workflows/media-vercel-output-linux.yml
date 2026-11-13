@@ -34,12 +34,21 @@ jobs:
         run: |
           node scripts/visual-context/prepare-vercel-smoke.mjs
           node scripts/visual-context/prepare-vercel-linux-build.mjs
+          project=$(node -p "require('./node_modules/.cache/flaneur/vercel-smoke-current.json').directory")
+          cp -R "$project" "$RUNNER_TEMP/flaneur-vercel-control"
       - name: Build Vercel output without account credentials
         run: |
           project=$(node -p "require('./node_modules/.cache/flaneur/vercel-smoke-current.json').directory")
           cd "$project"
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           npm exec --yes --package=vercel@65.15.0 -- vercel build --prod
+      - name: Build control outside node_modules
+        run: |
+          cd "$RUNNER_TEMP/flaneur-vercel-control"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm exec --yes --package=vercel@65.15.0 -- vercel build --prod
+      - name: Compare synthetic build contexts
+        run: node scripts/visual-context/compare-vercel-build-context.mjs
       - name: Inspect function output metadata
         run: node scripts/visual-context/inspect-vercel-linux-output.mjs
       - name: Publish synthetic metadata only

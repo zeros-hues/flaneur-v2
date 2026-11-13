@@ -28,5 +28,8 @@ export async function inspectVercelLayout(projectPath){
    try{await lstat(file);}catch(error){if(error.code==='ENOENT')tracedDecoderMissing++;else throw error;}
   }
  }
- return {functionsPaths:paths.sort((a,b)=>a.path.localeCompare(b.path)),tracedDecoderAssets,tracedDecoderMissing,tracedOutside};
+ const config=JSON.parse(await readFile(join(outputReal,'api/probe.func/.vc-config.json'),'utf8'));
+ const safeValue=value=>typeof value==='string'&&/^[A-Za-z0-9_./-]{1,200}$/.test(value)?value:null;
+ return {functionsPaths:paths.sort((a,b)=>a.path.localeCompare(b.path)),tracedDecoderAssets,tracedDecoderMissing,tracedOutside,
+  probeConfig:{runtime:safeValue(config.runtime),handler:safeValue(config.handler),launcherType:safeValue(config.launcherType)}};
 }
