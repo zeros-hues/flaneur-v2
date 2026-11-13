@@ -1,0 +1,30 @@
+{
+  "name": "flaneur-v2",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "media:package": "node scripts/visual-context/package-decoder.mjs",
+    "media:validate-deployment": "node scripts/visual-context/decoder-deployment.mjs",
+    "media:validate-linux": "node scripts/visual-context/qualify-linux.mjs"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.3",
+    "linkedom": "^0.18.13",
+    "next": "^16.3.6",
+    "postgres": "^3.4.9",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "sharp": "0.35.4",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.0",
+    "@types/node": "^26.6.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "adm-zip": "^0.6.1",
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
