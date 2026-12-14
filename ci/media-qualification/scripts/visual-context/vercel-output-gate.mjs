@@ -62,8 +62,8 @@ export async function verifyVercelFunction({functionRoot,files,repoRoot}){
       for(const [bundlePath,sourcePath] of entries){
         if(!validPath(bundlePath)||!validPath(sourcePath))fail('VERCEL_OUTPUT_PATH_INVALID');
         if(seen.has(bundlePath))fail('VERCEL_OUTPUT_DUPLICATE_ENTRY');
-        if(ignoreText&&ignoresPathByVercelIgnore(ignoreText,sourcePath))fail('VERCEL_OUTPUT_VERCELIGNORE_COLLISION');
         if(!expected.has(bundlePath))fail('VERCEL_OUTPUT_UNREVIEWED_FILE');
+        if(ignoreText&&ignoresPathByVercelIgnore(ignoreText,sourcePath))fail('VERCEL_OUTPUT_VERCELIGNORE_COLLISION');
         const actual=await assertNoSymlinkComponents(repo,sourcePath);
         const hash=createHash('sha256').update(await readFile(actual)).digest('hex');
         if(hash!==expected.get(bundlePath))fail('VERCEL_OUTPUT_HASH_MISMATCH');

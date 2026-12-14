@@ -49,4 +49,15 @@ test('inspects filePathMap references, env sentinels, escapes and vercelignore c
  assert.equal(result.filePathMapEnvFiles,1);
  assert.equal(result.probeRouteFound,true);
  assert.equal(result.vercelIgnoreDecoderCollision,true);
+ // Anchored /node_modules/ and /.next/ do not collide with nested decoder-runtime/package/node_modules/.
+ await writeFile(join(root,'.vercelignore'),'/node_modules/\n/.next/\n/.git/\n.env*\n');
+ await writeFile(join(func,'.vc-config.json'),JSON.stringify({
+  runtime:'nodejs22.x',handler:'___next_launcher.cjs',launcherType:'Nodejs',
+  filePathMap:{
+   '.next/server/app/api/probe/route.js':'.next/server/app/api/probe/route.js',
+   'decoder-runtime/package/node_modules/sharp/package.json':'decoder-runtime/package/node_modules/sharp/package.json',
+  },
+ }));
+ const clean=await inspectVercelLayout(root);
+ assert.equal(clean.vercelIgnoreDecoderCollision,false);
 });
