@@ -1,5 +1,16 @@
 # Milestone D.1 current checkpoint
 
+Default-off production packaging boundary implemented, 2026-12-14:
+root `next.config.mjs`, shared `lib/media/packaging-config.mjs`, anchored root
+`.vercelignore`, `.gitignore` (`decoder-runtime/`), `npm run media:stage-app`, and
+`npm run media:verify-traces` are implemented and verified. Ordinary `npm run build`
+remains default-off; `npm run media:verify-traces` confirms all `37` `.nft.json` traces
+(`3,978` entries) have `0` `.env`, escaping, missing, `lib/media`, or `decoder-runtime`
+entries; `npm run media:validate-deployment` reuses `buildNextMediaConfig` and passes
+`5/5` raw-trace checks (`228/228`). Live media routes, permanent media DDL, and shipping
+extension acquisition remain off. See
+[production packaging review](VISUAL_CONTEXT_PRODUCTION_TRACE_REVIEW.md).
+
 Linux Vercel Build Output CI passed & `main` synced, 2026-12-14:
 [Linux run 49338661902](https://github.com/zeros-hues/flaneur-v2/actions/runs/49338661902)
 on Ubuntu 24.04 / Node `22.23.5` (`codex/media-vercel-output-20261113` at `48f3bf4`, zero

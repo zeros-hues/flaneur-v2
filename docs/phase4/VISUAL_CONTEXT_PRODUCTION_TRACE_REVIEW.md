@@ -1,5 +1,25 @@
 # Production trace and disabled-composition review
 
+Default-off production packaging boundary implemented, 2026-12-14:
+- Added shared build config [lib/media/packaging-config.mjs](../../lib/media/packaging-config.mjs)
+  and root [next.config.mjs](../../next.config.mjs), defaulting `FLANEUR_STAGE_MEDIA_DECODER`
+  to off so ordinary builds trace zero decoder assets while excluding `.env*`, `docs/`,
+  `design-reference/`, `extension/`, `scripts/`, and `.github/` globally.
+- Added anchored root [.vercelignore](../../.vercelignore) (`/node_modules/`, `/.next/`,
+  `/.git/`) and ignored `decoder-runtime/` in [.gitignore](../../.gitignore).
+- Added opt-in decoder staging ([stage-app-decoder.mjs](../../scripts/visual-context/stage-app-decoder.mjs),
+  `npm run media:stage-app`) and fail-closed `.next/server` trace verification
+  ([verify-app-traces.mjs](../../scripts/visual-context/verify-app-traces.mjs),
+  `npm run media:verify-traces`), plus [app-packaging.test.mjs](../../scripts/visual-context/app-packaging.test.mjs).
+- Verified locally: full `npm run build` with `next.config.mjs` succeeds across all 37
+  routes; `npm run media:verify-traces` verifies all `37` `.nft.json` files (`24` API
+  routes, `3,978` trace entries) with `0` `.env`, escaping, missing, `lib/media`, or
+  `decoder-runtime` entries; `npm run media:validate-deployment` reuses the same
+  `buildNextMediaConfig` helper and passes `5/5` checks (`228/228` raw traced/deployed
+  files, `0` excluded project/private files).
+- Live media routes, capture enrollment window, permanent media DDL (`snapshot_media_v1.sql`),
+  and shipping extension media acquisition remain disabled/unconnected.
+
 2026-11-13. This review follows the successful isolated Vercel decoder probe.
 It is read-only with respect to the application, database, providers, and
 deployments. It does not activate selected-image capture.

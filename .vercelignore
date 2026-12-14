@@ -1,0 +1,16 @@
+# Anchor root ignores with leading / so nested decoder-runtime/package/node_modules/
+# is never dropped during Vercel CLI's prebuilt filePathMap upload.
+/node_modules/
+/.next/
+/.git/
+/.github/
+/docs/
+/design-reference/
+/scripts/
+/extension/dist/
+/extension/dev-dist/
+.env
+.env*
+.env*.local
+.env.owner-setup.lock
+*.tsbuildinfo

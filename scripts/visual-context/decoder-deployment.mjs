@@ -11,6 +11,7 @@ import {build} from 'esbuild';
 import sharp from 'sharp';
 import {stageDecoderPackage} from './package-decoder.mjs';
 import {decoderDeploymentFiles,assertDecoderDeploymentTrace} from './deployment-trace.mjs';
+import {buildNextMediaConfig} from '../../lib/media/packaging-config.mjs';
 if(process.argv.length!==2&&!(process.argv.length===3&&process.argv[2]==='--webpack'))throw Error('DECODER_DEPLOY_ARGUMENTS_INVALID');
 const bundler=process.argv[2]==='--webpack'?'webpack':'turbopack';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..'),require=createRequire(join(root,'package.json'));
@@ -69,9 +70,9 @@ export async function POST(){
 }`);
   await writeFile(join(project,'app/api/control/route.js'),"export function GET(){return Response.json({synthetic:true})}");
   await writeFile(join(project,'next.config.mjs'),`export default ${JSON.stringify({
-    outputFileTracingRoot:root,turbopack:{root},
-    outputFileTracingIncludes:{'/api/synthetic-decoder':['./decoder-runtime/package/**/*']},
-    outputFileTracingExcludes:{'/api/synthetic-decoder':['./private/**/*','./app/**/*','./decoder-parent.mjs','./next.config.mjs','./.env*']},
+    ...buildNextMediaConfig({
+      root,stageMediaDecoder:true,mediaRoute:'/api/synthetic-decoder',includeBinding:false,
+    }),
     experimental:{cpus:1},
   })};\n`);
   stage='next-build';console.log(JSON.stringify({stage,status:'running',productionApp:false}));
