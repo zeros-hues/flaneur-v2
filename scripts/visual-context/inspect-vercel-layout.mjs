@@ -14,11 +14,13 @@ export function ignoresPathByVercelIgnore(ignoreText,posixRel){
  let ignored=false;
  for(const rawLine of ignoreText.split(/\r?\n/)){
   const line=rawLine.trim();if(!line||line.startsWith('#'))continue;
-  const negated=line.startsWith('!');let rule=(negated?line.slice(1):line).replace(/^\.\//,'').replace(/^\/+/,'');
+  const negated=line.startsWith('!');let rule=(negated?line.slice(1):line).replace(/^\.\//,'');
+  const anchored=rule.startsWith('/');if(anchored)rule=rule.replace(/^\/+/,'');
   const dirOnly=rule.endsWith('/');if(dirOnly)rule=rule.slice(0,-1);
   if(!rule)continue;
-  const matches=rule.includes('*')?new RegExp('^'+rule.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*\*/g,'.*').replace(/\*/g,'[^/]*')+'(?:/.*)?$').test(posixRel):
-   posixRel===rule||posixRel.startsWith(rule+'/')||(!rule.includes('/')&&posixRel.split('/').includes(rule));
+  const hasSlash=anchored||rule.includes('/');
+  const matches=rule.includes('*')?new RegExp((hasSlash?'^':'(?:^|/)')+rule.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*\*/g,'.*').replace(/\*/g,'[^/]*')+'(?:/.*)?$').test(posixRel):
+   posixRel===rule||posixRel.startsWith(rule+'/')||(!hasSlash&&posixRel.split('/').includes(rule));
   if(matches)ignored=!negated;
  }
  return ignored;

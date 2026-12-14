@@ -80,9 +80,9 @@ await put('next.config.mjs',`export default {
 };\n`);
 await put('vercel.json',JSON.stringify({framework:'nextjs',buildCommand:'npm run build',installCommand:'npm ci --include=dev --include=optional --ignore-scripts --no-audit --no-fund'},null,2)+'\n');
 await put('.gitignore','node_modules/\n.next/\ndecoder-runtime/\ndecoder-parent.mjs\n.vercel/\n.env*\n');
-// Do not ignore decoder-runtime/ in .vercelignore: Vercel CLI's prebuilt filePathMap
-// upload excludes non-exempt .vercelignore matches (only node_modules and .next are exempt).
-await put('.vercelignore','node_modules/\n.next/\n.git/\n.env*\n');
+// Anchor root ignores with leading / so nested decoder-runtime/package/node_modules/
+// is not matched by .vercelignore during Vercel CLI's prebuilt filePathMap upload.
+await put('.vercelignore','/node_modules/\n/.next/\n/.git/\n.env*\n');
 const lock=JSON.parse(await readFile(join(root,'package-lock.json'),'utf8'));
 const dependencies=Object.fromEntries(['next','react','react-dom','sharp','zod'].map(name=>[name,lock.packages['node_modules/'+name].version]));
 const devDependencies={esbuild:lock.packages['node_modules/esbuild'].version};
