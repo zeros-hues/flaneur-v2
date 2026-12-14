@@ -2,6 +2,27 @@
 import {readFile,readdir,lstat,realpath} from 'node:fs/promises';
 import {resolve,join,dirname,relative,isAbsolute,sep} from 'node:path';
 const inside=(root,path)=>{const r=relative(root,path);return r===''||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep));};
+const ENV_SEGMENT=/^\.env(?:\.|$)/;
+// Matches @vercel/cli-support buildFileTree2 FILEPATHMAP_VERCELIGNORE_EXCEPTIONS.
+const VERCELIGNORE_EXCEPTIONS=['node_modules','.next','.yarn/cache','.pnp','.venv','venv','__pycache__','target'];
+function isVercelIgnoreExempt(posixRel){
+ const first=posixRel.split('/')[0];
+ return VERCELIGNORE_EXCEPTIONS.some(ex=>posixRel===ex||posixRel.startsWith(ex+'/')||(ex==='.pnp'&&first.startsWith('.pnp')));
+}
+export function ignoresPathByVercelIgnore(ignoreText,posixRel){
+ if(isVercelIgnoreExempt(posixRel))return false;
+ let ignored=false;
+ for(const rawLine of ignoreText.split(/\r?\n/)){
+  const line=rawLine.trim();if(!line||line.startsWith('#'))continue;
+  const negated=line.startsWith('!');let rule=(negated?line.slice(1):line).replace(/^\.\//,'').replace(/^\/+/,'');
+  const dirOnly=rule.endsWith('/');if(dirOnly)rule=rule.slice(0,-1);
+  if(!rule)continue;
+  const matches=rule.includes('*')?new RegExp('^'+rule.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*\*/g,'.*').replace(/\*/g,'[^/]*')+'(?:/.*)?$').test(posixRel):
+   posixRel===rule||posixRel.startsWith(rule+'/')||(!rule.includes('/')&&posixRel.split('/').includes(rule));
+  if(matches)ignored=!negated;
+ }
+ return ignored;
+}
 export async function inspectVercelLayout(projectPath){
  const project=await realpath(resolve(projectPath)),output=join(project,'.vercel/output/functions');
  const outputReal=await realpath(output);if(!inside(project,outputReal))throw Error('LAYOUT_OUTPUT_ESCAPE');
@@ -9,7 +30,7 @@ export async function inspectVercelLayout(projectPath){
  async function walk(dir){
   for(const entry of await readdir(dir,{withFileTypes:true})){
    const p=join(dir,entry.name),s=await lstat(p),rel=relative(outputReal,p).split(sep).join('/');
-   if(rel.split('/').some(part=>/^\.env(?:\.|$)/.test(part)))continue;
+   if(rel.split('/').some(part=>ENV_SEGMENT.test(part)))continue;
    if(s.isSymbolicLink()){paths.push({path:rel,type:'link'});continue;}
    if(s.isDirectory()){paths.push({path:rel,type:'directory'});await walk(p);}
    else if(s.isFile())paths.push({path:rel,type:'file'});else throw Error('LAYOUT_ENTRY_INVALID');
@@ -30,6 +51,27 @@ export async function inspectVercelLayout(projectPath){
  }
  const config=JSON.parse(await readFile(join(outputReal,'api/probe.func/.vc-config.json'),'utf8'));
  const safeValue=value=>typeof value==='string'&&/^[A-Za-z0-9_./-]{1,200}$/.test(value)?value:null;
+ let ignoreText=null;
+ try{ignoreText=await readFile(join(project,'.vercelignore'),'utf8');}catch(error){if(error.code!=='ENOENT')throw error;}
+ const mapEntries=config.filePathMap&&typeof config.filePathMap==='object'&&!Array.isArray(config.filePathMap)?Object.entries(config.filePathMap):[];
+ let filePathMapDecoderAssets=0,filePathMapDecoderMissing=0,filePathMapOutside=0,filePathMapEnvFiles=0,filePathMapRouteFound=false,vercelIgnoreDecoderCollision=false;
+ for(const [bundlePath,sourcePath] of mapEntries){
+  if(typeof sourcePath!=='string'){filePathMapOutside++;continue;}
+  if(bundlePath.split('/').some(part=>ENV_SEGMENT.test(part))||sourcePath.split(/[\\/]/).some(part=>ENV_SEGMENT.test(part)))filePathMapEnvFiles++;
+  const target=resolve(project,sourcePath);
+  if(!inside(project,target)){filePathMapOutside++;continue;}
+  const relPosix=relative(project,target).split(sep).join('/');
+  if(relPosix.endsWith('.next/server/app/api/probe/route.js')||bundlePath.endsWith('.next/server/app/api/probe/route.js'))filePathMapRouteFound=true;
+  if(relPosix.split('/').includes('decoder-runtime')){
+   filePathMapDecoderAssets++;
+   if(ignoreText&&ignoresPathByVercelIgnore(ignoreText,relPosix))vercelIgnoreDecoderCollision=true;
+   try{await lstat(target);}catch(error){if(error.code==='ENOENT')filePathMapDecoderMissing++;else throw error;}
+  }
+ }
+ const materializedRouteFound=paths.some(x=>x.type==='file'&&x.path.startsWith('api/probe.func/')&&x.path.endsWith('.next/server/app/api/probe/route.js'));
  return {functionsPaths:paths.sort((a,b)=>a.path.localeCompare(b.path)),tracedDecoderAssets,tracedDecoderMissing,tracedOutside,
+  packagingMode:mapEntries.length?'filePathMap':'standalone',
+  filePathMapCount:mapEntries.length,filePathMapDecoderAssets,filePathMapDecoderMissing,filePathMapOutside,filePathMapEnvFiles,
+  probeRouteFound:materializedRouteFound||filePathMapRouteFound,vercelIgnoreDecoderCollision,
   probeConfig:{runtime:safeValue(config.runtime),handler:safeValue(config.handler),launcherType:safeValue(config.launcherType)}};
 }

@@ -1,5 +1,32 @@
 # Synthetic Vercel-output Linux CI preparation
 
+Root cause resolved locally, 2026-12-14: inspecting cached `@vercel/cli-support@65.15.0`
+(`writeLambda` / `filesWithoutFsRefs2`) established why the 2026-11-13 Linux runs
+(`43351078626` and `43350656807`) showed only `___next_launcher.cjs`, `.vc-config.json`,
+and three `.next` manifests in `api/probe.func` while the route trace listed 135 existing
+`decoder-runtime` paths:
+1. Both builds in the published `9f70ea5` workflow ran `vercel build --prod` without
+   `--standalone`. By default (`standalone = false`), Vercel CLI writes only `FileBlob`
+   entries into `.func/` and stores every `FileFsRef` (compiled route, `node_modules`,
+   and traced `decoder-runtime` files) by reference inside `.vc-config.json`'s `filePathMap`.
+2. In `buildFileTree2` (`vercel deploy --prebuilt`), `.vercelignore` excludes non-exempt
+   `filePathMap` entries (only `node_modules`, `.next`, `.yarn/cache`, `.pnp*`, `.venv`,
+   `venv`, `__pycache__`, and `/target` are exempt). Previously `prepare-vercel-smoke.mjs`
+   ignored `decoder-runtime/` in `.vercelignore`, which would drop traced decoder assets
+   on prebuilt deploys.
+3. Next.js `outputFileTracingExcludes` was previously unset, leaving project source/private
+   files in the raw `.nft.json` trace.
+
+Local fixes implemented and verified: `inspect-vercel-layout.mjs`, `vercel-output-gate.mjs`,
+and `inspect-vercel-linux-output.mjs` now inspect and fail-closed verify both materialized
+(`--standalone`) and `filePathMap` entries plus `.vercelignore` collisions;
+`prepare-vercel-smoke.mjs` removes `decoder-runtime/` from `.vercelignore` and adds
+`outputFileTracingExcludes`; `decoder-deployment.mjs` now enforces `outputFileTracingExcludes`
+and passes `assertDecoderDeploymentTrace` on the raw unfiltered Next.js 16.3.6 Turbopack
+route trace (`228` traced / `228` deployed, `0` excluded project/private files, 5/5 checks).
+Linux Actions CI has not yet been republished or rerun with these updates; live app routes,
+permanent media DDL, and deployment activation remain off.
+
 Paired build-context result, 2026-11-13: owner approved the four-file update at
 commit `9f70ea590e1804d858a77daeff78bd00db8b6524`. Exactly the approved files
 changed, main remained `fcfcbdf8ae5037e02ac4e94e321272bdc4de6683`, and there

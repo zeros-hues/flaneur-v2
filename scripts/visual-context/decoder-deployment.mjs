@@ -69,7 +69,9 @@ export async function POST(){
 }`);
   await writeFile(join(project,'app/api/control/route.js'),"export function GET(){return Response.json({synthetic:true})}");
   await writeFile(join(project,'next.config.mjs'),`export default ${JSON.stringify({
-    outputFileTracingRoot:root,turbopack:{root},outputFileTracingIncludes:{'/api/synthetic-decoder':['./decoder-runtime/package/**/*']},
+    outputFileTracingRoot:root,turbopack:{root},
+    outputFileTracingIncludes:{'/api/synthetic-decoder':['./decoder-runtime/package/**/*']},
+    outputFileTracingExcludes:{'/api/synthetic-decoder':['./private/**/*','./app/**/*','./decoder-parent.mjs','./next.config.mjs','./.env*']},
     experimental:{cpus:1},
   })};\n`);
   stage='next-build';console.log(JSON.stringify({stage,status:'running',productionApp:false}));
@@ -85,12 +87,13 @@ export async function POST(){
   });
   const projection=decoderDeploymentFiles({repository:root,project,artifact:artifact.directory,
     assetPaths:['decoder-manifest.json',...manifest.files.map(item=>item.path)],files});
-  await check('explicit deployment manifest omits unrelated private files and source',async()=>{
+  await check('raw Next route trace passes strict deployment gate with zero excluded private/source files',async()=>{
     const boundary={repository:root,project,artifact:artifact.directory,
       assetPaths:['decoder-manifest.json',...manifest.files.map(item=>item.path)]};
     assert.throws(()=>assertDecoderDeploymentTrace({...boundary,files:[...files,join(privateRoot,'unrelated.txt')]}),/MEDIA_TRACE_PRIVATE_OR_SOURCE_INCLUDED/);
-    if(projection.excluded.size)assert.throws(()=>assertDecoderDeploymentTrace({...boundary,files}),/MEDIA_TRACE_PRIVATE_OR_SOURCE_INCLUDED/);
-    assert.deepEqual(assertDecoderDeploymentTrace({...boundary,files:projection.selected}),projection.selected);
+    assert.throws(()=>assertDecoderDeploymentTrace({...boundary,files:[...files,join(privateRoot,'unrelated','.env')]}),/MEDIA_TRACE_PRIVATE_OR_SOURCE_INCLUDED/);
+    assert.equal(projection.excluded.size,0,`unexpected raw trace exclusions: ${[...projection.excluded].join(', ')}`);
+    assert.deepEqual(assertDecoderDeploymentTrace({...boundary,files}),projection.selected);
     assert.equal(projection.selected.has(join(privateRoot,'unrelated.txt')),false);
     assert.equal(projection.selected.has(join(privateRoot,'unrelated','.env')),false);
     const control=join(project,'.next/server/app/api/control/route.js');

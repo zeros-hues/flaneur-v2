@@ -71,10 +71,18 @@ const bundled=await build({entryPoints:['lib/media/decoder-package.ts'],bundle:t
 await writeFile(resolve(root,'decoder-parent.mjs'),bundled.outputFiles[0].contents);
 console.log(JSON.stringify({stage:'synthetic-host-build',platform:process.platform,nodeAbi:process.versions.modules,files:artifact.fileCount,artifactManifestHash:artifact.manifestHash}));
 `);
-await put('next.config.mjs',"export default {outputFileTracingRoot:process.cwd(),turbopack:{root:process.cwd()},outputFileTracingIncludes:{'/api/probe':['./decoder-runtime/**/*']},experimental:{cpus:1}};\n");
+await put('next.config.mjs',`export default {
+  outputFileTracingRoot: process.cwd(),
+  turbopack: { root: process.cwd() },
+  outputFileTracingIncludes: { '/api/probe': ['./decoder-runtime/package/**/*', './decoder-runtime/binding.json'] },
+  outputFileTracingExcludes: { '/api/probe': ['./app/**/*', './lib/**/*', './scripts/**/*', './build-smoke.mjs', './decoder-parent.mjs', './next.config.mjs', './package-lock.json', './vercel.json', './probe-fixtures.json', './probe-policy.json', './.env*'] },
+  experimental: { cpus: 1 },
+};\n`);
 await put('vercel.json',JSON.stringify({framework:'nextjs',buildCommand:'npm run build',installCommand:'npm ci --include=dev --include=optional --ignore-scripts --no-audit --no-fund'},null,2)+'\n');
 await put('.gitignore','node_modules/\n.next/\ndecoder-runtime/\ndecoder-parent.mjs\n.vercel/\n.env*\n');
-await put('.vercelignore','node_modules/\n.next/\ndecoder-runtime/\ndecoder-parent.mjs\n.git/\n.env*\n');
+// Do not ignore decoder-runtime/ in .vercelignore: Vercel CLI's prebuilt filePathMap
+// upload excludes non-exempt .vercelignore matches (only node_modules and .next are exempt).
+await put('.vercelignore','node_modules/\n.next/\n.git/\n.env*\n');
 const lock=JSON.parse(await readFile(join(root,'package-lock.json'),'utf8'));
 const dependencies=Object.fromEntries(['next','react','react-dom','sharp','zod'].map(name=>[name,lock.packages['node_modules/'+name].version]));
 const devDependencies={esbuild:lock.packages['node_modules/esbuild'].version};

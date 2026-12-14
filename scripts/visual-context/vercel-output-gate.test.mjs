@@ -42,3 +42,42 @@ test('rejects symlinks inside a function',async t=>{
   try{await assert.rejects(verifyVercelFunction(f),/VERCEL_OUTPUT_SYMLINK/);}
   finally{await unlink(alias);}
 });
+test('verifies filePathMap references fail-closed and rejects unreviewed entries or vercelignore collisions',async t=>{
+  const cache=resolve('node_modules/.cache/flaneur');await mkdir(cache,{recursive:true});
+  const repo=await mkdtemp(join(cache,'vercel-output-map-test-'));
+  const func=join(repo,'.vercel/output/functions/api/probe.func');
+  t.after(async()=>{if(repo.startsWith(join(cache,'vercel-output-map-test-')))await rm(repo,{recursive:true,force:true});});
+  await mkdir(func,{recursive:true});
+  await mkdir(join(repo,'decoder-runtime/package'),{recursive:true});
+  await mkdir(join(repo,'.next/server/app/api/probe'),{recursive:true});
+  const worker='synthetic worker',route='synthetic route',launcher='synthetic launcher';
+  await writeFile(join(repo,'decoder-runtime/package/worker.js'),worker);
+  await writeFile(join(repo,'.next/server/app/api/probe/route.js'),route);
+  await writeFile(join(func,'___next_launcher.cjs'),launcher);
+  const cfg=JSON.stringify({runtime:'nodejs22.x',handler:'___next_launcher.cjs',filePathMap:{
+    '.next/server/app/api/probe/route.js':'.next/server/app/api/probe/route.js',
+    'decoder-runtime/package/worker.js':'decoder-runtime/package/worker.js',
+  }});
+  await writeFile(join(func,'.vc-config.json'),cfg);
+  const files=[
+    {path:'.vc-config.json',sha256:sha(cfg)},
+    {path:'___next_launcher.cjs',sha256:sha(launcher)},
+    {path:'.next/server/app/api/probe/route.js',sha256:sha(route)},
+    {path:'decoder-runtime/package/worker.js',sha256:sha(worker)},
+  ];
+  await assert.rejects(verifyVercelFunction({functionRoot:func,files}),/VERCEL_OUTPUT_FILEPATHMAP_UNVERIFIED/);
+  assert.deepEqual(await verifyVercelFunction({functionRoot:func,repoRoot:repo,files}),{filesVerified:4});
+  // .vercelignore colliding with non-exempt decoder-runtime/ fails closed; exempt .next/ stays allowed.
+  await writeFile(join(repo,'.vercelignore'),'.next/\ndecoder-runtime/\n');
+  await assert.rejects(verifyVercelFunction({functionRoot:func,repoRoot:repo,files}),/VERCEL_OUTPUT_VERCELIGNORE_COLLISION/);
+  await writeFile(join(repo,'.vercelignore'),'.next/\nnode_modules/\n.env*\n');
+  assert.deepEqual(await verifyVercelFunction({functionRoot:func,repoRoot:repo,files}),{filesVerified:4});
+  // Unreviewed filePathMap target fails closed.
+  const extraCfg=JSON.stringify({runtime:'nodejs22.x',handler:'___next_launcher.cjs',filePathMap:{
+    '.next/server/app/api/probe/route.js':'.next/server/app/api/probe/route.js',
+    'decoder-runtime/package/worker.js':'decoder-runtime/package/worker.js',
+    'private/.env':'private/.env',
+  }});
+  await writeFile(join(func,'.vc-config.json'),extraCfg);
+  await assert.rejects(verifyVercelFunction({functionRoot:func,repoRoot:repo,files:[{path:'.vc-config.json',sha256:sha(extraCfg)},...files.slice(1)]}),/VERCEL_OUTPUT_UNREVIEWED_FILE/);
+});

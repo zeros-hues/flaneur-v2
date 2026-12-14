@@ -1,5 +1,20 @@
 # Milestone D.1 current checkpoint
 
+Vercel Build Output packaging root cause resolved & repo checkpointed, 2026-12-14:
+existing uncommitted D.1/0018/extension-0.3.1/visual-context work was checkpointed into
+six atomic commits on `main` with `.gitattributes` (LF normalization). Inspecting
+`@vercel/cli-support@65.15.0` confirmed that default `vercel build --prod` (`standalone=false`)
+stores `FileFsRef` entries (compiled route and all 135 `decoder-runtime` assets) inside
+`.vc-config.json`'s `filePathMap` rather than materializing them in `api/probe.func`, and
+that `.vercelignore` previously collided with `decoder-runtime/` for prebuilt uploads.
+`inspect-vercel-layout.mjs`, `vercel-output-gate.mjs`, `inspect-vercel-linux-output.mjs`,
+`prepare-vercel-smoke.mjs`, and `decoder-deployment.mjs` now verify both `filePathMap` and
+`--standalone` modes fail-closed and constrain Next.js 16.3.6 tracing with
+`outputFileTracingExcludes` so the raw unfiltered Turbopack route trace passes
+`assertDecoderDeploymentTrace` (`228/228` files, `0` excluded project/private files, 5/5
+checks). Linux Actions rerun, production route wiring, permanent media DDL, and live media
+activation remain pending. See [CI diagnosis and fix](VISUAL_CONTEXT_VERCEL_LINUX_CI.md).
+
 Paired Linux Vercel build-context comparison, 2026-11-13: both nested and
 temporary-directory fixtures built, with identical output aggregates and 135
 existing traced decoder paths but no resolved output decoder-runtime paths.
