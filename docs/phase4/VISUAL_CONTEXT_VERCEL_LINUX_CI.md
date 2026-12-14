@@ -1,5 +1,26 @@
 # Synthetic Vercel-output Linux CI preparation
 
+Passing Linux CI verification, 2026-12-14: after publishing commit
+`48f3bf4563f7c318db6933840f79d2aeace5d9a4` on isolated branch
+`codex/media-vercel-output-20261113` (following diagnostic run
+[49336936138](https://github.com/zeros-hues/flaneur-v2/actions/runs/49336936138)
+which caught unanchored `node_modules/` colliding with nested
+`decoder-runtime/package/node_modules/`),
+[Linux run 49338661902](https://github.com/zeros-hues/flaneur-v2/actions/runs/49338661902)
+completed with **conclusion `success`** on Ubuntu 24.04 / Node `22.23.5` and **zero**
+deployment records for the commit:
+- All 12 verifier/layout/links tests passed (`12/12`).
+- Default `vercel build --prod` (`nested`): `2` function dirs, `68` materialized files,
+  `15` in-output symlinks, `packagingMode: "filePathMap"`, `290` `filePathMap` entries,
+  `130` `filePathMapDecoderAssets`, `0` missing, `0` outside, `0` `.env` files,
+  `probeRouteFound: true`, `vercelIgnoreDecoderCollision: false`.
+- Standalone `vercel build --prod --standalone` (`control`): `2` function dirs, `522`
+  unique materialized files, `15` in-output symlinks, `130` materialized `decoderAssets`,
+  `0` `.env` files, `0` escaping/missing links.
+This closes the synthetic Linux Vercel Build Output API layout check. Real application
+route wiring, production output-gate enforcement, permanent media DDL, and live media
+activation remain separate and off.
+
 Root cause resolved locally, 2026-12-14: inspecting cached `@vercel/cli-support@65.15.0`
 (`writeLambda` / `filesWithoutFsRefs2`) established why the 2026-11-13 Linux runs
 (`43351078626` and `43350656807`) showed only `___next_launcher.cjs`, `.vc-config.json`,

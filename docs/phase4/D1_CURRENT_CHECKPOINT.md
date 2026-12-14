@@ -1,5 +1,17 @@
 # Milestone D.1 current checkpoint
 
+Linux Vercel Build Output CI passed & `main` synced, 2026-12-14:
+[Linux run 49338661902](https://github.com/zeros-hues/flaneur-v2/actions/runs/49338661902)
+on Ubuntu 24.04 / Node `22.23.5` (`codex/media-vercel-output-20261113` at `48f3bf4`, zero
+deployments) passed `12/12` verifier tests and both credential-free Vercel builds: default
+`filePathMap` mode (`290` entries, `130` `decoder-runtime` assets, `0` missing, `0` `.env`,
+`probeRouteFound: true`, `vercelIgnoreDecoderCollision: false`) and `--standalone` mode
+(`522` unique files, `130` materialized `decoderAssets`, `0` `.env`, `0` escaping links).
+`main` is pushed to `origin/main`, extension `0.3.1` (`extension/dist/` and
+`public/flaneur-extension.zip`) and `next build` succeeded cleanly. Production app
+packaging boundary, permanent media DDL, and live media activation remain pending. See
+[Linux CI evidence](VISUAL_CONTEXT_VERCEL_LINUX_CI.md).
+
 Vercel Build Output packaging root cause resolved & repo checkpointed, 2026-12-14:
 existing uncommitted D.1/0018/extension-0.3.1/visual-context work was checkpointed into
 six atomic commits on `main` with `.gitattributes` (LF normalization). Inspecting
