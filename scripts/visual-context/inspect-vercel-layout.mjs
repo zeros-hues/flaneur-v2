@@ -26,15 +26,19 @@ export function ignoresPathByVercelIgnore(ignoreText,posixRel){
 export async function inspectVercelLayout(projectPath){
  const project=await realpath(resolve(projectPath)),output=join(project,'.vercel/output/functions');
  const outputReal=await realpath(output);if(!inside(project,outputReal))throw Error('LAYOUT_OUTPUT_ESCAPE');
- const paths=[];
+ const paths=[];let totalEntries=0,materializedRouteFound=false,materializedDecoderAssets=0;
  async function walk(dir){
   for(const entry of await readdir(dir,{withFileTypes:true})){
    const p=join(dir,entry.name),s=await lstat(p),rel=relative(outputReal,p).split(sep).join('/');
    if(rel.split('/').some(part=>ENV_SEGMENT.test(part)))continue;
-   if(s.isSymbolicLink()){paths.push({path:rel,type:'link'});continue;}
-   if(s.isDirectory()){paths.push({path:rel,type:'directory'});await walk(p);}
-   else if(s.isFile())paths.push({path:rel,type:'file'});else throw Error('LAYOUT_ENTRY_INVALID');
-   if(paths.length>2000)throw Error('LAYOUT_OUTPUT_LIMIT');
+   totalEntries++;if(totalEntries>50000)throw Error('LAYOUT_OUTPUT_LIMIT');
+   if(s.isSymbolicLink()){if(paths.length<500)paths.push({path:rel,type:'link'});continue;}
+   if(s.isDirectory()){if(paths.length<500)paths.push({path:rel,type:'directory'});await walk(p);}
+   else if(s.isFile()){
+    if(paths.length<500)paths.push({path:rel,type:'file'});
+    if(rel.startsWith('api/probe.func/')&&rel.endsWith('.next/server/app/api/probe/route.js'))materializedRouteFound=true;
+    if(rel.startsWith('api/probe.func/')&&rel.split('/').includes('decoder-runtime'))materializedDecoderAssets++;
+   }else throw Error('LAYOUT_ENTRY_INVALID');
   }
  }
  await walk(outputReal);
@@ -68,8 +72,8 @@ export async function inspectVercelLayout(projectPath){
    try{await lstat(target);}catch(error){if(error.code==='ENOENT')filePathMapDecoderMissing++;else throw error;}
   }
  }
- const materializedRouteFound=paths.some(x=>x.type==='file'&&x.path.startsWith('api/probe.func/')&&x.path.endsWith('.next/server/app/api/probe/route.js'));
- return {functionsPaths:paths.sort((a,b)=>a.path.localeCompare(b.path)),tracedDecoderAssets,tracedDecoderMissing,tracedOutside,
+ return {functionsPaths:paths.sort((a,b)=>a.path.localeCompare(b.path)),functionsTotalEntries:totalEntries,
+  functionsPathsTruncated:totalEntries>paths.length,materializedDecoderAssets,tracedDecoderAssets,tracedDecoderMissing,tracedOutside,
   packagingMode:mapEntries.length?'filePathMap':'standalone',
   filePathMapCount:mapEntries.length,filePathMapDecoderAssets,filePathMapDecoderMissing,filePathMapOutside,filePathMapEnvFiles,
   probeRouteFound:materializedRouteFound||filePathMapRouteFound,vercelIgnoreDecoderCollision,
