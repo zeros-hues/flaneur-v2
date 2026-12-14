@@ -1,15 +1,17 @@
 import type { Evidence } from "./evidence";
 import { representation, sameRepresentation, type Representation } from "./representation";
-import { parseFingerprint, normalizerVersion } from "../processing/parse-input";
+import { parseFingerprint, captureNormalizerVersion } from "../processing/parse-input";
 
 /** SQL has checked active canonical source/Encounter links and a succeeded current-head job. */
 export interface CapturedSourceRow extends Representation {
   artifactId: string; encounterId: string; sourceUrl: string; contentHash: string;
   adapterId: string; kind: "profile_page" | "social_post" | "article"; fingerprint: string;
+  parserVersion?: string;
 }
 export function capturedSourceEvidence(row: CapturedSourceRow, identityObservationId: string | null): Evidence[] {
-  if (!((row.adapterId === "linkedin" && row.kind !== "article") || (row.adapterId === "web" && row.kind === "article")) || row.normalizerVersion !== `${normalizerVersion(row.kind)}:${row.kind}` ||
-      !row.text.trim() || parseFingerprint({ ...row, identityObservationId }) !== row.fingerprint ||
+  const version=captureNormalizerVersion(row.kind,row.parserVersion);
+  if (!((row.adapterId === "linkedin" && row.kind !== "article") || (row.adapterId === "web" && row.kind === "article")) || row.normalizerVersion !== `${version}:${row.kind}` ||
+      !row.text.trim() || parseFingerprint({ ...row, identityObservationId,textNormalizerVersion:version }) !== row.fingerprint ||
       !sameRepresentation(row, representation(row.snapshotId, row.normalizerVersion, row.text))) return [];
   let sourceUrl: string | undefined;
   try {

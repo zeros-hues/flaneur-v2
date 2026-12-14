@@ -10,6 +10,7 @@ import type { Lease } from "./worker";
 export interface ExtractionSnapshot {
   id: string; contentGzip: Buffer; contentHash: string; sourceUrl: string; adapterId: string;
   kind: "profile_page" | "social_post" | "article";
+  normalizerVersion?: string;
   /** Supplied by an identity resolver; apply must revalidate this proof, never trust old person projection. */
   subject: { personId: string; identityObservationId: string } | null;
 }
@@ -30,7 +31,7 @@ export function extractionProcessor(read: (snapshotId: string) => Promise<Extrac
     if (snapshot.id !== lease.snapshotId || !((snapshot.adapterId === "linkedin" && snapshot.kind !== "article") || (snapshot.adapterId === "web" && snapshot.kind === "article")) ||
         parseFingerprint({ contentHash: snapshot.contentHash, sourceUrl: snapshot.sourceUrl,
           adapterId: snapshot.adapterId, kind: snapshot.kind,
-          identityObservationId: snapshot.subject?.identityObservationId ?? null }) !== lease.inputFingerprint)
+          identityObservationId: snapshot.subject?.identityObservationId ?? null, textNormalizerVersion:snapshot.normalizerVersion }) !== lease.inputFingerprint)
       throw new Error("EXTRACTION_INPUT_MISMATCH");
     const bytes = await decompress(snapshot.contentGzip, { maxOutputLength: 10_000_000 });
     if (createHash("sha256").update(bytes).digest("hex") !== snapshot.contentHash)
@@ -39,7 +40,7 @@ export function extractionProcessor(read: (snapshotId: string) => Promise<Extrac
     if (!await renew()) throw new Error("EXTRACTION_LEASE_LOST");
     const base = { adapterId: snapshot.adapterId, snapshotId: snapshot.id, inputFingerprint: lease.inputFingerprint, subject: snapshot.subject };
     let source: Representation;
-    try { source = normalizeCapture(snapshot.id, snapshot.kind, html); }
+    try { source = normalizeCapture(snapshot.id, snapshot.kind, html, snapshot.normalizerVersion); }
     catch {
       const result: ExtractionResult = { ...base, representation: null, fields: [], state: "quarantined",
         omittedCount: 0, code: "NORMALIZATION_FAILED" };

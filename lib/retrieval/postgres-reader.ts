@@ -6,7 +6,7 @@ import { readCandidates, type ReaderData, type ObservationRow, type LocatorRow }
 import type { RetrievalReader } from "./pipeline";
 import type { Request } from "./evidence";
 import type { CapturedSourceRow } from "./captured-source";
-import { TEXT_NORMALIZER_VERSION, WEB_NORMALIZER_VERSION } from "../processing/parse-input";
+import { TEXT_NORMALIZER_VERSION, WEB_NORMALIZER_VERSION, POST_NORMALIZER_VERSION, PROFILE_NORMALIZER_VERSION, GROUPED_PROFILE_NORMALIZER_VERSION } from "../processing/parse-input";
 import {addRelationshipFilters} from './postgres-relationships';
 import {relationshipKinds} from './relationship-filters';
 import { generateSemanticCandidates } from "./postgres-semantic";
@@ -115,7 +115,7 @@ export async function readRetrievalTransaction(sql:postgres.TransactionSql,reque
       const capturedSources = await sql<CapturedSourceRow[]>`select r.id, r.snapshot_id as "snapshotId",
         r.normalizer_version as "normalizerVersion", r.text, r.text_hash as "textHash",
         s.artifact_id as "artifactId", e.id as "encounterId", s.source_url as "sourceUrl",
-        s.content_hash as "contentHash", s.adapter_id as "adapterId",
+        s.content_hash as "contentHash", s.adapter_id as "adapterId",s.parser_version as "parserVersion",
         case when s.adapter_id='web' then 'article' when s.capture_type = 'profile' then 'profile_page' else 'social_post' end as kind,
         j.input_fingerprint as fingerprint
         from public.snapshot_representation r join public.snapshot s on s.id=r.snapshot_id
@@ -128,6 +128,9 @@ export async function readRetrievalTransaction(sql:postgres.TransactionSql,reque
         join public.processing_job j on j.scope_key=h.scope_key and j.input_fingerprint=h.input_fingerprint
           and j.snapshot_id=s.id and j.kind='parse' and j.state='succeeded'
         where r.normalizer_version=case when s.adapter_id='web' then ${WEB_NORMALIZER_VERSION} || ':article'
+          when s.capture_type='profile' and s.parser_version=${GROUPED_PROFILE_NORMALIZER_VERSION} then ${GROUPED_PROFILE_NORMALIZER_VERSION} || ':profile_page'
+          when s.capture_type='profile' and s.parser_version=${PROFILE_NORMALIZER_VERSION} then ${PROFILE_NORMALIZER_VERSION} || ':profile_page'
+          when s.capture_type='post' and s.parser_version=${POST_NORMALIZER_VERSION} then ${POST_NORMALIZER_VERSION} || ':social_post'
           else ${TEXT_NORMALIZER_VERSION} || ':' || case when s.capture_type='profile' then 'profile_page' else 'social_post' end end
           and exists(select 1 from public.encounter_object x where x.encounter_id=e.id and x.object_id=a.id and x.relation='source')
           and not exists(select 1 from public.object_alias alias where alias.former_object_id in (a.id,e.id))

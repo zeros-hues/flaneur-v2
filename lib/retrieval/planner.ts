@@ -19,7 +19,7 @@ const planSchema = z.object({
 }).strict();
 export interface PlannerProvider { plan(instructions: string, input: string): Promise<string> }
 export const PLANNER_INSTRUCTIONS = `Plan a personal-memory query as recall, resurface, or reflect.
-Return JSON with mode, terms, constraints, encounteredBetween, ambiguities, and interpretation.
+Return JSON with mode, terms, constraints, encounteredBetween, ambiguities, interpretation, and objectKinds when the question explicitly restricts the result population. Put objectKinds in the JSON itself, not only in interpretation.
 Mode selection:
 - recall: Specific factual lookup for people, artifacts, education, employers, or specific topics (e.g. "Who studied at EPFL?", "Who worked at Noto?").
 - resurface: Contextual or problem-oriented discovery across the user's past encounters when working on a project, seeking relevant material, or connecting ideas (e.g. "I'm working on a performant 3D interaction website. What have I encountered before that might help?", "What have I saved about spatial audio?").
@@ -105,10 +105,20 @@ export function parsePlan(reply: string, question: string) {
   return { state: "planned" as const, interpretation: plan.interpretation, request };
 }
 
+export const CONTEXTUAL_PEOPLE_PLANNER_INSTRUCTIONS = `
+Contextual people discovery is Resurface too. Population and retrieval mode are independent: "who" restricts results to people but does not make a query factual Recall. Requests for people who could inspire current work, might be relevant to a project, or offer ideas for an exploration are Resurface with objectKinds:["person"]. Broad contextual attributes such as deep tech or exciting frontier projects are relevance cues, not verified employment or role assertions. Keep explicitly requested factual relationship filters even in a contextual Resurface query; for example "Who worked at X and could inspire my project?" is Resurface with employed_by:X. A direct "Who worked at X?", "Who studied at X?", "Who are the product managers I saved?" or a named profile lookup remains Recall. Do not silently drop an explicit constraint or convert it into a topical term. Reflect pattern requests remain Reflect.
+Before responding, check the population independently of mode. When the question explicitly asks for people (who, which people, which saved person), objectKinds must be exactly ["person"], including contextual might-be-relevant questions; do not omit it or mix in artifact/encounter results. Unsupported inverse relationship requests still require clarification under the relationship instructions. Named profile/post lookups retain their Artifact population; a word such as inspire in an organisation name or work title does not make a factual lookup contextual.
+`;
+
+export const GENERIC_MEMORY_PLANNER_INSTRUCTIONS = `
+Generic saved-memory discovery has no implicit Artifact population. "What have I saved that could inspire a unique form language for sketches?", "What have I saved that could inspire motion and brand design?", and "What have I encountered before that could help with deep intuitive interactions for apps and sites?" are contextual Resurface across saved memory: omit objectKinds from the JSON entirely. Do not emit null or an empty array for this optional field. People, Artifacts and Encounters may all contain useful evidence. Topics such as sketches, motion, apps, sites or design do not specify an object population. Do not paraphrase a generic question as a request for articles/posts and then use your paraphrase to restrict its population.
+Restrict objectKinds only when the original question explicitly identifies an object type, or the relationship instructions require a supported population. "Which people ..." and "Who ..." retain person-only scope; "Which posts ...", "Which articles ..." and named post/profile-source lookups retain Artifact scope; explicit clock-event queries retain Encounter scope. Keep explicit factual constraints and retrieval mode selection independently correct. This instruction changes no fact, relationship or relevance score.
+`;
+
 export async function planQuery(question: string, referenceInstant: string, provider: PlannerProvider) {
   if (!question.trim() || question.length > 4000 || !z.iso.datetime().safeParse(referenceInstant).success)
     return { state: "invalid" as const };
   try {
-    return parsePlan(await provider.plan(PLANNER_INSTRUCTIONS+'\n'+RELATIONSHIP_PLANNER_INSTRUCTIONS, JSON.stringify({ question, referenceInstant })), question);
+    return parsePlan(await provider.plan(PLANNER_INSTRUCTIONS+'\n'+RELATIONSHIP_PLANNER_INSTRUCTIONS+CONTEXTUAL_PEOPLE_PLANNER_INSTRUCTIONS+GENERIC_MEMORY_PLANNER_INSTRUCTIONS, JSON.stringify({ question, referenceInstant })), question);
   } catch { return { state: "unavailable" as const }; }
 }

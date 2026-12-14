@@ -1,3 +1,4 @@
+import { captureKind, captureNormalizerVersion } from '../processing/parse-input';
 import type postgres from "postgres";
 import type { RejectionStore } from "./rejection";
 import { enqueueInTransaction } from "../processing/enqueue";
@@ -19,9 +20,9 @@ export function postgresRejectionStore(connection: ReturnType<typeof postgres>):
           return row ? { id, observationId: row.observation_id, snapshotId: row.snapshot_id, comment: row.comment } : null;
         },
         async snapshot() {
-          const rows = await sql`select content_hash, source_url, adapter_id, capture_type from public.snapshot where id = ${snapshotId} for share`;
+          const rows = await sql`select content_hash, source_url, adapter_id, capture_type, parser_version from public.snapshot where id = ${snapshotId} for share`;
           const row = rows[0];
-          return row?.content_hash ? { contentHash: row.content_hash, sourceUrl: row.source_url, adapterId: row.adapter_id,
+          return row?.content_hash ? { textNormalizerVersion: captureNormalizerVersion(captureKind(row.adapter_id,row.capture_type),row.parser_version), contentHash: row.content_hash, sourceUrl: row.source_url, adapterId: row.adapter_id,
             kind: row.capture_type === "profile" ? "profile_page" as const : "social_post" as const } : null;
         },
         async activeProofIds() {

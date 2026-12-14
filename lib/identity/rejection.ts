@@ -8,7 +8,7 @@ export interface IdentityRejection { id: string; snapshotId: string; observation
 export interface RejectionTransaction {
   receipt(id: string): Promise<IdentityRejection | null>;
   activeProofIds(): Promise<string[]>;
-  snapshot(): Promise<{ contentHash: string; sourceUrl: string; adapterId: string; kind: "profile_page" | "social_post" } | null>;
+  snapshot(): Promise<{ textNormalizerVersion?: string; contentHash: string; sourceUrl: string; adapterId: string; kind: "profile_page" | "social_post" } | null>;
   /** Append review and invalidate recorded non-User dependencies of snapshot identities. */
   insertReview(review: IdentityRejection): Promise<void>;
   queueParse(fingerprint: string): Promise<void>;

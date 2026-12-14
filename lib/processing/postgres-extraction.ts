@@ -1,4 +1,4 @@
-import { captureKind } from "./parse-input";
+import { captureKind, captureNormalizerVersion } from "./parse-input";
 import type postgres from "postgres";
 import type { ExtractionSnapshot, ExtractionResult } from "./extraction";
 import { extractionProcessor } from "./extraction";
@@ -7,7 +7,7 @@ import { postgresJobs } from "./postgres-jobs";
 
 /** Shared actual query body for rollback-only processing fixtures. */
 export async function readExtractionTransaction(sql:postgres.TransactionSql,snapshotId:string):Promise<ExtractionSnapshot> {
-      const rows = await sql`select s.id, s.content_gzip, s.content_hash, s.source_url, s.adapter_id, s.capture_type
+      const rows = await sql`select s.id, s.content_gzip, s.content_hash, s.source_url, s.adapter_id, s.capture_type, s.parser_version
         from public.snapshot s where s.id = ${snapshotId}`;
       const row = rows[0];
       if (!row?.content_hash || !row.adapter_id) throw new Error("EXTRACTION_SNAPSHOT_UNAVAILABLE");
@@ -23,7 +23,8 @@ export async function readExtractionTransaction(sql:postgres.TransactionSql,snap
           and not exists (select 1 from public.object_alias a where a.former_object_id = o.subject_id)`;
       const subject = proof.length === 1 ? { personId: proof[0]!.subject_id, identityObservationId: proof[0]!.id } : null;
       const snapshot: ExtractionSnapshot = { id: row.id, contentGzip: row.content_gzip, contentHash: row.content_hash,
-        sourceUrl: row.source_url, adapterId: row.adapter_id, kind: captureKind(row.adapter_id, row.capture_type), subject };
+        sourceUrl: row.source_url, adapterId: row.adapter_id, kind: captureKind(row.adapter_id, row.capture_type), subject,
+        normalizerVersion:captureNormalizerVersion(captureKind(row.adapter_id,row.capture_type),row.parser_version) };
       return snapshot;
 }
 

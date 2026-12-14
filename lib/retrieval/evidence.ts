@@ -1,4 +1,5 @@
 import { computeResurfaceScore, applyDeterministicDiversity } from "./scoring";
+import { recallWords, recallWordMatches } from './recall-words';
 import { discoverPatterns } from "./patterns";
 import type { PatternInputPerson, PatternSupportItem, DiscoveredPattern } from "./pattern-types";
 
@@ -189,6 +190,7 @@ export function retrieveEvidence(request: Request, candidates: Candidate[]) {
     }
   }
   const terms = [...new Set(request.terms.flatMap((term) => [...words(term)]))];
+  const recallTerms=recallWords(request.terms.join(' '));
   const ranked: { candidate: Candidate; score: number; uncertain: boolean; evidenceIds: string[] }[] = [];
   for (const candidate of candidates) {
     const { byId, uncertain, excluded, datedEvidence } = qualifyCandidate(request, candidate);
@@ -216,10 +218,16 @@ export function retrieveEvidence(request: Request, candidates: Candidate[]) {
       candidate.retrievalReason = breakdown.reason;
       ranked.push({ candidate, score: breakdown.compositeScore, uncertain, evidenceIds: [...evidenceIds] });
     } else {
-      // Conservative lexical baseline: every requested term must appear in this object's evidence.
-      // No semantic score is accepted until a calibrated threshold is available.
-      const relevant = [...byId.values()].filter((e) => !e.filterOnly&&terms.some((term) => words(e.text).has(term)));
-      const covered = new Set(relevant.flatMap((e) => [...words(e.text)]));
+      // Every topical word still needs same-object evidence. Bounded regular
+      // forms affect Recall only; hard constraints and source quotes stay exact.
+      const covered=new Set<string>();
+      const relevant=[...byId.values()].filter(e=>{
+        if(e.filterOnly)return false;
+        const evidenceForms=new Set([...recallWords(e.text).values()].flatMap(forms=>[...forms]));
+        let matches=false;
+        for(const [term,forms] of recallTerms)if(recallWordMatches(forms,evidenceForms)){covered.add(term);matches=true;}
+        return matches;
+      });
       if (terms.some((term) => !covered.has(term))) continue;
       if (!terms.length && !request.constraints.length && !window) continue;
       const evidenceIds = new Set([...relevant.map((e) => e.id), ...datedEvidence]);

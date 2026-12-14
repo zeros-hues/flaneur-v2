@@ -2,7 +2,7 @@ import type postgres from "postgres";
 import { canonical } from "../migration/batch";
 import { persistEvidence } from "../retrieval/persistence";
 import { evidenceStoreInTransaction } from "../retrieval/postgres-evidence";
-import { FIELD_EXTRACTOR_VERSION, TEXT_NORMALIZER_VERSION, WEB_NORMALIZER_VERSION } from "./parse-input";
+import { FIELD_EXTRACTOR_VERSION, TEXT_NORMALIZER_VERSION, WEB_NORMALIZER_VERSION, POST_NORMALIZER_VERSION, PROFILE_NORMALIZER_VERSION, GROUPED_PROFILE_NORMALIZER_VERSION, fieldExtractorVersion } from "./parse-input";
 import { verifiedExcerpt } from "../retrieval/evidence";
 import type { ExtractionResult } from "./extraction";
 import type { Lease } from "./worker";
@@ -24,8 +24,9 @@ export async function applyExtraction(sql: postgres.TransactionSql, lease: Lease
   }
   const source = result.representation;
   if (!source || source.snapshotId !== lease.snapshotId || (result.fields.length && !result.subject) ||
-      ![`${TEXT_NORMALIZER_VERSION}:profile_page`, `${TEXT_NORMALIZER_VERSION}:social_post`, `${WEB_NORMALIZER_VERSION}:article`].includes(source.normalizerVersion))
+      ![`${TEXT_NORMALIZER_VERSION}:profile_page`, `${PROFILE_NORMALIZER_VERSION}:profile_page`, `${GROUPED_PROFILE_NORMALIZER_VERSION}:profile_page`, `${TEXT_NORMALIZER_VERSION}:social_post`, `${POST_NORMALIZER_VERSION}:social_post`, `${WEB_NORMALIZER_VERSION}:article`].includes(source.normalizerVersion))
     throw new Error("INVALID_EXTRACTION_OUTPUT");
+  const extractorVersion = fieldExtractorVersion(source.normalizerVersion);
   if (result.subject) {
     // Same lock used by observation/review/alias graph triggers; check identity after acquiring it.
     await sql`select pg_advisory_xact_lock(1790703955, 1)`;
@@ -50,7 +51,7 @@ export async function applyExtraction(sql: postgres.TransactionSql, lease: Lease
     if (field.subjectId !== result.subject?.personId || !['school','role','organization'].includes(field.field) ||
         field.value !== field.quote || !verifiedExcerpt(source.text, field.start, field.end, field.quote))
       throw new Error("INVALID_EXTRACTION_FIELD");
-    const structured = { retrieval_field: field.field, value: field.value, extractor_version: FIELD_EXTRACTOR_VERSION,
+    const structured = { retrieval_field: field.field, value: field.value, extractor_version: extractorVersion,
       snapshot_id: lease.snapshotId, identity_observation_id: result.subject.identityObservationId,
       parse_input_fingerprint: lease.inputFingerprint };
     const fieldKey = `capture_field:${field.field}`;
@@ -67,13 +68,13 @@ export async function applyExtraction(sql: postgres.TransactionSql, lease: Lease
       throw new Error("EXTRACTION_OBSERVATION_CONFLICT");
     await sql`insert into public.observation_evidence (id, observation_id, snapshot_id, excerpt, support_role, evidence_version)
       values (${field.evidenceId}, ${field.observationId}, ${lease.snapshotId}, ${field.quote}, 'supports',
-        ${FIELD_EXTRACTOR_VERSION}) on conflict do nothing`;
+        ${extractorVersion}) on conflict do nothing`;
     const supports = await sql`select observation_id, snapshot_id, supporting_observation_id, excerpt, support_role, evidence_version
       from public.observation_evidence where id = ${field.evidenceId}`;
     const support = supports[0];
     if (!support || support.observation_id !== field.observationId || support.snapshot_id !== lease.snapshotId ||
         support.supporting_observation_id !== null || support.excerpt !== field.quote || support.support_role !== 'supports' ||
-        support.evidence_version !== FIELD_EXTRACTOR_VERSION) throw new Error("EXTRACTION_EVIDENCE_CONFLICT");
+        support.evidence_version !== extractorVersion) throw new Error("EXTRACTION_EVIDENCE_CONFLICT");
   }
   await persistEvidence({ snapshotId: source.snapshotId, normalizerVersion: source.normalizerVersion, text: source.text,
     locators: result.fields.map((field) => ({ evidenceId: field.evidenceId, start: field.start, end: field.end, quote: field.quote })) },

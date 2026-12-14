@@ -7,7 +7,7 @@ export interface Confirmation { requestId: string; snapshotId: string; personId:
 export interface IdentityProof { id: string; snapshotId: string; personId: string; supersedesId: string | null }
 export interface IdentityTransaction {
   confirmation(requestId: string): Promise<IdentityProof | null>;
-  snapshot(): Promise<{ contentHash: string; sourceUrl: string; adapterId: string; kind: "profile_page" | "social_post" } | null>;
+  snapshot(): Promise<{ textNormalizerVersion?: string; contentHash: string; sourceUrl: string; adapterId: string; kind: "profile_page" | "social_post" } | null>;
   canonicalPerson(personId: string): Promise<boolean>;
   currentProof(): Promise<IdentityProof | null>;
   noticedPeople(): Promise<string[]>;
