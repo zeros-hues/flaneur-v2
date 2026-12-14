@@ -10,7 +10,9 @@ import { enqueueInTransaction } from './enqueue';
 import { postgresJobs } from './postgres-jobs';
 import type { Lease } from './worker';
 import { representation, sameRepresentation } from '../retrieval/representation';
-import { TEXT_NORMALIZER_VERSION, WEB_NORMALIZER_VERSION } from './parse-input';
+import { TEXT_NORMALIZER_VERSION, WEB_NORMALIZER_VERSION, POST_NORMALIZER_VERSION, PROFILE_NORMALIZER_VERSION, GROUPED_PROFILE_NORMALIZER_VERSION } from './parse-input';
+import { INDEX_RECEIPT_CONTRACT } from './index-receipt';
+import { receiptIndexFingerprint } from './receipt-index-input';
 
 export const CAPTURE_SEMANTIC_VERSION = 'capture-semantic-v1';
 export interface SemanticInput {
@@ -53,6 +55,9 @@ export async function semanticInput(sql: postgres.TransactionSql, snapshotId: st
     join public.processing_job j on j.scope_key=h.scope_key and j.input_fingerprint=h.input_fingerprint and j.state='succeeded'
     where s.id=${snapshotId}
       and r.normalizer_version=case when s.adapter_id='web' then ${WEB_NORMALIZER_VERSION}||':article'
+        when s.capture_type='profile' and s.parser_version=${GROUPED_PROFILE_NORMALIZER_VERSION} then ${GROUPED_PROFILE_NORMALIZER_VERSION} || ':profile_page'
+          when s.capture_type='profile' and s.parser_version=${PROFILE_NORMALIZER_VERSION} then ${PROFILE_NORMALIZER_VERSION} || ':profile_page'
+          when s.capture_type='post' and s.parser_version=${POST_NORMALIZER_VERSION} then ${POST_NORMALIZER_VERSION}||':social_post'
         else ${TEXT_NORMALIZER_VERSION}||':'||case when s.capture_type='profile' then 'profile_page' else 'social_post' end end
       and not exists(select 1 from public.object_alias alias where alias.former_object_id in(a.id,request.encounter_id))
       and exists(select 1 from public.encounter_object x where x.encounter_id=request.encounter_id and x.object_id=a.id and x.relation='source')
@@ -79,8 +84,12 @@ export async function scheduleCaptureSemantics(sql: postgres.TransactionSql, sna
   const input = await semanticInput(sql, snapshotId);
   if (!input) return false;
   // Job/head creation is atomic. Repeated sweeps are idempotent; only the newest capture is scheduled.
+  const [capture]=await sql`select e.source_context->>'semanticIndexContract' as contract
+    from public.capture_request q join public.encounter e on e.id=q.encounter_id where q.snapshot_id=${snapshotId}`;
+  if(capture?.contract&&capture.contract!==INDEX_RECEIPT_CONTRACT)throw new Error('CAPTURE_INDEX_CONTRACT_UNKNOWN');
   for (const kind of ['index', 'enrich'] as const)
-    await enqueueInTransaction(sql, { kind, snapshotId, targetId: input.artifactId, fingerprint: semanticFingerprint(input, kind) });
+    await enqueueInTransaction(sql, { kind, snapshotId, targetId: input.artifactId,
+      fingerprint: kind==='index'&&capture?.contract===INDEX_RECEIPT_CONTRACT?receiptIndexFingerprint(input):semanticFingerprint(input, kind) });
   return true;
 }
 

@@ -127,6 +127,13 @@
       "when": 1792255724028,
       "tag": "0017_source_neutral_people",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1793754155810,
+      "tag": "0018_index_receipts",
+      "breakpoints": true
     }
   ]
 }

@@ -13,3 +13,4 @@ export * from "./evidence";
 export * from "./derivation";
 export * from "./sessions";
 export * from "./walk";
+export * from "./index-receipt";
