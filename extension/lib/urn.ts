@@ -1,9 +1,15 @@
-// Post URN extraction. LinkedIn's post cards carry no URN data attribute, so we try,
-// in order, the sources observed in real captured HTML:
+// Prefer a Send permalink structurally owned by the selected post card. Otherwise
+// retain the existing extraction order below; the server rejects conflicting
+// evidence rather than treating quoted/comment identifiers as aliases.
+// Fallback sources observed in real captured HTML:
 //   1. <a href=".../feed/update/urn:li:activity:N/">          (profile activity cards)
 //   2. componentkey="replaceableComment_urn:li:comment:(activity:N,...)"  (feed, when a comment renders)
 //   3. id="<base64>-replaceableCommentTools..."               (feed cards)
-// Source 3 is a protobuf; only the "Cg..." shape is verified to decode to an activity id.
+// Source 3 supports the verified field-1 activity and field-2 ugcPost envelopes.
+// Namespaces remain distinct; malformed or unknown envelopes return null.
+
+import { decodeCommentPostUrn } from '../../lib/capture/linkedin-post-id';
+import { postCardWitness } from '../../lib/capture/post-card-witness';
 
 const UPDATE_HREF = /\/feed\/update\/(urn:li:[A-Za-z]+:\d+)/;
 const COMMENT_KEY = /urn:li:comment:\((activity|ugcPost):(\d+),/;
@@ -56,12 +62,12 @@ export function decodeActivityId(encoded: string): string | null {
 function fromEncodedId(container: Element): string | null {
   for (const el of container.querySelectorAll('[id*="-replaceableCommentTools"]')) {
     const match = ENCODED_ID.exec(el.id);
-    const id = match?.[1] ? decodeActivityId(match[1]) : null;
-    if (id) return `urn:li:activity:${id}`;
+    const urn = match?.[1] ? decodeCommentPostUrn(match[1]) : null;
+    if (urn) return urn;
   }
   return null;
 }
 
 export function findPostUrn(container: Element): string | null {
-  return fromHref(container) ?? fromCommentKey(container) ?? fromEncodedId(container);
+  return postCardWitness(container).primaryUrn ?? fromHref(container) ?? fromCommentKey(container) ?? fromEncodedId(container);
 }

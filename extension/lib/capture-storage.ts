@@ -1,11 +1,12 @@
 import { chromeOutbox,OUTBOX_PREFIX } from "./outbox-chrome";
-import { validateCapture,type CaptureEnvelope } from "./capture-v2";
+import { validateCapture,CAPTURE_HASH_VERSION,type CaptureEnvelope } from "./capture-v2";
 import type { CaptureQueueStore,SavedReceipt } from "./capture-queue";
 const PREFIX="flaneur-saved-v2:";
 const states=["queued","leased","succeeded","failed","superseded","quarantined"];
 function receipt(value:unknown):SavedReceipt {
  const r=value as SavedReceipt;
  if(!r||typeof r.requestId!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(r.requestId)||typeof r.payloadHash!=="string"||!/^[0-9a-f]{64}$/.test(r.payloadHash)||
+  (r.hashVersion!==undefined&&r.hashVersion!==CAPTURE_HASH_VERSION)||
   !Number.isFinite(r.savedAt)||r.savedAt<0||!states.includes(r.processing))throw new Error("OUTBOX_RECEIPT_INVALID");
  return r;
 }

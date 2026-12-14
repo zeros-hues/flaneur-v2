@@ -23,4 +23,18 @@ export function validateCapture(value:unknown):CaptureEnvelope {
  const encoder=new TextEncoder();if(encoder.encode(result.html).length>CAPTURE_V2_HTML_BYTES||encoder.encode(JSON.stringify(result)).length>CAPTURE_V2_REQUEST_BYTES)throw new Error("CAPTURE_TOO_LARGE");
  return result;
 }
-export async function payloadHash(payload:CaptureEnvelope){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(payload))))).map(byte=>byte.toString(16).padStart(2,"0")).join("");}
+// Local queue contract only. The server's canonical captureFingerprint is a separate domain.
+export const CAPTURE_HASH_VERSION = 'validated-envelope-v1' as const;
+async function jsonHash(value:unknown){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(value))))).map(byte=>byte.toString(16).padStart(2,"0")).join("");}
+export function payloadHash(payload:CaptureEnvelope){return jsonHash(validateCapture(payload));}
+/** Old Chrome receipts have no version and may hash its sorted storage dictionary.
+ * Accept only the two known encodings of this exact validated payload, never ID alone.
+ */
+export async function matchesPayloadHash(payload:CaptureEnvelope,expected:string,version?:string){
+ if(!/^[0-9a-f]{64}$/.test(expected)||(version!==undefined&&version!==CAPTURE_HASH_VERSION))return false;
+ const normalized=validateCapture(payload);
+ if(await jsonHash(normalized)===expected)return true;
+ if(version!==undefined)return false;
+ const stored=Object.fromEntries(Object.entries(normalized).sort(([a],[b])=>a<b?-1:a>b?1:0));
+ return await jsonHash(stored)===expected;
+}

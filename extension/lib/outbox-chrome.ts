@@ -16,8 +16,7 @@ export async function chromeOutbox<T>(validate?:(value:unknown)=>T): Promise<Out
             !("requestId" in item.payload) || item.payload.requestId !== item.requestId ||
             !("attempts" in item) || !Number.isInteger(item.attempts) || Number(item.attempts) < 0 ||
             !("nextAttemptAt" in item) || !Number.isFinite(item.nextAttemptAt)) throw new Error("OUTBOX_STORAGE_INVALID");
-          if(validate)validate(item.payload);
-          return item as OutboxItem<T>;
+          return validate ? { ...item, payload:validate(item.payload) } as OutboxItem<T> : item as OutboxItem<T>;
         });
     },
     async put(item) { await chrome.storage.local.set({ [`${PREFIX}${item.requestId}`]: item }); },

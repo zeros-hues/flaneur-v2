@@ -25,9 +25,10 @@ test("stable post URNs share a source across feed locations while URN namespaces
 });
 test("unidentified feed cards and conflicting identifiers never collapse by feed URL or content",()=>{
  const input={...body(),kind:"social_post",sourceUrl:"https://www.linkedin.com/feed/"};
- assert.notEqual(captureSourcePlan(input,randomUUID()).migrationKey,captureSourcePlan(input,randomUUID()).migrationKey);
+ assert.equal(captureSourcePlan(input,randomUUID()).basis,'unresolved');
+ assert.equal(captureSourcePlan(input,randomUUID()).externalKey,'');
  for(const change of [{urn:"urn:li:comment:123"},{sourceUrl:"https://www.linkedin.com/feed/update/urn:li:activity:1/",urn:"urn:li:activity:2"}])
-  assert.equal(captureSourcePlan({...input,...change},randomUUID()).basis,"snapshot_only");
+  assert.equal(captureSourcePlan({...input,...change},randomUUID()).basis,"unresolved");
 });
 test("a capture kind alone cannot turn an unrelated URL into a shared profile identity",()=>{
  assert.equal(captureSourcePlan({...body(),sourceUrl:"https://www.linkedin.com/feed/"},randomUUID()).basis,"snapshot_only");

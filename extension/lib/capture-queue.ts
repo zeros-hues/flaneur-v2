@@ -1,6 +1,6 @@
 import type { OutboxItem,OutboxStore,Delivery } from "./outbox";
-import { validateCapture,payloadHash,type CaptureEnvelope } from "./capture-v2";
-export interface SavedReceipt {requestId:string;payloadHash:string;savedAt:number;processing:string}
+import { validateCapture,payloadHash,matchesPayloadHash,CAPTURE_HASH_VERSION,type CaptureEnvelope } from "./capture-v2";
+export interface SavedReceipt {requestId:string;payloadHash:string;hashVersion?:typeof CAPTURE_HASH_VERSION;savedAt:number;processing:string}
 export interface CaptureQueueStore extends OutboxStore<CaptureEnvelope> {
  receipt(id:string):Promise<SavedReceipt|null>;
  saveReceipt(receipt:SavedReceipt):Promise<void>;
@@ -17,7 +17,7 @@ export function captureQueue(store:CaptureQueueStore,send:(payload:CaptureEnvelo
  return {
   accept:async(value:unknown)=>{const payload=validateCapture(value),hash=await payloadHash(payload);return serial(async()=>{
    const receipt=await store.receipt(payload.requestId),existing=(await store.list()).find(item=>item.requestId===payload.requestId);
-   if((receipt&&receipt.payloadHash!==hash)||(existing&&await payloadHash(existing.payload)!==hash))throw new Error("CAPTURE_ID_CONFLICT");
+   if((receipt&&!await matchesPayloadHash(payload,receipt.payloadHash,receipt.hashVersion))||(existing&&await payloadHash(existing.payload)!==hash))throw new Error("CAPTURE_ID_CONFLICT");
    if(!receipt&&!existing)await store.put({requestId:payload.requestId,payload,state:"queued",attempts:0,nextAttemptAt:clock(),lastErrorCode:null});
    return status(payload.requestId);
   });},
@@ -32,7 +32,11 @@ export function captureQueue(store:CaptureQueueStore,send:(payload:CaptureEnvelo
    if(pumping)return pumping;
    pumping=(async()=>{const started=clock();for(let count=0;count<10&&clock()-started<20000;count++){
     const item=await serial(async()=>{for(const item of await store.list()){
-     if(await store.receipt(item.requestId)){await store.remove(item.requestId);continue;}
+     const receipt=await store.receipt(item.requestId);
+     if(receipt){
+      if(!await matchesPayloadHash(item.payload,receipt.payloadHash,receipt.hashVersion))throw new Error("CAPTURE_ID_CONFLICT");
+      await store.remove(item.requestId);continue;
+     }
      if(item.state==="queued"&&item.nextAttemptAt<=clock())return item;
     }return null;});if(!item)return;
     const generation=generations.get(item.requestId)??0;
@@ -40,7 +44,7 @@ export function captureQueue(store:CaptureQueueStore,send:(payload:CaptureEnvelo
     await serial(async()=>{
      if(result.state==="saved"&&result.requestId===item.requestId){
       // The backend may atomically replace acknowledged source with proof; final cleanup must retain that proof.
-      await store.saveReceipt({requestId:item.requestId,payloadHash:await payloadHash(item.payload),savedAt:clock(),processing:result.processing??"queued"});
+      await store.saveReceipt({requestId:item.requestId,payloadHash:await payloadHash(item.payload),hashVersion:CAPTURE_HASH_VERSION,savedAt:clock(),processing:result.processing??"queued"});
       await store.remove(item.requestId);return;
      }
      if((generations.get(item.requestId)??0)!==generation)return;

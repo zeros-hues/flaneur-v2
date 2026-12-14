@@ -5,6 +5,7 @@ import type { CaptureSourcePlan } from "./source-plan";
 export interface CaptureSourceResolution {artifactId:string|null;state:"created"|"matched"|"unresolved";reason:string|null}
 /** Called only in the save transaction. Existing retired/conflicting identities never reactivate or silently rebind. */
 export async function resolveCaptureSource(sql:postgres.TransactionSql,plan:CaptureSourcePlan,receivedAt:Date):Promise<CaptureSourceResolution>{
+ if(plan.basis==='unresolved')return {artifactId:null,state:'unresolved',reason:plan.reason};
  // Observation/review writers use this same graph lock. Acquire it before source and Artifact rows.
  await sql`select pg_advisory_xact_lock(1790703955, 1)`;
  const [existing]=await sql`select i.object_id,i.canonical_url,i.resolution_layer,i.assertion_id,r.kind,r.archived_at,
