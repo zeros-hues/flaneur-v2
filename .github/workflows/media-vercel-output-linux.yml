@@ -42,11 +42,11 @@ jobs:
           cd "$project"
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           npm exec --yes --package=vercel@65.15.0 -- vercel build --prod
-      - name: Build control outside node_modules
+      - name: Build standalone control outside node_modules
         run: |
           cd "$RUNNER_TEMP/flaneur-vercel-control"
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          npm exec --yes --package=vercel@65.15.0 -- vercel build --prod
+          npm exec --yes --package=vercel@65.15.0 -- vercel build --prod --standalone
       - name: Compare synthetic build contexts
         run: node scripts/visual-context/compare-vercel-build-context.mjs
       - name: Inspect function output metadata
