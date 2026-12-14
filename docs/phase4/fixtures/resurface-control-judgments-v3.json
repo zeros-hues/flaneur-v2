@@ -1,0 +1,16 @@
+{
+  "controlFixtureVersion": 1,
+  "judgmentRevision": 3,
+  "recordedDate": "2026-10-30",
+  "scope": "Partial explicit owner ratings for the proposed C1R people list. Qualitative role comments are not notebook facts or relevance labels.",
+  "additions": [
+    {"contextId":"C1R","id":"5f82b2ab-8269-4f8e-a649-ce40e2f62041","label":"USEFUL","basis":"Explicit owner result 1"},
+    {"contextId":"C1R","id":"14a3586f-4859-4860-becd-e8d5c55b68c4","label":"SOMEWHAT USEFUL","basis":"Explicit owner result 2"}
+  ],
+  "qualitativeFeedback": [
+    {"contextId":"C1R","id":"14a3586f-4859-4860-becd-e8d5c55b68c4","text":"works in deep tech but he's a designer.","status":"owner qualitative explanation, not a verified role assertion"},
+    {"contextId":"C1R","id":"dc9545b7-b53e-47f5-8db3-2f2fa1f27eb2","text":"she's also a designer but works with founders directly","status":"standardized relevance rating pending"},
+    {"contextId":"C1R","id":"1b0cbf38-f0fb-4c87-9a8a-7abf2d919a5d","text":"desinner not product manager","status":"standardized relevance rating pending"},
+    {"contextId":"C1R","id":"5e7ef8e6-d72e-4dd3-8fb0-477dd74e921f","text":"he's a design engineer","status":"standardized relevance rating pending"}
+  ]
+}

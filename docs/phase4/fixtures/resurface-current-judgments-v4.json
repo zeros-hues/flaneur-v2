@@ -1,0 +1,11 @@
+{
+  "fixtureVersion": 2,
+  "judgmentRevision": 4,
+  "recordedDate": "2026-11-04",
+  "scope": "Final three baseline appearance grades. Rachel's saved profile Artifact is judged separately in Q11 and C3; no grade is applied to her Person record or other contexts.",
+  "additions": [
+    {"contextId":"Q11","id":"806abc8e-824a-46df-824b-fb71c6ab3f96","label":"IRRELEVANT","basis":"Explicit owner result 1: Rachel profile page for simple but interesting design language."},
+    {"contextId":"C3","id":"806abc8e-824a-46df-824b-fb71c6ab3f96","label":"IRRELEVANT","basis":"Explicit owner result 2: Rachel profile page for brand-identity design language and visual storytelling."},
+    {"contextId":"Q15","id":"eb4642ba-a628-4998-b1bb-13e1629a8b2f","label":"USEFUL","basis":"Explicit owner USEFUL reply for the saved post with note awwards inspiration in highly detailed UI and motion."}
+  ]
+}

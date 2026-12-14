@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "referenceInstant": "2026-10-22T00:00:00.000Z",
+  "scope": "Diagnostic query-mode controls, not new owner usefulness judgments. No source content or notebook facts are supplied to the planner.",
+  "cases": [
+    {"id":"owner-context","question":"Who have I saved who could inspire product management in a deep tech company working on exciting new-frontier projects?","mode":"resurface","kinds":["person"],"constraints":[]},
+    {"id":"related-context","question":"Who could inspire me as I explore frontier product work in deep tech?","mode":"resurface","kinds":["person"],"constraints":[]},
+    {"id":"project-context","question":"I'm exploring deep-tech product management. Which people in my saved memory might be relevant?","mode":"resurface","kinds":["person"],"constraints":[]},
+    {"id":"relevance-context","question":"Who might be relevant to my current work on new-frontier technology products?","mode":"resurface","kinds":["person"],"constraints":[]},
+    {"id":"employer-fact","question":"Who worked at Google DeepMind?","mode":"recall","kinds":["person"],"constraints":[{"field":"employed_by","value":"Google DeepMind"}]},
+    {"id":"school-fact","question":"Who studied at EPFL?","mode":"recall","kinds":["person"],"constraints":[{"field":"educated_at","value":"EPFL"}]},
+    {"id":"profile-fact","question":"Find Kat Kampf's profile","mode":"recall","kinds":["artifact"],"constraints":[{"field":"profile_of","value":"Kat Kampf"}]},
+    {"id":"role-fact","question":"Who are the product managers I saved?","mode":"recall","kinds":["person"],"requiredFields":["role"]},
+    {"id":"filtered-context","question":"Who worked at Google DeepMind and could inspire my product management work?","mode":"resurface","kinds":["person"],"constraints":[{"field":"employed_by","value":"Google DeepMind"}]},
+    {"id":"patterns","question":"What patterns do you see among the people I keep saving?","mode":"reflect","kinds":["person"],"constraints":[]},
+    {"id":"artifact-context","question":"What have I saved that could inspire a highly unique design language and visual storytelling for a brand identity?","mode":"resurface","constraints":[]},
+    {"id":"inspire-employer","question":"Who worked at Inspire?","mode":"recall","kinds":["person"],"constraints":[{"field":"employed_by","value":"Inspire"}]},
+    {"id":"named-topic","question":"Find the post titled Could inspire new frontier products","mode":"recall","allowedStates":["planned","clarification"],"constraints":[],"note":"Exact title filtering is not represented in the schema; safe clarification is valid. Do not turn words in the title into a contextual Resurface request."}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "recordedOn": "2026-11-12",
+  "scope": "Neon dev rollback-only media and synthetic enrollment validation",
+  "connectionSetting": "DIRECT_URL",
+  "draftSha256": "dceb7766dd6e92a8de261572fcf99390358a63f26f7694ebd2b21bfb71bcc119",
+  "sqlChecksPassed": 79,
+  "newSequentialEnrollmentChecks": 12,
+  "realConnectionConcurrencyChecks": 4,
+  "scopedTestsPassed": 645,
+  "newSyntheticEnrollmentTests": 10,
+  "appTypecheckPassed": true,
+  "extensionTypecheckPassed": true,
+  "productionBuildPassed": true,
+  "localExtensionPackageRebuilt": true,
+  "rollbackBaselineMatched": true,
+  "permanentChanges": false,
+  "providerCalls": false,
+  "realCaptures": 0,
+  "liveMediaEnrollmentEnabled": false,
+  "linuxOrVercelValidated": false
+}

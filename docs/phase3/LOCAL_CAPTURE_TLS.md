@@ -1,5 +1,30 @@
 # Local Capture TLS trust correction
 
+Installed renewal, 2026-11-07: owner explicitly approved the reviewed replacement.
+DER hash independently checked before importing only its public certificate into
+Cert:\CurrentUser\Root, thumbprint 5D3AFB58450525E6BDF62242CCAE2CD89E6B3856.
+The app-only runtime now serves the renewed localhost certificate; normal
+Windows Invoke-WebRequest validation returns HTTP 200/health ok. Broad worker
+paused, no provider processing. No machine-wide trust, bypass, credential or
+.env change. [Exact certificate and acceptance window](../phase4/D1_RAY_RECEIPT_ACCEPTANCE.md).
+
+Prepared renewal, 2026-11-07: prior authority expired November 6; no listener on
+3443. New localhost-only authority prepared in localhost-tls-receipt-20261107,
+six exact-certificate checks pass and its DER hash is independently verified.
+Not installed. Thumbprint 5D3AFB58450525E6BDF62242CCAE2CD89E6B3856,
+SHA-256 A44D767780E55AFEEAED74BEEFDAD9D0299F693DB1AE3F94C6C5AF90601ED0A4,
+expires November 14, 2026, 11:13:08 UTC. Current-user Root approval is pending;
+no machine-wide trust or TLS bypass. [Exact review/operation](../phase4/D1_RAY_RECEIPT_ACCEPTANCE.md).
+
+Renewal, 2026-10-30: the original authority expired October 27. The previously
+approved localhost-only setup was renewed, fingerprint-verified and installed
+into the current-user Root store; new thumbprint
+69E2CD014A9AE3CEF4BEBFC2307087D5D241EF86, SHA-256
+F3:AC:12:A8:6C:4D:E2:47:1A:30:C6:68:2F:D8:E0:10:D2:69:AA:A2:74:52:CF:F9:85:12:33:06:3F:55:96:6B.
+Expires November 6, 2026. Same localhost name constraints and source-host
+allowlist; no system-wide trust change. Normal certificate-validated HTTPS
+health returned 200 after restart. No credentials changed or printed.
+
 Prepared 2026-10-20. The owner's extension Network panel reports
 `net::ERR_CERT_…` for both health and Capture V2. Its localhost host
 permission is granted, the browser can open the health page after a warning,

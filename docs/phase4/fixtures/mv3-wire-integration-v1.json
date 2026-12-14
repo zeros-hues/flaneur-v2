@@ -1,0 +1,86 @@
+{
+  "stage": "MV3_SYNTHETIC_WIRE_ONLY",
+  "recordedAt": "2026-11-09T16:11:09.805Z",
+  "browser": "Chrome/156.0.8078.80",
+  "backend": "mock IndexedDB, server wire shape checked independently",
+  "gesture": "CDP-generated trusted browser clicks; not human or LinkedIn integration",
+  "image": "generated PNG; reserved HTTPS display intercepted by CDP, packaged mock acquisition",
+  "fixtureResponses": 3,
+  "passed": 17,
+  "failed": 0,
+  "realCaptures": 0,
+  "appDatabaseAccess": false,
+  "providerCalls": 0,
+  "realHostPermissions": [],
+  "installedUserExtensionChanged": false,
+  "tests": [
+    {
+      "name": "isolated package has storage only and no host grants",
+      "passed": true
+    },
+    {
+      "name": "script-created click is denied without a frozen selection",
+      "passed": true
+    },
+    {
+      "name": "trusted CDP browser click freezes cleaned path and exact server-compatible parent",
+      "passed": true
+    },
+    {
+      "name": "sender URL and document scope deny untrusted and second-document commits",
+      "passed": true
+    },
+    {
+      "name": "one-use ticket journals Blob; complete matching wire receipt alone releases it",
+      "passed": true
+    },
+    {
+      "name": "later live DOM, resource and note changes cannot replace the frozen epoch",
+      "passed": true
+    },
+    {
+      "name": "responsive IMG is rejected at the trusted DOM boundary",
+      "passed": true
+    },
+    {
+      "name": "hidden IMG is rejected at the trusted DOM boundary",
+      "passed": true
+    },
+    {
+      "name": "avatar IMG is rejected at the trusted DOM boundary",
+      "passed": true
+    },
+    {
+      "name": "removed IMG is rejected at the trusted DOM boundary",
+      "passed": true
+    },
+    {
+      "name": "modified frozen parent or unreviewed descriptor is denied before journaling",
+      "passed": true
+    },
+    {
+      "name": "interruption after Blob commit recovers wire contract and original byte identity",
+      "passed": true
+    },
+    {
+      "name": "journal-only interruption preserves text without reacquiring image bytes",
+      "passed": true
+    },
+    {
+      "name": "lost wire receipt keeps Blob and restart replays one mock parent/image",
+      "passed": true
+    },
+    {
+      "name": "forged registration digest cannot clear Blob, then matching replay succeeds",
+      "passed": true
+    },
+    {
+      "name": "atomic generation check fences a matching receipt arriving after local cancellation",
+      "passed": true
+    },
+    {
+      "name": "whole browser restart retains wire journal and accepts only matching persisted receipt",
+      "passed": true
+    }
+  ]
+}

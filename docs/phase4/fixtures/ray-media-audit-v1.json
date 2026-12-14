@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "snapshotId": "6217deb0-dcaa-46b4-bf33-ed9b05add8f5",
+  "sourceHashVerified": true,
+  "databaseReadOnly": true,
+  "providerCalls": false,
+  "mediaFetches": false,
+  "images": [
+    {
+      "index": 0,
+      "hasSrc": true,
+      "hasDataSrc": false,
+      "altCharacters": 28,
+      "altSha256": "20d547d92f6434dd08b04f1121dc02174319e5a92cb11cfe1dd1a9d50ef599ff",
+      "titleCharacters": 0,
+      "ariaLabelCharacters": 0
+    },
+    {
+      "index": 1,
+      "hasSrc": true,
+      "hasDataSrc": false,
+      "altCharacters": 28,
+      "altSha256": "20d547d92f6434dd08b04f1121dc02174319e5a92cb11cfe1dd1a9d50ef599ff",
+      "titleCharacters": 0,
+      "ariaLabelCharacters": 0
+    },
+    {
+      "index": 2,
+      "hasSrc": true,
+      "hasDataSrc": false,
+      "altCharacters": 10,
+      "altSha256": "5bb55a4bb4fd0e197d9e90119f580514d5ea9aa6fe79253f1bd4aa67bf083900",
+      "titleCharacters": 0,
+      "ariaLabelCharacters": 0
+    },
+    {
+      "index": 3,
+      "hasSrc": true,
+      "hasDataSrc": false,
+      "altCharacters": 0,
+      "altSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "titleCharacters": 0,
+      "ariaLabelCharacters": 0
+    }
+  ],
+  "videos": 0,
+  "canvases": 0,
+  "imageDescriptionNodes": []
+}

@@ -1,0 +1,16 @@
+{
+  "controlFixtureVersion": 1,
+  "judgmentRevision": 2,
+  "recordedDate": "2026-10-22",
+  "scope": "Explicit owner C3 brand-identity/visual-storytelling ratings; no cross-context transfer.",
+  "additions": [
+    {"contextId":"C3","id":"58562ee7-94dc-448e-a598-9310890e7e6c","label":"SOMEWHAT USEFUL","basis":"Explicit owner result 1"},
+    {"contextId":"C3","id":"452304aa-5dcb-4639-a446-8439b6812465","label":"USEFUL","basis":"Explicit owner result 2"},
+    {"contextId":"C3","id":"4839c7ec-4cbc-4fd2-b453-0109a4b67aff","label":"USEFUL","basis":"Explicit owner result 3"},
+    {"contextId":"C3","id":"92c83684-f28c-4237-a75f-a38a6b013f7d","label":"SOMEWHAT USEFUL","basis":"Explicit owner result 4"},
+    {"contextId":"C3","id":"d092290f-f332-4884-a578-d05d9147ec86","label":"USEFUL","basis":"Explicit owner result 5"},
+    {"contextId":"C3","id":"4b43d213-c882-455d-b96e-7799fb19d788","label":"SOMEWHAT USEFUL","basis":"Explicit owner result 6"},
+    {"contextId":"C3","id":"afdb0bcc-016a-42d9-b3aa-ede5bc0212d0","label":"USEFUL","basis":"Explicit owner result 7"},
+    {"contextId":"C3","id":"c302ff15-e501-4ece-ae73-a8f0cefdbddb","label":"IRRELEVANT","basis":"Explicit owner result 8; C2 USEFUL rating remains context-specific"}
+  ]
+}

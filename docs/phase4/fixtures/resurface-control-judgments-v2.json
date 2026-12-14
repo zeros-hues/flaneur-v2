@@ -1,0 +1,15 @@
+{
+  "controlFixtureVersion": 1,
+  "judgmentRevision": 2,
+  "recordedDate": "2026-10-22",
+  "scope": "Explicit owner ratings for C2 storytelling/interaction/simple hook; no labels transferred from other contexts.",
+  "additions": [
+    {"contextId":"C2","id":"758a3f6a-be5a-467d-a7c2-09dce73cfc6e","label":"USEFUL","basis":"Explicit owner C2 result 1"},
+    {"contextId":"C2","id":"c302ff15-e501-4ece-ae73-a8f0cefdbddb","label":"USEFUL","basis":"Explicit owner C2 result 2; prior IRRELEVANT labels belong to different queries"},
+    {"contextId":"C2","id":"a17d9fe3-3046-4f99-95c3-475d9793c2ee","label":"SOMEWHAT USEFUL","basis":"Explicit owner C2 result 3"},
+    {"contextId":"C2","id":"d092290f-f332-4884-a578-d05d9147ec86","label":"USEFUL","basis":"Explicit owner C2 result 4"},
+    {"contextId":"C2","id":"9df4f29b-ee56-4cce-9ed0-bdde380f5947","label":"SOMEWHAT USEFUL","basis":"Explicit owner C2 result 5"},
+    {"contextId":"C2","id":"b1430a31-79b3-49cb-a302-b1ab7eb56b45","label":"SOMEWHAT USEFUL","basis":"Explicit owner C2 result 6"},
+    {"contextId":"C2","id":"0fd6c35a-259e-453f-affe-f2e7b041eda5","label":"SOMEWHAT USEFUL","basis":"Explicit owner C2 result 7"}
+  ]
+}

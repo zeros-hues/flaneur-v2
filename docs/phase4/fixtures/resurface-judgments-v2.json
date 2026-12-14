@@ -1,0 +1,20 @@
+{
+  "fixtureVersion": 1,
+  "judgmentRevision": 2,
+  "recordedDate": "2026-10-22",
+  "scope": "Add two explicit owner judgments for offline candidate admissions; frozen candidates, scores, requests and earlier labels are unchanged.",
+  "additions": [
+    {
+      "contextId": "Q13",
+      "id": "afdb0bcc-016a-42d9-b3aa-ede5bc0212d0",
+      "label": "SOMEWHAT USEFUL",
+      "basis": "Explicit owner reply: Obeny AI / Rune Labs motion post for unique design language; offline candidate rank 8."
+    },
+    {
+      "contextId": "Q15",
+      "id": "3de76dba-2cd8-4508-bed2-3a7a11dae380",
+      "label": "SOMEWHAT USEFUL",
+      "basis": "Explicit owner reply: Rive City minigames for highly detailed UI and motion; offline candidate rank 8."
+    }
+  ]
+}

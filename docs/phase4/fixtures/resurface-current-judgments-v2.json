@@ -1,0 +1,12 @@
+{
+  "fixtureVersion": 2,
+  "judgmentRevision": 2,
+  "recordedDate": "2026-11-04",
+  "scope": "Four explicit USEFUL ratings for Q7 motion and brand design. Feature rows and existing item/context labels remain unchanged. The current Obeny entry is rated separately from its older fragment.",
+  "additions": [
+    {"contextId":"Q7","id":"d092290f-f332-4884-a578-d05d9147ec86","label":"USEFUL","basis":"Explicit owner numbered reply: 1 USEFUL, Bombas branding project."},
+    {"contextId":"Q7","id":"a17dba02-07fd-492b-ba8f-d37b6311138f","label":"USEFUL","basis":"Explicit owner numbered reply: 2 USEFUL, current Obeny AI / Rune Labs entry."},
+    {"contextId":"Q7","id":"452304aa-5dcb-4639-a446-8439b6812465","label":"USEFUL","basis":"Explicit owner numbered reply: 3 USEFUL, Zumtobel report."},
+    {"contextId":"Q7","id":"4839c7ec-4cbc-4fd2-b453-0109a4b67aff","label":"USEFUL","basis":"Explicit owner numbered reply: 4 USEFUL, QX branding project."}
+  ]
+}

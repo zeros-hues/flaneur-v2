@@ -1,0 +1,57 @@
+{
+  "recordedAt": "2026-11-08T14:33:40.756Z",
+  "databaseReadOnly": true,
+  "providerCalls": false,
+  "rawSourceIncluded": false,
+  "vectorValuesIncluded": false,
+  "requestId": "aa7d228b-c275-43c2-81a7-139b471aa592",
+  "snapshotId": "6217deb0-dcaa-46b4-bf33-ed9b05add8f5",
+  "encounterId": "6a3cce0e-f57f-48ce-a5e6-db05d06ebb50",
+  "artifactId": "9df4f29b-ee56-4cce-9ed0-bdde380f5947",
+  "sourceMatches": true,
+  "enrollment": "b9ebf4170f7109f5be169f98716e1343530777ddbf8faabcaebf469adb5417a0",
+  "binding": {
+    "verified": true
+  },
+  "receipt": {
+    "runId": "eb40857e-1228-4c83-80e6-8c1acfb216d6",
+    "representationId": "61a548c7-3935-8045-96c8-a102f7c31a7d",
+    "textHash": "d2c52b58032d1907258a0b913e7514ba55c831c9ed66cb59456cfcb22601850c",
+    "parseFingerprint": "16d865e358158921608a2323d6cdfab34c788b53a8d1f2aa0d7743428e8890e7",
+    "indexFingerprint": "7ab925cabb86450b068b5c4fd932db4a3e09b8ceda498b3092cd8b26e10b691a",
+    "providerInputDigest": "c96f3ec6a43e7fc360ae90e8d11e22e5a9f014e041118222b9dbdc690002b6e2",
+    "model": "gemini-embedding-001@768",
+    "task": "RETRIEVAL_DOCUMENT",
+    "dimensions": 768,
+    "vectorDigest": "cc59fb85ee265a6d94c039cb5e67cb7e165f18a2b3407c5546e8ddb1eb5b6d5e",
+    "digestVersion": "pgvector-f32be-v1",
+    "recordedAt": "2026-11-08T14:31:41.053Z"
+  },
+  "jobs": [
+    {
+      "kind": "enrich",
+      "state": "succeeded",
+      "runId": "4600cf19-fbfd-4e65-8e7e-2c463e70235d",
+      "model": "openai/gpt-oss-120b",
+      "promptVersion": "capture-semantic-v1"
+    },
+    {
+      "kind": "index",
+      "state": "succeeded",
+      "runId": "eb40857e-1228-4c83-80e6-8c1acfb216d6",
+      "model": "gemini-embedding-001@768",
+      "promptVersion": "capture-index-receipt-v1"
+    },
+    {
+      "kind": "parse",
+      "state": "succeeded",
+      "runId": "82d1f8ec-4344-4379-a8c5-a677ba697e4b",
+      "model": null,
+      "promptVersion": null
+    }
+  ],
+  "sourceCharacters": 490,
+  "ownerNoteCount": 0,
+  "otherSnapshotRunsSinceCapture": 0,
+  "oldRaySnapshotRetained": true
+}

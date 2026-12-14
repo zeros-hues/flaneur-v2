@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "scope": "Local human-review feasibility drafts, never runtime qualification or owner judgments",
+  "databaseAccess": false,
+  "providerCalls": false,
+  "rankingChanged": false,
+  "objects": 11,
+  "evidenceRecords": 92,
+  "evidenceCounts": {
+    "user": 24,
+    "inferred": 22,
+    "extracted": 28,
+    "source": 18
+  },
+  "quoteWitnesses": 11,
+  "automaticSupportedVerdicts": 0,
+  "rayMedia": {
+    "images": 4,
+    "descriptionNodes": 0,
+    "mediaFetches": false,
+    "visualFormInspected": false,
+    "meaningfulFormDescriptionFound": false
+  },
+  "drafts": [
+    {
+      "key": "ray-design-reference",
+      "candidateId": "9df4f29b-ee56-4cce-9ed0-bdde380f5947",
+      "contexts": [
+        "Q19"
+      ],
+      "evidenceId": "captured-source:61a548c7-3935-8045-96c8-a102f7c31a7d:object:9df4f29b-ee56-4cce-9ed0-bdde380f5947",
+      "layer": "source",
+      "evidenceVerified": true,
+      "provenance": {
+        "snapshotId": "6217deb0-dcaa-46b4-bf33-ed9b05add8f5",
+        "representationId": "61a548c7-3935-8045-96c8-a102f7c31a7d",
+        "startCodepoint": 0,
+        "endCodepoint": 490,
+        "supportStatus": "captured_text",
+        "sourceUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7517767556456341505/"
+      },
+      "startCodepoint": 139,
+      "endCodepoint": 195,
+      "offsetScope": "selected evidence text; add provenance start for representation coordinates when available",
+      "quoteSha256": "fed69c2362957fb03f2c2c835bede86bed7254303525e487cc952a796e9ad690",
+      "claimType": "UNVALIDATED_INFERRED_CONTRIBUTION",
+      "relevanceVerdict": "UNKNOWN_NOT_ADJUDICATED",
+      "duplicateHistoricalWitnesses": 0
+    },
+    {
+      "key": "portfolio-owner-context",
+      "candidateId": "758a3f6a-be5a-467d-a7c2-09dce73cfc6e",
+      "contexts": [
+        "Q9",
+        "C2"
+      ],
+      "evidenceId": "observation:1a273fc0-a68d-4017-88fa-65d88c251f67:object:758a3f6a-be5a-467d-a7c2-09dce73cfc6e",
+      "layer": "user",
+      "evidenceVerified": true,
+      "provenance": {
+        "observationId": "1a273fc0-a68d-4017-88fa-65d88c251f67",
+        "supportStatus": "verified",
+        "locatorEvidenceIds": []
+      },
+      "startCodepoint": 0,
+      "endCodepoint": 28,
+      "offsetScope": "selected evidence text; add provenance start for representation coordinates when available",
+      "quoteSha256": "2ea4bba4af27ae271e25b0e7907161b4bc74169bb9c95799c52ce802544be182",
+      "claimType": "UNVALIDATED_INFERRED_CONTRIBUTION",
+      "relevanceVerdict": "UNKNOWN_NOT_ADJUDICATED",
+      "duplicateHistoricalWitnesses": 0
+    },
+    {
+      "key": "rive-animation-property",
+      "candidateId": "b1430a31-79b3-49cb-a302-b1ab7eb56b45",
+      "contexts": [
+        "Q9"
+      ],
+      "evidenceId": "captured-source:16f14f2d-4c42-873c-b66a-b18f42d20af6:object:b1430a31-79b3-49cb-a302-b1ab7eb56b45",
+      "layer": "source",
+      "evidenceVerified": true,
+      "provenance": {
+        "snapshotId": "1e9099ee-2fe2-4f09-9a0d-da250a400a7e",
+        "representationId": "16f14f2d-4c42-873c-b66a-b18f42d20af6",
+        "startCodepoint": 0,
+        "endCodepoint": 850,
+        "supportStatus": "captured_text",
+        "sourceUrl": "https://www.linkedin.com/posts/guidorosso_vehicle-instrument-cluster-made-entirely-ugcPost-7514732821760913408-Hn7N/?utm_source=share&utm_medium=member_desktop&rcm=ACoAACUWzmYBb1NSsDynPH_eGnCO2qKQXZu2wFY"
+      },
+      "startCodepoint": 244,
+      "endCodepoint": 349,
+      "offsetScope": "selected evidence text; add provenance start for representation coordinates when available",
+      "quoteSha256": "846c792df8658d1018df7d93fdf6541d893578a67e03e7e52ef577dda79f6d83",
+      "claimType": "UNVALIDATED_INFERRED_CONTRIBUTION",
+      "relevanceVerdict": "UNKNOWN_NOT_ADJUDICATED",
+      "duplicateHistoricalWitnesses": 0
+    },
+    {
+      "key": "materials-technique-property",
+      "candidateId": "99a85389-db35-45c0-9fde-5276c1bc29fd",
+      "contexts": [
+        "Q9"
+      ],
+      "evidenceId": "captured-source:354c1cc5-32f7-8f12-b7b5-ea0c90a1a393:object:99a85389-db35-45c0-9fde-5276c1bc29fd",
+      "layer": "source",
+      "evidenceVerified": true,
+      "provenance": {
+        "snapshotId": "1f09a464-7a6a-4d82-bf01-2e121a0f80d1",
+        "representationId": "354c1cc5-32f7-8f12-b7b5-ea0c90a1a393",
+        "startCodepoint": 0,
+        "endCodepoint": 1048,
+        "supportStatus": "captured_text",
+        "sourceUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7517049371402870784/"
+      },
+      "startCodepoint": 293,
+      "endCodepoint": 375,
+      "offsetScope": "selected evidence text; add provenance start for representation coordinates when available",
+      "quoteSha256": "70c19ca88fbe56f06699f273887a97be16d54ed937bfdc3f9aa85ce5ac39f78a",
+      "claimType": "UNVALIDATED_INFERRED_CONTRIBUTION",
+      "relevanceVerdict": "UNKNOWN_NOT_ADJUDICATED",
+      "duplicateHistoricalWitnesses": 0
+    },
+    {
+      "key": "profile-embedded-narrative",
+      "candidateId": "c302ff15-e501-4ece-ae73-a8f0cefdbddb",
+      "contexts": [
+        "C2"
+      ],
+      "evidenceId": "captured-source:15eeedcd-61e2-8ece-a828-7f4948eb3048:object:c302ff15-e501-4ece-ae73-a8f0cefdbddb",
+      "layer": "source",
+      "evidenceVerified": true,
+      "provenance": {
+        "snapshotId": "ce65fc0d-4165-4233-ab43-ad36b73cea37",
+        "representationId": "15eeedcd-61e2-8ece-a828-7f4948eb3048",
+        "startCodepoint": 0,
+        "endCodepoint": 12451,
+        "supportStatus": "captured_text",
+        "sourceUrl": "https://www.linkedin.com/in/dhilipkumarsomesh/"
+      },
+      "startCodepoint": 5153,
+      "endCodepoint": 5274,
+      "offsetScope": "selected evidence text; add provenance start for representation coordinates when available",
+      "quoteSha256": "086ff379e02eb3ae864723691809568b84180cd170510ca4907e61f3e9e6f67e",
+      "claimType": "UNVALIDATED_INFERRED_CONTRIBUTION",
+      "relevanceVerdict": "UNKNOWN_NOT_ADJUDICATED",
+      "duplicateHistoricalWitnesses": 7
+    },
+    {
+      "key": "kat-product-role",
+      "candidateId": "5f82b2ab-8269-4f8e-a649-ce40e2f62041",
+      "contexts": [
+        "C1R"
+      ],
+      "evidenceId": "observation:a41804bd-533b-8732-8f65-7e5bdde94672:object:5f82b2ab-8269-4f8e-a649-ce40e2f62041",
+      "layer": "extracted",
+      "evidenceVerified": true,
+      "provenance": {
+        "observationId": "a41804bd-533b-8732-8f65-7e5bdde94672",
+        "supportStatus": "verified",
+        "snapshotId": "51bdbc7d-e11e-4ad0-a623-9c29c836447f",
+        "sourceUrl": "https://www.linkedin.com/in/kkampf/",
+        "locatorEvidenceIds": [
+          "afe1d778-ec51-85c8-94d4-dba9f032b8ab"
+        ]
+      },
+      "startCodepoint": 0,
+      "endCodepoint": 12,
+      "offsetScope": "selected evidence text; add provenance start for representation coordinates when available",
+      "quoteSha256": "daa2b395e94478ffbcb5c97f9d4ea2b82f8dfbd238051ba45f10a23eab0767d5",
+      "claimType": "UNVALIDATED_INFERRED_CONTRIBUTION",
+      "relevanceVerdict": "UNKNOWN_NOT_ADJUDICATED",
+      "duplicateHistoricalWitnesses": 0
+    },
+    {
+      "key": "pixel-owner-context",
+      "candidateId": "a17d9fe3-3046-4f99-95c3-475d9793c2ee",
+      "contexts": [
+        "Q9",
+        "Q15"
+      ],
+      "evidenceId": "observation:ee41ef33-dcb9-4f49-bb3c-283c87199a3f:object:a17d9fe3-3046-4f99-95c3-475d9793c2ee",
+      "layer": "user",
+      "evidenceVerified": true,
+      "provenance": {
+        "observationId": "ee41ef33-dcb9-4f49-bb3c-283c87199a3f",
+        "supportStatus": "verified",
+        "locatorEvidenceIds": []
+      },
+      "startCodepoint": 0,
+      "endCodepoint": 18,
+      "offsetScope": "selected evidence text; add provenance start for representation coordinates when available",
+      "quoteSha256": "bea1c9676a216c7ea88c9a709f39c6464189ca755a6175987e9496a5c2c805db",
+      "claimType": "UNVALIDATED_INFERRED_CONTRIBUTION",
+      "relevanceVerdict": "UNKNOWN_NOT_ADJUDICATED",
+      "duplicateHistoricalWitnesses": 0
+    },
+    {
+      "key": "figma-timing-property",
+      "candidateId": "f249e4cc-28bd-4d1d-b326-35df5a34cbdf",
+      "contexts": [
+        "Q9",
+        "Q15"
+      ],
+      "evidenceId": "captured-source:43994ed4-b15e-8c84-a80a-135eb8c99cfb:object:f249e4cc-28bd-4d1d-b326-35df5a34cbdf",
+      "layer": "source",
+      "evidenceVerified": true,
+      "provenance": {
+        "snapshotId": "1c722ef3-32cd-4bf2-9fa9-8f5fd93868d7",
+        "representationId": "43994ed4-b15e-8c84-a80a-135eb8c99cfb",
+        "startCodepoint": 0,
+        "endCodepoint": 389,
+        "supportStatus": "captured_text",
+        "sourceUrl": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7511820908748054528/"
+      },
+      "startCodepoint": 261,
+      "endCodepoint": 298,
+      "offsetScope": "selected evidence text; add provenance start for representation coordinates when available",
+      "quoteSha256": "70c741075eb0fd434c74b492f2f20f0fa2fe8d19a6325c06b2d7b7db955cb93f",
+      "claimType": "UNVALIDATED_INFERRED_CONTRIBUTION",
+      "relevanceVerdict": "UNKNOWN_NOT_ADJUDICATED",
+      "duplicateHistoricalWitnesses": 0
+    },
+    {
+      "key": "folio-generic-note",
+      "candidateId": "83750351-5c8d-413e-9918-b7425ac3c6d2",
+      "contexts": [
+        "Q9"
+      ],
+      "evidenceId": "legacy-note:73c6b874-86d7-4537-809d-4755ad692d2c:object:83750351-5c8d-413e-9918-b7425ac3c6d2",
+      "layer": "user",
+      "evidenceVerified": true,
+      "provenance": {
+        "legacyNoteId": "73c6b874-86d7-4537-809d-4755ad692d2c",
+        "supportStatus": "legacy_unverified"
+      },
+      "startCodepoint": 0,
+      "endCodepoint": 14,
+      "offsetScope": "selected evidence text; add provenance start for representation coordinates when available",
+      "quoteSha256": "80db2a41ef04ce3d073d3ee2a59a8563857b6af4672f42af9e1ef9feb9c5b9ab",
+      "claimType": "UNVALIDATED_INFERRED_CONTRIBUTION",
+      "relevanceVerdict": "UNKNOWN_NOT_ADJUDICATED",
+      "duplicateHistoricalWitnesses": 0
+    },
+    {
+      "key": "layout-generic-note",
+      "candidateId": "0fd6c35a-259e-453f-affe-f2e7b041eda5",
+      "contexts": [
+        "Q9"
+      ],
+      "evidenceId": "legacy-note:be02ff75-0d53-4481-9d82-e8bc948d28e4:object:0fd6c35a-259e-453f-affe-f2e7b041eda5",
+      "layer": "user",
+      "evidenceVerified": true,
+      "provenance": {
+        "legacyNoteId": "be02ff75-0d53-4481-9d82-e8bc948d28e4",
+        "supportStatus": "legacy_unverified"
+      },
+      "startCodepoint": 0,
+      "endCodepoint": 11,
+      "offsetScope": "selected evidence text; add provenance start for representation coordinates when available",
+      "quoteSha256": "82da86eb543b0219c398fab6ae974d729d4ce1bc00d00f9976f85624156f2626",
+      "claimType": "UNVALIDATED_INFERRED_CONTRIBUTION",
+      "relevanceVerdict": "UNKNOWN_NOT_ADJUDICATED",
+      "duplicateHistoricalWitnesses": 0
+    },
+    {
+      "key": "rive-city-playable-property",
+      "candidateId": "3de76dba-2cd8-4508-bed2-3a7a11dae380",
+      "contexts": [
+        "Q9"
+      ],
+      "evidenceId": "captured-source:9e9e42be-0751-86f2-8b14-478140898be8:object:3de76dba-2cd8-4508-bed2-3a7a11dae380",
+      "layer": "source",
+      "evidenceVerified": true,
+      "provenance": {
+        "snapshotId": "8d2aaff4-e765-4800-8cd8-841ebbd6740d",
+        "representationId": "9e9e42be-0751-86f2-8b14-478140898be8",
+        "startCodepoint": 0,
+        "endCodepoint": 1031,
+        "supportStatus": "captured_text",
+        "sourceUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7515101758591995905/?utm_source=share&utm_medium=member_desktop&rcm=ACoAACUWzmYBb1NSsDynPH_eGnCO2qKQXZu2wFY"
+      },
+      "startCodepoint": 627,
+      "endCodepoint": 665,
+      "offsetScope": "selected evidence text; add provenance start for representation coordinates when available",
+      "quoteSha256": "03c80e9462b97ad014cfd11132bd6a4590afffab2709a4590a0bcdec806aff3c",
+      "claimType": "UNVALIDATED_INFERRED_CONTRIBUTION",
+      "relevanceVerdict": "UNKNOWN_NOT_ADJUDICATED",
+      "duplicateHistoricalWitnesses": 0
+    }
+  ]
+}

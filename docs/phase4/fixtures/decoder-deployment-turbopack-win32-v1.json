@@ -1,0 +1,47 @@
+{
+  "stage": "NEXT_DECODER_TRACE_SYNTHETIC_ONLY",
+  "recordedAt": "2026-11-09T16:31:16.557Z",
+  "nextVersion": "16.3.6",
+  "bundler": "turbopack",
+  "platform": "win32",
+  "arch": "x64",
+  "nodeVersion": "20.16.0",
+  "nodeAbi": "115",
+  "artifactManifestHash": "d4faa1a5620f6ad04cf26934b1f58598593b73d0a2dfde76a9dd8c548eca7098",
+  "artifactFiles": 125,
+  "tracedFiles": 235,
+  "deployedFiles": 228,
+  "excludedProjectFiles": 7,
+  "rawTracePrivateFilesObserved": 1,
+  "packaging": "explicit compiled-code/dependency/verified-asset manifest; not default Vercel packaging",
+  "checksPassed": 5,
+  "checksFailed": 0,
+  "tests": [
+    {
+      "name": "Next route trace includes every worker/native/manifest asset",
+      "passed": true
+    },
+    {
+      "name": "explicit deployment manifest omits unrelated private files and source",
+      "passed": true
+    },
+    {
+      "name": "compiled Next route decodes PNG/JPEG from trace-only relocated deployment",
+      "passed": true
+    },
+    {
+      "name": "missing traced native binary fails closed without source-repository fallback",
+      "passed": true
+    },
+    {
+      "name": "restored trace-only deployment remains reusable",
+      "passed": true
+    }
+  ],
+  "productionAppChanged": false,
+  "productionRoutesEnabled": false,
+  "linuxOrVercelValidated": false,
+  "appDatabaseAccess": false,
+  "providerCalls": 0,
+  "realImages": 0
+}

@@ -1,0 +1,342 @@
+{
+  "version": 1,
+  "recordedAt": "2026-11-04T00:41:40.972Z",
+  "featureFixtureSha256": "c6ce41d0778578941eb135569fc66def45949344c141e014ef605c51715886d0",
+  "scope": "Receipt metadata association only; no verified binding of current vector output to the input is claimed",
+  "databaseReadOnly": true,
+  "providerCalls": false,
+  "rawSourceIncluded": false,
+  "vectorValuesIncluded": false,
+  "columns": [
+    {
+      "table_name": "artifact",
+      "column_name": "author_headline_snapshot"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "body_text"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "captured_at"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "comment_count"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "embedding_model"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "enrichment_prompt_version"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "hashtags"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "id"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "item_embedding"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "last_captured_at"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "migration_key"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "organisation_id"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "person_id"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "post_type"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "published_at"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "published_precision"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "reaction_count"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "source_url"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "status"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "type"
+    },
+    {
+      "table_name": "artifact",
+      "column_name": "urn"
+    },
+    {
+      "table_name": "processing_job",
+      "column_name": "attempts"
+    },
+    {
+      "table_name": "processing_job",
+      "column_name": "available_at"
+    },
+    {
+      "table_name": "processing_job",
+      "column_name": "id"
+    },
+    {
+      "table_name": "processing_job",
+      "column_name": "input_fingerprint"
+    },
+    {
+      "table_name": "processing_job",
+      "column_name": "kind"
+    },
+    {
+      "table_name": "processing_job",
+      "column_name": "last_error_code"
+    },
+    {
+      "table_name": "processing_job",
+      "column_name": "lease_token"
+    },
+    {
+      "table_name": "processing_job",
+      "column_name": "leased_until"
+    },
+    {
+      "table_name": "processing_job",
+      "column_name": "max_attempts"
+    },
+    {
+      "table_name": "processing_job",
+      "column_name": "scope_key"
+    },
+    {
+      "table_name": "processing_job",
+      "column_name": "snapshot_id"
+    },
+    {
+      "table_name": "processing_job",
+      "column_name": "state"
+    },
+    {
+      "table_name": "processing_job",
+      "column_name": "target_id"
+    },
+    {
+      "table_name": "processing_run",
+      "column_name": "finished_at"
+    },
+    {
+      "table_name": "processing_run",
+      "column_name": "id"
+    },
+    {
+      "table_name": "processing_run",
+      "column_name": "input_fingerprint"
+    },
+    {
+      "table_name": "processing_run",
+      "column_name": "job_id"
+    },
+    {
+      "table_name": "processing_run",
+      "column_name": "lease_token"
+    },
+    {
+      "table_name": "processing_run",
+      "column_name": "model"
+    },
+    {
+      "table_name": "processing_run",
+      "column_name": "outcome"
+    },
+    {
+      "table_name": "processing_run",
+      "column_name": "parser_version"
+    },
+    {
+      "table_name": "processing_run",
+      "column_name": "prompt_version"
+    },
+    {
+      "table_name": "processing_run",
+      "column_name": "started_at"
+    }
+  ],
+  "rows": [
+    {
+      "id": "2a24c864-c9bc-4499-8827-ef23ff4b96f6",
+      "snapshotId": "976272f0-631c-4440-bb5a-5a9a39d8a30a",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "312b1795-931d-4971-af90-626469a007eb",
+      "snapshotId": "61cab630-5be7-4ccd-9db7-618fe8442b7a",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "3de76dba-2cd8-4508-bed2-3a7a11dae380",
+      "snapshotId": "8d2aaff4-e765-4800-8cd8-841ebbd6740d",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "452304aa-5dcb-4639-a446-8439b6812465",
+      "snapshotId": "6c6ba89b-38de-4a3f-9072-9fe57cd2f951",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "4839c7ec-4cbc-4fd2-b453-0109a4b67aff",
+      "snapshotId": "cabe6b86-5c93-42c1-a8aa-29144177d1de",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "4fece159-b6aa-4280-b146-0ff31dd0148d",
+      "snapshotId": "51bdbc7d-e11e-4ad0-a623-9c29c836447f",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "758a3f6a-be5a-467d-a7c2-09dce73cfc6e",
+      "snapshotId": "c73140dc-f881-45ca-8001-172703122ea3",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "78ccf595-3397-494d-b2d4-dd097af4cf6d",
+      "snapshotId": "8e0bd082-53d1-4a36-a1ae-19c577a0e55c",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "806abc8e-824a-46df-824b-fb71c6ab3f96",
+      "snapshotId": "0ff416df-6ab0-4508-a454-c55d25434230",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "99a85389-db35-45c0-9fde-5276c1bc29fd",
+      "snapshotId": "1f09a464-7a6a-4d82-bf01-2e121a0f80d1",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "9df4f29b-ee56-4cce-9ed0-bdde380f5947",
+      "snapshotId": "7f3ff422-5bf6-4b7d-8eea-1fd401e35701",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "a04b00c0-8a82-45b5-a0dc-294283cd20bd",
+      "snapshotId": "05ce9246-e162-403a-b7fa-796588cdef54",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "a17d9fe3-3046-4f99-95c3-475d9793c2ee",
+      "snapshotId": "a05dda5e-d2cd-4aa7-976c-8a09c94a8feb",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "a17dba02-07fd-492b-ba8f-d37b6311138f",
+      "snapshotId": "6f0e9ea9-0ee0-4354-86db-36d5b06c34d4",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "afdb0bcc-016a-42d9-b3aa-ede5bc0212d0",
+      "snapshotId": "77ab0c4f-657c-400b-84b6-769668735ae9",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "b1430a31-79b3-49cb-a302-b1ab7eb56b45",
+      "snapshotId": "1e9099ee-2fe2-4f09-9a0d-da250a400a7e",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "c302ff15-e501-4ece-ae73-a8f0cefdbddb",
+      "snapshotId": "8683d23b-3a2d-448f-842b-75e150899c10",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "d092290f-f332-4884-a578-d05d9147ec86",
+      "snapshotId": "d4a33938-5a63-49a5-96bb-28e1a752501c",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    },
+    {
+      "id": "f249e4cc-28bd-4d1d-b326-35df5a34cbdf",
+      "snapshotId": "1c722ef3-32cd-4bf2-9fa9-8f5fd93868d7",
+      "currentIndexReceiptMatched": true,
+      "vectorBindingVerified": false,
+      "bindingStatus": "output_digest_not_recorded",
+      "activeSemanticInput": true
+    }
+  ]
+}

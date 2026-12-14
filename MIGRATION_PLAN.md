@@ -1,5 +1,545 @@
 # Flaneur migration plan
 
+Linux gate completed, 2026-11-12:
+[isolated Actions run](docs/phase4/VISUAL_CONTEXT_LINUX_QUALIFICATION.md) passes 37
+selected contract tests and five deployment checks on Linux/Node 22.23.4. Approved
+public source-only qualification branch; main unchanged, no app deployment observed.
+Actual Vercel adapter/production integration and controlled media rollout remain open.
+
+Linux runner preparation, 2026-11-12:
+[manual Actions workflow](docs/phase4/VISUAL_CONTEXT_LINUX_CI.md) prepared locally;
+user selected GitHub Actions and will authenticate. Not published or run. Remote
+publication scope and default-branch workflow prerequisite need review after login;
+no deployment/system install performed. Actual Linux qualification still pending.
+
+Enrollment validation complete, 2026-11-12:
+[implementation/results](docs/phase4/VISUAL_CONTEXT_ENROLLMENT.md): default-disabled
+new-save marker in capture transaction; no replay/historical retrofits. 645 scoped
+tests, both typechecks, production/extension build and 79 rollback-only Neon checks
+pass. Baseline preserved; no live activation/permanent changes. Linux/hosting,
+shipping acquisition integration and controlled media rollout remain pending.
+
+Owner media guard integration, 2026-11-09:
+[results/enrollment audit](docs/phase4/VISUAL_CONTEXT_OWNER_AUTH.md). Existing owner
+session/origin guard composed without live runtime/route creation; 635 scoped tests
+and both typechecks pass. Next: narrow default-off fresh-enrollment policy and
+transaction tests. No historical marker, SQL, provider or live media activation.
+
+Default-off media composition, 2026-11-09:
+[results and Linux instructions](docs/phase4/VISUAL_CONTEXT_COMPOSITION.md).
+Packaged decoder/handlers/owner originals composed without route registration;
+independent capture and owner gates. 628 scoped tests and both typechecks pass.
+Linux qualification command prepared, not executed on Linux. No DB/live activation.
+
+Deployment trace preparation, 2026-11-09:
+[results](docs/phase4/VISUAL_CONTEXT_DEPLOYMENT_TRACE.md): five synthetic Turbopack
+deployment checks and 618 scoped tests/typechecks pass. Overinclusive raw Windows
+trace is handled by an explicit test deployment manifest; production/Vercel pipeline
+is unchanged. Target Linux/runtime smoke remains open. No media activation or SQL.
+
+Native decoder packaging, 2026-11-09:
+[artifact and validation](docs/phase4/VISUAL_CONTEXT_DECODER_PACKAGING.md): exact
+Sharp direct dependency, target-specific native closure, verified absolute worker
+factory. Nine package checks/614 scoped tests/typechecks/Next build pass. Local
+Windows evidence only. Next: deployment trace/layout and target-runtime smoke;
+no live media activation or database changes.
+
+Synthetic trusted selection/wire integration, 2026-11-09:
+[results](docs/phase4/VISUAL_CONTEXT_WIRE_INTEGRATION.md): 17 new and 23 existing
+Chrome checks pass, plus 605 scoped tests and both typechecks. Unconnected DOM
+boundary and test-only durable coordinator implemented. No schema/provider/live
+activation. Next: native decoder worker asset/dependency packaging.
+
+Disabled media wire preparation, 2026-11-09:
+[contract bridge](docs/phase4/VISUAL_CONTEXT_WIRE_BRIDGE.md) matches server hash and
+receipt domains with six synthetic integration checks. 605 scoped tests and both
+typechecks pass. Unconnected module only; no DB/provider/live capture changes.
+Next: trusted gesture/cleaned-node and durable coordinator integration, then worker packaging.
+
+Current queue compatibility correction, 2026-11-09:
+[shared hash-order fix](docs/phase4/EXTENSION_QUEUE_HASH_CORRECTION.md).
+Recognized legacy receipts preserved; new local digest tagged; conflicting pending
+source retained. Lab workaround removed. 599 scoped tests, 23 Chrome checks,
+typechecks and extension build pass. Local extension 0.3.1 package ready, not
+installed/deployed. Next disabled media wire/trusted-resource bridge and decoder
+packaging; no new schema/provider/real capture authorization used.
+
+Latest synthetic MV3 work, 2026-11-09:
+[17 browser recovery checks passed](docs/phase4/VISUAL_CONTEXT_MV3_RECOVERY.md).
+Real worker/full-browser restart exercised in isolated lab; no live extension
+or database changes. IMPORTANT blocker: current local queue raw-JSON hashing can
+conflict after Chrome dictionary key reordering. Next fix must preserve legacy
+receipts/IDs and reject changed payloads; lab-only normalization is not shipment.
+No new database/provider permissions or real Saves are needed for that correction.
+
+Latest decoder/inspection work, 2026-11-09:
+[results](docs/phase4/VISUAL_CONTEXT_DECODER_INSPECTION.md).
+Disabled decoder subprocess + owner-byte download implemented; 592 tests/typecheck/
+Next build pass. Expanded same-scope rollback SQL validation: 63 checks passed,
+all temporary schema/fixtures rolled back. Draft remains unjournaled/uninstalled.
+Next: synthetic extension coordination/recovery and packaging. Permanent schema,
+actual media permissions/Save and deployment verification are later gates.
+
+Latest media SQL validation, 2026-11-09:
+[32 rollback-only checks passed](docs/phase4/VISUAL_CONTEXT_SQL_RESULTS.md) using
+the real adapter/guards/export reader. Temporary DDL and fixtures rolled back;
+0018 remains latest, no draft tables installed. Lifecycle CASE syntax corrected.
+Next: remaining local decoder/inspection and SQL boundary gates before migration
+promotion/live release. No new permanent database authorization was granted.
+
+Current disabled media implementation, 2026-11-09:
+[store/export slice](docs/phase4/VISUAL_CONTEXT_STORE_EXPORT.md).
+Service, injected SQL adapter/handlers, source binding and complete v5 local
+export path implemented; 578 tests/typecheck/Next build pass. No live activation.
+Four-table SQL draft stays outside db/migrations/journal. Next: separately approve
+[rollback-only SQL validation](docs/database/MEDIA_PRESERVATION_SQL_VALIDATION.md),
+then resolve findings before migration promotion/permanent application. No Neon
+access, real media/provider calls or ranking changes in this slice.
+
+Current A1 preparation, 2026-11-09: [media preservation contracts](docs/phase4/VISUAL_CONTEXT_A1_CONTRACTS.md),
+[25 isolated checks passed](docs/phase4/VISUAL_CONTEXT_A1_VALIDATION.md).
+Trial storage: bounded bytea with independent intent/state/receipt/payload concerns;
+media schema must ship with reviewed export catalog/version support. No migration
+number/DDL or live route. Next: disabled store/handler + export/migration preparation,
+then separately authorized SQL validation. Live acquisition remains NO-GO.
+
+Latest visual A0, 2026-11-08: [15 synthetic browser checks passed](docs/phase4/VISUAL_CONTEXT_A0_RESULTS.md).
+Isolated selection/parent/Blob journal prototype; no real sources/live integration.
+Next: A1 preservation contracts, decoder/storage feasibility and export/deletion
+preparation. Worker crash/resource-fetch gates remain; no visual migration or
+provider/ranking activation yet.
+
+Current visual-context design, 2026-11-08: [selected-image preservation design](docs/phase4/VISUAL_CONTEXT_CAPTURE_DESIGN.md)
+separates binary capture from optional inferred interpretation. One selected
+image, explicit origin/resource scope, unchanged V2 parent, separate durable
+child intent/upload and complete deletion/export gates proposed. No migration
+number, decoder/provider choice or runtime activation. [Acceptance matrix](docs/phase4/VISUAL_CONTEXT_ACCEPTANCE.md).
+Next A0 uses synthetic data only; no real downloads/Saves or ranking changes.
+
+Current evidence audit, 2026-11-08: [11-object local audit](docs/phase4/CONTEXT_EVIDENCE_FEASIBILITY_AUDIT.md)
+inspected 92 records, validated 11 quote references, made zero provider calls or
+DB writes. Source-property witnesses exist, but no automatic relevance verdict
+is validated. Ray's form details are absent from inspected text/metadata; other
+useful controls also have sparse evidence. No automatic context gate yet. Next
+priority: bounded visual-context preservation design for selected image posts,
+not another ranking cutoff or capture/provider/schema activation.
+
+Current design, 2026-11-08: [context qualification proposal](docs/phase4/CONTEXT_QUALIFICATION_PROPOSAL.md)
+prepared offline after .50 route rejection. Proposed transient task needs and
+candidate contribution witnesses preserve cross-medium inspiration and exact
+evidence scope. No implementation or recovery claim: frozen numeric features
+cannot validate these judgments. Next is read-only local evidence feasibility
+on existing cases, not more Saves/providers, label memorization or scalar tuning.
+
+Current qualification decision, 2026-11-08: explicitly approved nine-query
+comparison completed using actual current Ray receipt, not old vector features.
+Top lists gain expected Ray Q19/rank 7 and already-SU C2/rank 7, with zero known
+positive losses/new negative returns. Gate-level Q9 nevertheless newly admits
+owner-IRRELEVANT Ray; its score exceeds the desired Q19 case. Proposed .50 rule
+is NO-GO; no ranking change. [Evidence/reproduction](docs/phase4/D1_VERIFIED_RECEIPT_QUALIFICATION.md).
+Next is a bounded context-sensitive qualification proposal on existing labels;
+no additional captures/provider replay or threshold tuning to rescue this rule.
+
+Current live acceptance, 2026-11-08: one approved fresh Ray Save processed with
+all three jobs successful; current input/output receipt verified true, zero
+other Snapshot runs. Old Ray Snapshot retained and Artifact reused. Approval
+consumed; no more Save requests or provider replay. [Evidence/next payload](docs/phase4/D1_VERIFIED_RECEIPT_QUALIFICATION.md).
+Qualification remains NO-GO. Automatic review rejected the separate nine-question
+Gemini embedding comparison for insufficient explicit payload authorization;
+no query was sent. Prepared diagnostic awaits that narrowly scoped approval.
+
+Current runtime readiness, 2026-11-07: approved replacement localhost authority
+imported into current-user Root after fingerprint check. App-only HTTPS health
+200/ok, broad worker paused and dev extension rebuilt. One Ray Save window ready
+and unused through 11:47:01 UTC/17:17 Asia/Calcutta. [Acceptance](docs/phase4/D1_RAY_RECEIPT_ACCEPTANCE.md).
+No new real capture/provider or ranking change. Next is the owner-operated Save
+and exact-request processing under existing fresh-Ray approval, never broad replay.
+
+Current acceptance preparation, 2026-11-07: owner approved one fresh Ray Gunn
+Save/provider run. [Preparation](docs/phase4/D1_RAY_RECEIPT_ACCEPTANCE.md) found
+expired localhost TLS and no running app. Replacement CA is name-constrained,
+six checks pass, fingerprint pinned; trust not installed. App-only launcher
+generates a 25-minute source window at startup, with broad worker paused. Added
+client Save-time gate against old outbox enrollment; 562 tests, TypeScript,
+75 rollback-only SQL checks and build/package pass. No env edit, real capture
+or provider call. New current-user TLS trust approval precedes launch/Save.
+
+Current integration, 2026-11-07: [receipt worker and finite operator path](docs/phase4/D1_RECEIPT_WORKER_INTEGRATION.md)
+implemented locally; opt-in defaults off and marks at most one new Save of one
+canonical URL in a bounded window. Existing index/enrich contracts preserved.
+All 561 tests, TypeScript, build/package and 75 rollback-only SQL checks pass.
+No .env/provider/historical/ranking change. Fresh source/provider approval and
+HTTPS/window readiness precede live receipt acceptance; qualification stays NO-GO.
+
+Current application, 2026-11-07: explicitly authorized migration 0018 is installed
+on Neon dev through DIRECT_URL. Exactly one migration applied; postflight shows
+19 matching entries, 42 public tables and none pending. Installed-schema SQL
+validation passes 48 rollback-only assertions; idempotency applies zero. No
+real capture, receipt, provider processing, historical replay or ranking change.
+Next is scoped worker integration before separately approved fresh acceptance.
+See [application report](docs/database/INDEX_RECEIPT_MIGRATION_0018.md).
+
+Current validation, 2026-11-07: [0018 rollback-only validation](docs/database/INDEX_RECEIPT_MIGRATION_0018.md)
+passes 48 SQL assertions under explicit user approval. Fixtures and pending DDL
+rolled back; ledger/schema presence and ten row counts unchanged. Postflight:
+18 applied entries, 41 public tables, only 0018 pending. Migration and adapter
+unchanged; fixture marker/constraint timing corrected. TypeScript passes.
+Permanent 0018 application needs separate approval; ranking/providers unchanged.
+
+Current preparation, 2026-11-04: [receipt storage migration 0018](docs/database/INDEX_RECEIPT_MIGRATION_0018.md)
+and disconnected adapter/readback are ready for review with complete v4 export
+compatibility. All 550 synthetic tests and TypeScript pass; read-only preflight
+shows exactly 0018 pending, 18 applied entries and 41 public tables. Explicit
+rollback-only SQL validation awaits authorization, followed by a separate
+permanent migration decision. Ranking/worker activation and history unchanged.
+
+Current validation, 2026-11-04: [D.1 receipt contract and decision](docs/phase4/D1_INDEX_RECEIPT_VALIDATION.md)
+prepared without connecting worker/retrieval. All 548 synthetic tests and
+TypeScript pass; 19 read-only SQL assertions validate vector digest formatting.
+No application-table access in SQL, migration or live ranking change. Production
+qualification remains NO-GO until real bindings, SQL adapter validation and
+independent relevance controls exist; optimistic rank-5 Ray is not live recovery.
+
+Current proposal, 2026-11-04: [source-bound qualification](docs/phase4/PROVENANCE_AWARE_QUALIFICATION_PROPOSAL.md)
+has offline feasibility evidence only. Nineteen matched index receipts provide
+zero verified vector-output bindings; the strict rule is a no-op. Optimistic
+assumptions recover Ray at sketch rank 5 with no baseline-positive losses or
+new judged irrelevant results, plus one unrated result. No ranking change is
+approved. Next bounded work is the prospective receipt contract/storage design
+and atomic writer/readback tests, before any schema or live ranking change.
+
+Current update, 2026-11-04: current judgment revision 4 completes all 62
+returned baseline appearances: 51 positive, 11 irrelevant, zero unrated. Full
+set has 77 preserved/additive labels. Scores/ranks unchanged; no tested rule
+approved. Next qualification proposal must protect these completed controls;
+no further baseline-rating round needed for this snapshot.
+See [comparison](docs/phase4/CURRENT_QUALIFICATION_COMPARISON.md).
+
+Current update, 2026-11-04: current judgment revision 3 records Ray IRRELEVANT
+for interactions, Figma USEFUL (explicit clarification), Zumtobel USEFUL for
+simple design language. Baseline 50/60 positives, 9 irrelevant, 3 unrated;
+scores/ranks unchanged. Ray sketch expectation preserved separately. No rule
+deployed; last three baseline grades requested.
+See [comparison](docs/phase4/CURRENT_QUALIFICATION_COMPARISON.md).
+
+Current update, 2026-11-04: four Q7 grades explicitly USEFUL recorded in an
+additive current-corpus revision 2. Baseline 48/58 known positives, 8 irrelevant,
+6 unrated; scores/ranks unchanged across all variants. Gate .60 still adds three
+judged irrelevant people; no rule deployed. Next three exact-context grades
+requested. See [comparison](docs/phase4/CURRENT_QUALIFICATION_COMPARISON.md).
+
+Current update, 2026-11-03: nine-context current-corpus feature snapshot frozen
+read-only (746 rows, 67 preserved grades). Both current/historical baseline and
+actual-scorer checks pass. Gate .60 recovers Ray but adds three judged irrelevant
+people; other rules lose positives or retain unvalidated length risk. No rule
+deployed. Four missing exact-context Q7 grades requested.
+See [comparison](docs/phase4/CURRENT_QUALIFICATION_COMPARISON.md).
+
+Current checkpoint, 2026-11-03: [D.1 current state](docs/phase4/D1_CURRENT_CHECKPOINT.md)
+supersedes historical readiness notes below. Generic saved-memory population
+drift corrected; 19/19 live planner controls, 527 tests and build pass. Actual
+sketch retrieval restores full scope but Ray remains below the unchanged gate.
+Next: bounded qualification analysis, no threshold deployment/backfill.
+See [correction](docs/phase4/GENERIC_MEMORY_POPULATION_CORRECTION.md).
+
+Current update, 2026-11-01: grouped v3 live acceptance passed on one fresh
+owner-confirmed Kat capture. Seven exact roles (six grouped) reach Person
+retrieval. Original natural product-management query now returns Kat only,
+with four new product-role observations cited and unchanged similarity/ranking.
+Old Kat snapshot baseline unchanged; no historical replay.
+See [acceptance](docs/phase4/GROUPED_ROLE_CORRECTION.md).
+
+Validation update, 2026-11-01: full production build passes for the grouped-title correction.
+
+Current update, 2026-11-01: bounded grouped-title extraction implemented for
+new v3 profile captures only. All 527 tests pass; local Kat roles 1->7, Rachel
+3->6, ungrouped controls unchanged. Old v1/v2 pins retained, v2 reader check
+passes. No database writes, provider export or ranking change in this task.
+Live v3 acceptance remains pending. See [correction](docs/phase4/GROUPED_ROLE_CORRECTION.md).
+
+Current update, 2026-11-01: owner-approved Rachel creation/association and
+fresh v2 processing complete. Three exact single-role Person facts and Design
+Lead Recall verified; grouped Epic Games roles remain omitted. Grouped omission
+confirmed on Kat/Rachel and ready for bounded versioned implementation.
+People now 18; frozen controls/grades unchanged. No app/ranking patch in baseline.
+See [baseline](docs/phase4/GROUPED_ROLE_DIAGNOSIS.md).
+
+Current update, 2026-11-01: grouped-role omission now CONFIRMED RECURRING
+on Kat plus fresh owner-selected Rachel capture. Current local v2 extraction
+recovers Rachel's three single-role titles but skips all three Epic Games child
+roles. Narrow versioned grouped-title correction justified; no patch yet.
+Rachel Person creation/association requires pending explicit owner decision.
+See [recurrence](docs/phase4/GROUPED_ROLE_DIAGNOSIS.md).
+
+Current update, 2026-11-01: profile row-attribution v2 live acceptance passed.
+One owner-confirmed fresh Edoardo capture processed; five exact role facts,
+two independent Frontend Developer locators, and Design Engineer Recall with
+new v2 evidence verified. Old v1 snapshot baseline unchanged. No ranking or
+owner-grade changes; grouped/within-row duplicates remain unresolved.
+See [acceptance](docs/phase4/ROLE_ROW_ATTRIBUTION_CORRECTION.md).
+
+Current update, 2026-10-31: repeated single-role titles now use exact unique
+row plus within-row attribution, pinned to new profile captures only. Old
+fingerprints/evidence retained. 515 tests pass; local replay expands Edoardo
+and Karthikeyan roles 2 to 5 each, Kat unchanged. No DB writes/ranking change.
+Live v2 acceptance remains pending. See [correction](docs/phase4/ROLE_ROW_ATTRIBUTION_CORRECTION.md).
+
+Current update, 2026-10-31: Karthikeyan local inspection finds no grouped rows;
+grouped omission remains Kat-only. Repeated title quote ambiguity is observed
+on Kat/Edoardo/Karthikeyan. Next extension requires deterministic element-to-
+normalized-offset attribution and version pinning, not first-match quotes.
+No new app/data/provider changes. See [plan](docs/phase4/ROLE_ROW_ATTRIBUTION_PLAN.md).
+
+Current update, 2026-10-31: narrow company-linked single-role correction passes
+live Edoardo acceptance. Owner-confirmed identity, new snapshot processing,
+two exact supported Person role facts and diagnostic role Recall verified.
+No historical replay or ranking change. Grouped/duplicate role support remains
+separate; Kat retrieval unresolved. See [result](docs/phase4/LINKED_ROLE_TITLE_CORRECTION.md).
+
+Validation update, 2026-10-31: full production build also passes for the single-role correction.
+
+Current update, 2026-10-31: recurring company-link single-role guard corrected
+with bounded row/header checks and exact quote safeguards. 502 tests and app
+typecheck pass. Local Edoardo replay recovers two exact roles; Kat remains
+limited by grouped/ambiguous titles. No database writes or ranking changes.
+See [correction](docs/phase4/LINKED_ROLE_TITLE_CORRECTION.md).
+
+Current update, 2026-10-30: Edoardo local structural replay confirms the
+company-linked role-title suppression independently of Kat. Narrow single-role
+wrapper correction now meets recurrence rule; preserve unique quotes/identity
+fences and keep grouped-role expansion separate. No application changes or
+historical writes. See [scope](docs/phase4/EXPERIENCE_ROLE_RECURRENCE.md).
+
+Current update, 2026-10-30: Kat identity confirmed and updated capture processing
+passed. Actual query still no_match. Missing product evidence traced to grouped
+Experience omission and company-link title guard; only Instructional Aide
+projects to Person. One independent profile; narrow extraction proposal recorded,
+implementation/ranking changes withheld pending scope/recurrence decision.
+See [diagnosis](docs/phase4/PEOPLE_CONTEXT_EVIDENCE_DIAGNOSIS.md).
+
+Current update, 2026-10-30: fresh Kat Save processed successfully (one bounded
+snapshot; parse/index/enrich once each). Explicit provider approval received.
+Person identity remains unconfirmed; existing review flow finds Kat. Owner
+confirmation is next, followed by new-capture reparse and people-query check.
+No app/ranking changes or historical processing.
+See [acceptance](docs/phase4/PEOPLE_CONTEXT_EVIDENCE_DIAGNOSIS.md).
+
+Current update, 2026-10-30: offline C1R evidence diagnosis confirms all five
+people have only legacy notes, no structured facts, zero lexical/Concept
+signals and equal note boosts. Similarity alone separates them. Next bounded
+acceptance: one fresh Kat profile Save, inspect supported fields/identity before
+proposing an extraction or ranking fix. No app/database changes.
+See [diagnosis](docs/phase4/PEOPLE_CONTEXT_EVIDENCE_DIAGNOSIS.md).
+
+Current update, 2026-10-30: C1R ratings complete (Kat USEFUL, Karthikeyan
+SOMEWHAT USEFUL; Nivedha/Shreya/Edoardo IRRELEVANT). Revision 4 offline checks
+pass. Withhold global 0.60 gate: it adds three judged irrelevant people alongside
+two positive recoveries. Next diagnose supported role/context evidence before
+proposing a correction. Production ranking/database unchanged.
+See [review](docs/phase4/RANKING_SAFETY_REVIEW.md).
+
+Current update, 2026-10-30: C1R partial explicit ratings recorded: Kat USEFUL,
+Karthikeyan SOMEWHAT USEFUL. Other three qualitative role comments are not
+standardized grades or notebook facts. Offline comparison rerun; production
+ranking unchanged, three grades requested. See [review](docs/phase4/RANKING_SAFETY_REVIEW.md).
+
+Current update, 2026-10-30: ranking safety review withholds the old length-based
+candidate (unvalidated long-source risk) and rejects source-keyword halving
+(six visible-positive losses). Threshold-only recovery is evaluated separately;
+four additional people admissions need owner judgments. No production ranking
+or database change. See [safety review](docs/phase4/RANKING_SAFETY_REVIEW.md).
+
+Current update, 2026-10-30: contextual people routing/JSON population contract
+corrected and validated (493 tests, type checks/build, 13 live planner controls).
+Kat now routes Person-only Resurface but remains below unchanged ranking gate.
+Trusted local HTTPS restored, data checksums unchanged, no new captures/history.
+Ranking candidate still offline; see [correction](docs/phase4/PEOPLE_QUERY_ROUTING_CORRECTION.md).
+
+Current update, 2026-10-22: explicit QX C3 ratings recorded (4 USEFUL,
+3 SOMEWHAT USEFUL, profile IRRELEVANT). Candidate retains seven positives/QX
+third and removes profile with one unrated replacement. Offline comparisons
+pass; production unchanged. Long-source/routing/evidence gates remain open.
+See [C3 revision](docs/phase4/QX_CONTROL_CAPTURE.md).
+
+Current update, 2026-10-22: bounded QX Save passes identity/three jobs/Recall;
+Resurface third, owner ratings pending. Eleven independent D.1 sources,
+27 receipts/77 jobs. Captured text 310 tokens, not a long-source control.
+C3 frozen separately; candidate retains QX third. No production ranking change
+or historical work; see [capture](docs/phase4/QX_CONTROL_CAPTURE.md).
+
+Current update, 2026-10-22: C2 has seven positive owner ratings, including Dhilip
+profile USEFUL for this context. Combined candidate retains all seven, profile
+rank 4; no global profile exclusion. QX selected but not saved; host already
+allowed. Next bounded owner Save measures actual text/processing/retrieval,
+without assuming long-source coverage. Production ranking unchanged.
+See [controls](docs/phase4/RESURFACE_POSITIVE_CONTROLS.md).
+
+Current update, 2026-10-22: genuine Kat/Gianluca controls inspected. Kat natural
+query has a routing miss; mode-only diagnostic ranks her first under candidate.
+Gianluca stays first but only 31 captured tokens, not a long-text control.
+C2 owner judgments/long-source control pending, Person evidence limitations
+explicit. No production ranking/routing/data change. See
+[controls](docs/phase4/RESURFACE_POSITIVE_CONTROLS.md).
+
+Current update, 2026-10-22: positive-control audit finds zero positive profile/
+Person labels and no captured non-profile Artifact over 500 tokens (max 260).
+Length-damping gains currently exercise one profile family; no production rule
+selected. Genuine saved person/profile + query and long-source + query requested;
+no new captures/database changes. See [coverage audit](docs/phase4/RESURFACE_CONTROL_COVERAGE.md).
+
+Current update, 2026-10-22: both new offline candidate admissions explicitly
+SOMEWHAT USEFUL. Judgment revision 2 rerun passes baseline assertions; combined
+candidate yields 35/38 known positives, five irrelevant, Ray Gunn fifth without
+losing baseline-visible positives. No production change. Positive profile/
+long-source controls and remaining profile mismatches stay open.
+See [evaluation revision](docs/phase4/RESURFACE_QUALIFICATION_EVALUATION.md).
+
+Current update, 2026-10-22: frozen six-context qualification comparison complete.
+Best observed offline candidate recovers Ray Gunn and lowers judged irrelevant
+appearances 8→5 with no baseline-visible positive lost. Two unrated admissions
+and remaining profile mismatches prevent a global validation claim. No production
+ranking change; requested targeted judgments and need positive people/long-source
+controls. See [evaluation](docs/phase4/RESURFACE_QUALIFICATION_EVALUATION.md).
+
+Current update, 2026-10-22: Resurface diagnosis identifies zero-overlap semantic
+gate rejection of Ray Gunn and incidental Activity-post lexical support for the
+recurring irrelevant profile. Six contexts inspected; a lower gate admits
+additional unjudged candidates and leaves profile mismatch. No ranking/code/data
+changes. Next is a frozen-candidate qualification evaluation; D.1 stays stopped.
+See [diagnosis](docs/phase4/RESURFACE_QUALIFICATION_DIAGNOSIS.md).
+
+Current update, 2026-10-22: bounded topical Recall inflection correction
+implemented; 493 tests, both type checks and ten-plan read-only real evidence
+comparison pass. Both confirmed misses recovered; prior matches retained,
+Resurface unchanged. Production build and natural-query planner/reader acceptance
+pass; local HTTPS healthy. All 41 public-table checksums unchanged, 26 receipts/
+74 jobs. No new captures,
+database changes or historical processing; D.1 remains incomplete/stopped.
+See [correction](docs/phase4/RECALL_INFLECTION_CORRECTION.md).
+
+Current update, 2026-10-21: controlled Ray Gunn duplicate Save PASS: same
+Artifact, separate Snapshot/Encounter/exact notes, one stable source identity,
+three successful jobs. Narrow repost identity acceptance complete for this pair;
+Recall inflection and Resurface omission remain open. Original unresolved
+capture unchanged. Ordinary D.1 remains stopped; no ranking/historical repair.
+See [acceptance](docs/phase4/REPOST_IDENTITY_CORRECTION.md).
+
+Current update, 2026-10-21: fresh Ray Gunn repost acceptance passes stable outer
+identity and all three processing jobs. Original unresolved capture unchanged.
+Controlled Ray Gunn Recall passes, but natural design query fails on designs:
+second independent topical inflection miss, CONFIRMED RECURRING IMPORTANT.
+Sketch Resurface still omits it; owner confirms EXPECTED BUT MISSING,
+three somewhat useful and three irrelevant results, no ranking change.
+Live duplicate reuse pending; ordinary D.1 stays stopped. See
+[acceptance](docs/phase4/REPOST_IDENTITY_CORRECTION.md).
+
+Current update, 2026-10-21: narrow repost identity-scope correction implemented;
+478 tests, both type checks, 37 rollback-only SQL checks and read-only regression
+across ten independent sources pass. Historical L2-4 remains unresolved;
+fresh browser Save acceptance is pending. Ordinary D.1 remains stopped,
+backfill NOT READY TO PLAN. See [correction](docs/phase4/REPOST_IDENTITY_CORRECTION.md).
+
+Current update, 2026-10-21: D.1 collection STOP at ten independent Saves.
+L2-4 image repost is preserved but unresolved: two distinct activity IDs
+in one card; parse succeeds, no Artifact or semantic jobs. Same structural
+activity conflict observed independently on P1. Q16 Recall fails and Q17
+omits the new source. Owner Q17: three somewhat useful, three irrelevant,
+zero fully useful; expected omissions unspecified. Prioritize narrow repost identity-scope diagnosis;
+no guessed mapping, code patch, ranking change or historical merge here.
+Broader D.1 incomplete; backfill planning NOT READY TO PLAN. See the
+[stop checkpoint report](docs/phase4/D1_CALIBRATION_STOP_REPORT.md).
+
+Current update, 2026-10-21: L2-3 adds ninth independent D.1 source; stable
+identity, clean v2 text and three successful jobs. Grounded Figma/Blender/
+timing Concepts. Natural Recall failed because required reimplemented is
+absent while source says reimplement; same-candidate inflection-only
+diagnostic finds it. ISOLATED IMPORTANT gap, no patch. Resurface ranks it
+second; unreconciled Obeny AI fragments both appear (ranks 3/5), separately
+logged without merging. Owner Q15: six useful rows, profile irrelevant,
+rank 8 unrated; duplicate distraction/expected omissions unspecified.
+Profile mismatch now rated in five related contexts. No application/ranking
+change. See [current checkpoint](docs/phase4/REAL_USE_CALIBRATION.md).
+
+Current update, 2026-10-21: Zumtobel W2-2 inspected, eight independent
+D.1 sources. Delivery/identity/three processing jobs pass; neighboring-title
+Concept leakage not reproduced (B remains isolated to Contra). Source-grounded
+Concepts omit explicit typography/gradients: isolated MINOR omission, no
+prompt change. Recall returns only Zumtobel; Resurface ranks it first,
+owner USEFUL. Q13 ratings: six useful, one somewhat useful, profile
+irrelevant (fourth rated context). No expected omission specified and no
+application/ranking/history change. See
+[current checkpoint](docs/phase4/REAL_USE_CALIBRATION.md).
+
+Current update, 2026-10-21: Bombas W2-1 captured and inspected, bringing
+D.1 to seven independent sources. Stable exact-web identity and three
+successful jobs; grounded hexagon/beehive Concepts. Neighbor-title leakage
+NOT REPRODUCED on this page; B remains ISOLATED overall. Recall returned
+only Bombas; contextual Resurface ranked it second, rated USEFUL. Full Q11
+ratings: five USEFUL, two SOMEWHAT USEFUL, profile IRRELEVANT. Profile
+mismatch recurs across Q7/Q9/Q11; cause undiagnosed, no ranking change.
+No code/history change. Continue the selected batch one
+source at a time; [current checkpoint](docs/phase4/REAL_USE_CALIBRATION.md).
+
+Current update, 2026-10-21: owner requested the next step after playback
+acceptance. Resume D.1 one source at a time with selected W2-1 Bombas to
+test the still-isolated neighboring-project hypothesis. URL preflight 200,
+host already allowed, same controlled runtime restarted. Six independent
+sources, 20 receipts, 58 succeeded jobs; no new capture counted yet and no
+code/ranking/data repair changes. See [current calibration step](docs/phase4/REAL_USE_CALIBRATION.md).
+
+Current update, 2026-10-21: new-save playback normalization COMPLETE with
+live L2-2 acceptance. Exact User reason highly detailed UI retained; same
+stable Artifact, new evidence, v2 clean semantic text, live Concepts pixel
+only. Three successful jobs, 25 read-only acceptance checks; old source
+representation, observations and 55 prior job histories unchanged. Ordinary
+calibration count six, remaining sources paused. No historical cleanup,
+ranking change or deployment. See [final acceptance](docs/phase4/PLAYBACK_NORMALIZATION_CORRECTION.md).
+
+Current update, 2026-10-21: playback-normalization correction implemented
+under next-priority authorization. New post Saves pin v2; old evidence and
+fingerprints remain valid. 463 tests, TypeScript checks and 58 rollback SQL
+checks and production build pass. Five stored HTMLs replayed locally without
+writes/providers. Local HTTPS 200; 55 old jobs unchanged and no old work
+replayed. New-save live acceptance pending; no ordinary
+calibration resume, old-data reprocessing or ranking change. See
+[normalization correction](docs/phase4/PLAYBACK_NORMALIZATION_CORRECTION.md).
+
+Current update, 2026-10-21: owner resumed D.1 with L2-2, now six independent
+sources. Identity/processing pass, but video player/live stream Concepts
+repeat P3's UI-noise failure (2/5 independent videos; noisy input 5/5).
+Hypothesis A is CONFIRMED RECURRING, IMPORTANT; collection paused again at
+the owner stop rule. Structural source-noise correction is justified before
+more calibration, but no code/ranking change made. Q8 Recall found only the
+intended post; Q9 ranks it fourth and owner rates it USEFUL. Owner ratings
+are IRRELEVANT for rank 1 and USEFUL for ranks 2-8; no missing item
+specified and no ranking tuning performed. See the
+[current calibration checkpoint](docs/phase4/REAL_USE_CALIBRATION.md).
+
+Current update, 2026-10-21: narrow LinkedIn identity correction COMPLETE.
+L2-1 live duplicate reuses one stable Artifact; second affected post P2,
+saved without a note, resolves stably to a different source Artifact and
+completed parse/index/enrich once. All three acceptance Saves produced
+seven successful jobs/runs; original capture graphs and old job histories
+are unchanged. Earlier snapshot-keyed Artifacts remain fragmented; separate
+reconciliation would need review/approval. STOP: no ordinary calibration,
+backfill or deployment. See [final identity report](docs/phase4/LINKEDIN_POST_IDENTITY_CORRECTION.md).
+
+Current update, 2026-10-21: first affected source live duplicate PASS. Two
+owner Saves reuse one stable ugcPost Artifact with separate immutable
+Snapshots/Encounters/User notes. Four processing jobs succeeded once;
+old job/run histories unchanged. Second-source live check pending; do not
+resume ordinary D.1 captures or reconcile old fragments yet. See the
+[live identity report](docs/phase4/LINKEDIN_POST_IDENTITY_CORRECTION.md).
+
+Current update, 2026-10-20: owner-authorized narrow post identity correction
+implemented for new Saves only. Both affected card IDs resolve to verified,
+distinct ugcPost URNs. Unknown/conflicting post identity now preserves
+captured evidence without registering a UUID-keyed Artifact. All 449 tests,
+app/extension TypeScript, production build and 18 rollback SQL checks pass.
+Local runtime ready; owner-operated duplicate acceptance is pending.
+No historical merge, ranking/provider/content change or calibration resume.
+See [identity implementation and acceptance](docs/phase4/LINKEDIN_POST_IDENTITY_CORRECTION.md).
+
 Current update, 2026-10-20: D.1 collection paused at the owner's early stop
 condition after five real saves. P2 and L2-1 reproduce the same IMPORTANT
 missing-URN /posts/ identity mechanism (2/2 inspected examples); source

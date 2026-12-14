@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "scope": "Offline design feasibility on the immutable real-receipt fixture; no new relevance predictions",
+  "databaseAccess": false,
+  "providerCalls": false,
+  "applicationChanges": false,
+  "ownerJudgmentsUsedAsRuntimeSignals": false,
+  "contrast": [
+    {
+      "id": "Q9",
+      "question": "I am looking for cool interactions and details for apps and sites. What have I saved that might help?",
+      "ownerJudgment": "IRRELEVANT",
+      "semantic": 0.6276100741192724,
+      "composite": 0.5265660444715634,
+      "lexicalComponent": 0,
+      "hasUser": true,
+      "verifiedBinding": true,
+      "productionQualifies": false,
+      "rejectedProposalQualifies": true,
+      "proposedContextSupport": "UNKNOWN_NOT_ASSESSED"
+    },
+    {
+      "id": "Q19",
+      "question": "What have I saved that could inspire a unique form language for sketches?",
+      "ownerJudgment": "EXPECTED BUT MISSING",
+      "semantic": 0.5937158281240668,
+      "composite": 0.5062294968744401,
+      "lexicalComponent": 0,
+      "hasUser": true,
+      "verifiedBinding": true,
+      "productionQualifies": false,
+      "rejectedProposalQualifies": true,
+      "proposedContextSupport": "UNKNOWN_NOT_ASSESSED"
+    },
+    {
+      "id": "C2",
+      "question": "What have I saved that could inspire good storytelling and interaction with a very simple hook?",
+      "ownerJudgment": "SOMEWHAT USEFUL",
+      "semantic": 0.6084574449570623,
+      "composite": 0.5150744669742374,
+      "lexicalComponent": 0,
+      "hasUser": true,
+      "verifiedBinding": true,
+      "productionQualifies": false,
+      "rejectedProposalQualifies": true,
+      "proposedContextSupport": "UNKNOWN_NOT_ASSESSED"
+    }
+  ],
+  "featureFields": [
+    "authorId",
+    "baseline",
+    "eligible",
+    "hasUser",
+    "id",
+    "lexicalComponent",
+    "score",
+    "semantic",
+    "sourceDomain",
+    "strict",
+    "verifiedBinding"
+  ],
+  "missingDesignInputs": [
+    "taskNeeds",
+    "querySpans",
+    "evidenceIds",
+    "quotes",
+    "contributionAssessment"
+  ],
+  "scalarLowerBoundCannotSeparateKnownContrast": true,
+  "oldOrphanNoteRelinkAllowed": false,
+  "designDecision": "PREPARE_CONTEXT_SUPPORT_CONTRACT; NO_CLAIM_OF_RECOVERY",
+  "next": "Read-only local evidence feasibility audit on existing contrasts before a semantic judge or ranking implementation"
+}

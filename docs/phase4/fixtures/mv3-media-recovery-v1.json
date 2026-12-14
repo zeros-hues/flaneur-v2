@@ -1,0 +1,84 @@
+{
+  "stage": "MV3_SYNTHETIC_ONLY",
+  "recordedAt": "2026-11-09T07:44:44.451Z",
+  "browser": "Chrome/156.0.8078.80",
+  "backend": "mock IndexedDB only",
+  "queueNormalization": "lab adapter only",
+  "passed": 17,
+  "failed": 0,
+  "realCaptures": 0,
+  "appDatabaseAccess": false,
+  "providerCalls": 0,
+  "realHostPermissions": [],
+  "productionExtensionChanged": false,
+  "tests": [
+    {
+      "name": "installed synthetic MV3 package has storage only and no host permissions",
+      "passed": true
+    },
+    {
+      "name": "actual sender URL boundary rejects another packaged page",
+      "passed": true
+    },
+    {
+      "name": "arbitrary resource and mismatched frozen binding are rejected",
+      "passed": true
+    },
+    {
+      "name": "token bound to actual sender document rejects another same-URL document",
+      "passed": true
+    },
+    {
+      "name": "one-use token journals real Blob before parent delivery and rejects replay",
+      "passed": true
+    },
+    {
+      "name": "real Chrome storage reorders keys; explicit lab normalization preserves exact queue replay",
+      "passed": true
+    },
+    {
+      "name": "browser canonical parent hash matches existing server captureFingerprint contract",
+      "passed": true
+    },
+    {
+      "name": "forced service-worker termination recovers persisted receipts without duplicate Saves",
+      "passed": true
+    },
+    {
+      "name": "interruption after journal commit preserves text Save and never re-fetches missing bytes",
+      "passed": true
+    },
+    {
+      "name": "interruption after Blob commit recovers exact bytes before parent queue publication",
+      "passed": true
+    },
+    {
+      "name": "lost parent acknowledgment keeps Blob and replay reuses one remote parent",
+      "passed": true
+    },
+    {
+      "name": "lost child acknowledgment retains Blob through actual worker termination and idempotent retry",
+      "passed": true
+    },
+    {
+      "name": "mismatched image acknowledgment cannot release Blob or claim image saved",
+      "passed": true
+    },
+    {
+      "name": "local cancellation fences an in-flight acknowledgment without claiming remote erasure",
+      "passed": true
+    },
+    {
+      "name": "non-durable selection token expires on worker restart without inventing a Save",
+      "passed": true
+    },
+    {
+      "name": "whole-browser restart preserves Blob journal, request identity and idempotent remote receipts",
+      "passed": true
+    },
+    {
+      "name": "corrupt local Blob is retained as local error without upload or blocking another Save",
+      "passed": true
+    }
+  ]
+}

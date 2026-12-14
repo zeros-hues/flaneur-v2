@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "baseFixture": "people-query-routing-v1.json",
+  "scope": "Question-only population controls; no notebook facts, captured text or owner usefulness grades.",
+  "unrestrictedBaseCases": ["artifact-context"],
+  "cases": [
+    {"id":"generic-sketch","question":"What have I saved that could inspire a unique form language for sketches?","mode":"resurface","unrestricted":true,"constraints":[]},
+    {"id":"generic-motion","question":"What have I saved that could inspire motion and brand design?","mode":"resurface","unrestricted":true,"constraints":[]},
+    {"id":"generic-interactions","question":"What have I encountered before that could help with deep intuitive interactions for apps and sites?","mode":"resurface","unrestricted":true,"constraints":[]},
+    {"id":"generic-exploration","question":"I am exploring playful navigation. What in my saved memory might help?","mode":"resurface","unrestricted":true,"constraints":[]},
+    {"id":"explicit-posts","question":"Which posts have I saved that could inspire motion and brand design?","mode":"resurface","kinds":["artifact"],"constraints":[]},
+    {"id":"explicit-articles","question":"Which articles have I saved that could help with playful navigation?","mode":"resurface","kinds":["artifact"],"constraints":[]}
+  ]
+}

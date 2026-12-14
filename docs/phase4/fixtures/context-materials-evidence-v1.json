@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "recordedAt": "2026-11-08T15:04:26.773Z",
+  "databaseReadOnly": true,
+  "providerCalls": false,
+  "attemptedProviderCalls": 0,
+  "productionRankingChanged": false,
+  "rawReviewPath": "node_modules/.cache/flaneur/real-use-calibration-d1/context-materials-private-v1.json",
+  "sourceTextIncluded": false,
+  "rows": [
+    {
+      "id": "99a85389-db35-45c0-9fde-5276c1bc29fd",
+      "judgments": [
+        {
+          "context": "Q7",
+          "label": "USEFUL"
+        },
+        {
+          "context": "Q9",
+          "label": "USEFUL"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "observation:31f619b2-feea-84d7-8d4b-06c0dc83657a:object:99a85389-db35-45c0-9fde-5276c1bc29fd",
+          "objectId": "99a85389-db35-45c0-9fde-5276c1bc29fd",
+          "layer": "inferred",
+          "verified": false,
+          "characters": 20,
+          "textSha256": "b9d57a5555aa9d0ab2f3f8472f9ad8e545af9132e4aafcae302908d217b5ec57",
+          "provenance": {
+            "observationId": "31f619b2-feea-84d7-8d4b-06c0dc83657a",
+            "supportStatus": "partial",
+            "locatorEvidenceIds": []
+          }
+        },
+        {
+          "id": "observation:b4a31de1-d1bb-8c17-b9c1-62466a74b390:object:99a85389-db35-45c0-9fde-5276c1bc29fd",
+          "objectId": "99a85389-db35-45c0-9fde-5276c1bc29fd",
+          "layer": "inferred",
+          "verified": false,
+          "characters": 7,
+          "textSha256": "5a80e4ba8e6d04259aafa4166f6bc6b1875ffd8396a632997a03e6dabfae12ad",
+          "provenance": {
+            "observationId": "b4a31de1-d1bb-8c17-b9c1-62466a74b390",
+            "supportStatus": "partial",
+            "locatorEvidenceIds": []
+          }
+        },
+        {
+          "id": "observation:c78dbbdc-cde0-8cfb-b476-7b4d8b548db6:object:99a85389-db35-45c0-9fde-5276c1bc29fd",
+          "objectId": "99a85389-db35-45c0-9fde-5276c1bc29fd",
+          "layer": "inferred",
+          "verified": false,
+          "characters": 13,
+          "textSha256": "01d8a30116bacc03b7757aa440ac5b3fb7f34e4fc3e522e649ad140cbed82ead",
+          "provenance": {
+            "observationId": "c78dbbdc-cde0-8cfb-b476-7b4d8b548db6",
+            "supportStatus": "partial",
+            "locatorEvidenceIds": []
+          }
+        },
+        {
+          "id": "observation:e2fe6834-0f80-4bac-9b36-ccb322aba679:object:99a85389-db35-45c0-9fde-5276c1bc29fd",
+          "objectId": "99a85389-db35-45c0-9fde-5276c1bc29fd",
+          "layer": "user",
+          "verified": true,
+          "characters": 20,
+          "textSha256": "cad5d4c19b45a48206f0981f1bc0596d26c010c823a0f9f85ea07909537dfa53",
+          "provenance": {
+            "observationId": "e2fe6834-0f80-4bac-9b36-ccb322aba679",
+            "supportStatus": "verified",
+            "locatorEvidenceIds": []
+          }
+        },
+        {
+          "id": "encounter:c1b2d71e-22b9-4403-a154-92c3b3c2b35b:object:99a85389-db35-45c0-9fde-5276c1bc29fd",
+          "objectId": "99a85389-db35-45c0-9fde-5276c1bc29fd",
+          "layer": "extracted",
+          "verified": false,
+          "characters": 50,
+          "textSha256": "32ca9cc42be4c042023f7c4ee46617d9d87edaee1b8a3148db045309a24afe05",
+          "provenance": {
+            "encounterId": "c1b2d71e-22b9-4403-a154-92c3b3c2b35b",
+            "snapshotId": "1f09a464-7a6a-4d82-bf01-2e121a0f80d1"
+          }
+        },
+        {
+          "id": "captured-source:354c1cc5-32f7-8f12-b7b5-ea0c90a1a393:object:99a85389-db35-45c0-9fde-5276c1bc29fd",
+          "objectId": "99a85389-db35-45c0-9fde-5276c1bc29fd",
+          "layer": "source",
+          "verified": true,
+          "characters": 1048,
+          "textSha256": "6a0e78f3081c413adf47f1f460ad0d05b85ae325e0394edc42fd24cb91c3834d",
+          "provenance": {
+            "snapshotId": "1f09a464-7a6a-4d82-bf01-2e121a0f80d1",
+            "representationId": "354c1cc5-32f7-8f12-b7b5-ea0c90a1a393",
+            "startCodepoint": 0,
+            "endCodepoint": 1048,
+            "supportStatus": "captured_text",
+            "sourceUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7517049371402870784/"
+          }
+        }
+      ]
+    }
+  ]
+}

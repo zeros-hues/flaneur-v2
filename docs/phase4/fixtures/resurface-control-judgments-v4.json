@@ -1,0 +1,11 @@
+{
+  "controlFixtureVersion": 1,
+  "judgmentRevision": 4,
+  "recordedDate": "2026-10-30",
+  "scope": "Remaining explicit owner ratings for the C1R deep-tech product-management context. Completes the five-item list; earlier qualitative comments remain historical feedback, not notebook facts.",
+  "additions": [
+    {"contextId":"C1R","id":"dc9545b7-b53e-47f5-8db3-2f2fa1f27eb2","label":"IRRELEVANT","basis":"Explicit owner result 3 in follow-up"},
+    {"contextId":"C1R","id":"1b0cbf38-f0fb-4c87-9a8a-7abf2d919a5d","label":"IRRELEVANT","basis":"Explicit owner result 4 in follow-up"},
+    {"contextId":"C1R","id":"5e7ef8e6-d72e-4dd3-8fb0-477dd74e921f","label":"IRRELEVANT","basis":"Explicit owner result 5 in follow-up"}
+  ]
+}

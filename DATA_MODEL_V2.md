@@ -1,5 +1,143 @@
 # Flaneur data model v2
 
+Linux validation, 2026-11-12:
+[native/explicit-manifest qualification](docs/phase4/VISUAL_CONTEXT_LINUX_QUALIFICATION.md)
+passed on Linux x64/Node 22.23.4. No schema or stored-provenance change; no application
+database used by CI. Hosting-adapter certification and media activation remain pending.
+
+Fresh media enrollment, 2026-11-12:
+[validated implementation](docs/phase4/VISUAL_CONTEXT_ENROLLMENT.md) writes the
+existing mediaEnrollment contract/UUID context only with a newly created Encounter
+under the graph lock. Replay/history unchanged; no new schema or V2 payload fields.
+79 rollback-only SQL checks pass; live route still supplies no media window.
+
+Owner integration/enrollment audit, 2026-11-09:
+[guard binding](docs/phase4/VISUAL_CONTEXT_OWNER_AUTH.md) changes no stored schema or
+provenance. Media enrollment expects a distinct server UUID marker; semantic index
+receipt enrollment is not interchangeable. No marker writer or historical update added.
+
+Disabled composition, 2026-11-09:
+[integration](docs/phase4/VISUAL_CONTEXT_COMPOSITION.md) joins existing media receipt,
+storage and native decoder contracts with independent capture/owner gates. No schema,
+enrollment writer or new provenance contract. Linux/runtime evidence remains pending.
+
+Deployment trace preparation, 2026-11-09:
+[explicit synthetic deployment manifest](docs/phase4/VISUAL_CONTEXT_DEPLOYMENT_TRACE.md)
+separates verified executable assets from project/private files. This is build-time
+packaging metadata only; no database schema, stored provenance or receipt change.
+
+Decoder artifact preparation, 2026-11-09:
+[packaging](docs/phase4/VISUAL_CONTEXT_DECODER_PACKAGING.md) introduces an offline
+deployment file inventory/digest contract, not a database or media receipt change.
+No native artifact metadata is written into stored source provenance. Live media off.
+
+Synthetic wire lifecycle, 2026-11-09:
+[browser integration](docs/phase4/VISUAL_CONTEXT_WIRE_INTEGRATION.md) retains the
+frozen preparation/upload metadata with the Blob and fences verified receipt
+cleanup by journal state/generation. Mock IndexedDB receipts are not production
+provenance. No schema or server receipt contract changed.
+
+Media wire preparation, 2026-11-09:
+[browser contract bridge](docs/phase4/VISUAL_CONTEXT_WIRE_BRIDGE.md) uses existing
+server registration/selection/receipt domains, keeping the local queue digest
+separate. No schema or contract changes. Receipt verification alone does not fence
+cancellation; the pending coordinator must atomically check generation/state.
+
+Local receipt compatibility, 2026-11-09:
+[queue hash correction](docs/phase4/EXTENSION_QUEUE_HASH_CORRECTION.md) adds an
+optional local Chrome saved-receipt hashVersion, validated-envelope-v1. Existing
+unversioned normalized/Chrome-dictionary digests remain accepted only for the same
+validated payload and are not rewritten. This is browser queue metadata only;
+no database, server fingerprint, media/index contract or truth-layer change.
+
+Local media coordination, 2026-11-09:
+[17 synthetic MV3 checks pass](docs/phase4/VISUAL_CONTEXT_MV3_RECOVERY.md).
+Disposable browser-only journal binds parent envelope, intent, Blob digest and
+generation; mock receipts are not database/media provenance. No installed schema
+or retrieval model change. Queue hash-order compatibility/legacy receipt handling
+needs correction before app integration; server canonical hash stays distinct.
+
+Media boundary progress, 2026-11-09:
+[decoder/inspection report](docs/phase4/VISUAL_CONTEXT_DECODER_INSPECTION.md).
+Payload read port now supports owner-only digest-verified original downloads;
+no installed schema changes. The unchanged draft passed 63 rollback-only SQL
+checks, including max payload, incomplete receipts, erasure capacity and image-11
+rejection. Native decoding occurs in a separate prepared process, not a DB/provider
+worker or a new semantic provenance layer. No retrieval contract changed.
+
+Media SQL validation, 2026-11-09:
+[32 approved rollback-only checks passed](docs/phase4/VISUAL_CONTEXT_SQL_RESULTS.md).
+Draft four-table binding/lifecycle/receipt/payload guards and actual adapter/export
+path tested; temporary schema/fixtures removed by rollback. No installed model or
+migration-ledger change. Capacity/contention/decoder/inspection gates remain.
+
+Current media implementation, 2026-11-09:
+[store/export details](docs/phase4/VISUAL_CONTEXT_STORE_EXPORT.md).
+Strict intent/receipt/lifecycle contracts and injected PostgreSQL adapter now
+exist; [draft DDL](docs/database/drafts/snapshot_media_v1.sql) proposes four tables
+with deferred completeness/immutable byte guards. No tables installed or normal
+migration entry allocated. Complete media-family export selects v5/schemaTag
+media-preservation-v1; current 0018 catalogs still select v4. SQL behavior awaits
+separate rollback-only approval/validation; restore remains deferred.
+
+Current visual A1, 2026-11-09: [proposed preservation records/contracts](docs/phase4/VISUAL_CONTEXT_A1_CONTRACTS.md).
+Separate immutable intent binding, mutable fenced lifecycle, immutable successful
+receipt and erasable original bytea payload. No application schema changed.
+Server canonical payload hash stays distinct from A0's local JSON hash. Provisional
+export v5 must account for all records/bytes and explicit erasure. 25 laboratory
+checks do not establish SQL correctness or production decoder isolation.
+
+Visual A0, 2026-11-08: [synthetic prototype](docs/phase4/VISUAL_CONTEXT_A0_RESULTS.md)
+demonstrates local parent/intent/Blob binding and acknowledgment recovery in
+IndexedDB. It introduces no application tables/server storage contract. Proposed
+visual records remain prospective pending A1 preparation.
+
+Prospective visual-context design, 2026-11-08: [selected-image design](docs/phase4/VISUAL_CONTEXT_CAPTURE_DESIGN.md)
+proposes media intent plus immutable Snapshot attachment, exact received-byte
+hash/acquisition time and separately versioned derivatives. No table/migration
+created. An eventual visual description stays Inferred with media/run dependencies;
+current text receipt v1 cannot certify future visual inputs. Preservation/export/
+deletion contracts precede live activation; next prototype is synthetic-only.
+
+Current live proof, 2026-11-08: approved fresh Ray Snapshot
+6217deb0-dcaa-46b4-bf33-ed9b05add8f5 produced a verified current index receipt
+on existing Artifact 9df4f29b-ee56-4cce-9ed0-bdde380f5947. All three jobs succeed;
+no other Snapshot processed. Output binding is processing provenance, not a
+relevance judgment or permission to bind old features to new output. Historical
+Snapshot retained, no new user note invented. [Proof](docs/phase4/D1_VERIFIED_RECEIPT_QUALIFICATION.md).
+
+Current integration, 2026-11-07: server-owned Encounter source_context may pin
+capture-index-receipt-v1 plus a one-save enrollment ID at fresh capture creation
+only, behind a disabled-by-default exact-URL/time-window policy. No new columns
+or migration. Opted-in index processing uses installed 0018 storage; Concept
+enrichment and historical proofs unchanged. Tested with 75 rollback-only SQL
+assertions, no real receipt created. [Contract](docs/phase4/D1_RECEIPT_WORKER_INTEGRATION.md).
+
+Current application, 2026-11-07: approved migration 0018 installs processing-only
+index receipt storage and guards on Neon dev. Ledger: 19 matching entries; 42
+public tables, none pending. Installed-schema validation passes 48 rollback-only
+checks and idempotency applies zero migrations. No real output proof was created;
+truth assertions and historical inputs unchanged. Complete schema selects export
+v4/0018. [Application evidence](docs/database/INDEX_RECEIPT_MIGRATION_0018.md).
+
+Current validation, 2026-11-07: prospective index receipt storage passed 48
+approved rollback-only SQL assertions. No permanent table, function, receipt or
+ledger change remains; installed schema still has 41 public tables through
+0017. Permanent 0018 application remains a separate authorization boundary.
+See [validation](docs/database/INDEX_RECEIPT_MIGRATION_0018.md).
+
+Current preparation, 2026-11-04: [0018 receipt storage](docs/database/INDEX_RECEIPT_MIGRATION_0018.md)
+adds a proposed append-only 17-column processing table with run/job/source
+references and guarded vector-output binding. Schema/snapshot/journal and
+42-table v4 export are prepared; older formats remain supported. No database
+application or historical proof creation. SQL execution awaits authorization.
+
+Current proposal, 2026-11-04: [D.1 index receipt contract](docs/phase4/D1_INDEX_RECEIPT_VALIDATION.md)
+defines prospective processing-only output bindings, separate from notebook
+truth assertions. Disconnected digest/verifier/transaction interfaces tested;
+no table/migration created or applied. Old vectors cannot acquire invented
+receipts. Storage/export integration and real SQL atomicity remain prerequisites.
+
 Current update, 2026-10-20: controlled Milestone D real-source acceptance is
 READY. Ten intentional Save requests created three source Artifacts and
 ten independent Snapshot/Encounter/User-reason histories. All thirty
@@ -180,6 +318,14 @@ Extend existing `snapshot` without changing its ID or compressed payload:
 | `parser_version` | Preserve legacy value; detailed parse/enrichment executions live in `processing_run` |
 
 Treat raw payload and normalized evidence text as immutable. A parser/normalizer change creates a versioned derived representation/run, not rewritten evidence offsets. URLs need not stay live for captured evidence to remain inspectable. Inspection must render sanitized text/media, never execute captured HTML.
+
+New-save LinkedIn post normalization (2026-10-21) pins the existing Snapshot
+parser_version field to linkedin-post-captured-text-v2. That marker binds the
+parse fingerprint, derived representation and semantic/reader input. Existing
+post Snapshots retain their legacy v1 version/fingerprint and stay readable;
+profiles and generic web are unchanged. No automatic historical reparse,
+representation overwrite or schema addition is involved. See
+[playback normalization](docs/phase4/PLAYBACK_NORMALIZATION_CORRECTION.md).
 
 `capture_request` stores `id UUID PK`, adapter/source URL, payload hash, `snapshot_id UNIQUE FK`, `encounter_id UNIQUE FK`, and server receipt time. A retry reuses its client-generated UUID and must have the same payload hash; mismatched reuse is rejected. One transaction stores request, Snapshot, capture Encounter, and optional user reason before durable acknowledgment.
 

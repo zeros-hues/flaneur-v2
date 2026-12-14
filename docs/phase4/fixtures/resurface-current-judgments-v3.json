@@ -1,0 +1,11 @@
+{
+  "fixtureVersion": 2,
+  "judgmentRevision": 3,
+  "recordedDate": "2026-11-04",
+  "scope": "Three explicit current-baseline item/context grades. Figma's initial RELEVANT wording was clarified by the owner as USEFUL. Ray's sketch-context EXPECTED BUT MISSING judgment remains separate.",
+  "additions": [
+    {"contextId":"Q9","id":"9df4f29b-ee56-4cce-9ed0-bdde380f5947","label":"IRRELEVANT","basis":"Explicit owner result 1 for cool interactions/details for apps and sites."},
+    {"contextId":"Q9","id":"f249e4cc-28bd-4d1d-b326-35df5a34cbdf","label":"USEFUL","basis":"Owner initially said RELEVANT for result 2, then explicitly clarified USEFUL for the same context."},
+    {"contextId":"Q11","id":"452304aa-5dcb-4639-a446-8439b6812465","label":"USEFUL","basis":"Explicit owner USEFUL grade for simple but interesting design language."}
+  ]
+}
