@@ -2,13 +2,32 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { build } from "esbuild";
 const bundle = await build({ entryPoints: ["lib/export/v2.ts"], bundle: true, write: false, platform: "node", format: "esm" });
-const { buildMemoryExport, EXPORT_TABLES, EXPORT_WALK_CATALOG } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`);
+const { buildMemoryExport, EXPORT_TABLES, EXPORT_WALK_CATALOG, EXPORT_INDEX_RECEIPT_CATALOG } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`);
 const catalog = () => EXPORT_TABLES.map((name) => ({ name, columns: [{ name: "id", type: "uuid", nullable: false },
   { name: "value", type: "text", nullable: true }], primaryKey: ["id"] }));
 function source(tables = catalog(), rows = {}) {
   return { async transaction(work) { return work({ async capturedAt() { return "2026-10-12T00:00:00.123456Z"; },
     async catalog() { return tables; }, async *rows(table) { yield* rows[table.name] ?? []; } }); } };
 }
+
+test('receipt schema selects complete v4 export and retains receipt cells', async()=>{
+  const tables=[...catalog(),...structuredClone(EXPORT_WALK_CATALOG),structuredClone(EXPORT_INDEX_RECEIPT_CATALOG)];
+  tables.find(t=>t.name==='person').columns.push({name:'profile_url',type:'text',nullable:true});
+  const row=EXPORT_INDEX_RECEIPT_CATALOG.columns.map(c=>c.name==='dimensions'?'768':c.name==='recorded_at'?'2026-11-04 00:00:00.123456+00':c.name);
+  const result=await buildMemoryExport(source(tables,{processing_index_receipt:[row]}));
+  assert.equal(result.version,4);assert.equal(result.schemaTag,'0018');assert.equal(result.tables.length,42);
+  assert.deepEqual(result.tables.find(t=>t.name==='processing_index_receipt').rows,[row]);
+});
+test('receipt export rejects missing Walk/source-neutral prerequisite and changed receipt manifest',async()=>{
+  const tables=()=>[...catalog(),...structuredClone(EXPORT_WALK_CATALOG),structuredClone(EXPORT_INDEX_RECEIPT_CATALOG)];
+  await assert.rejects(buildMemoryExport(source([...catalog(),EXPORT_INDEX_RECEIPT_CATALOG])),/SCHEMA_UNREVIEWED/);
+  await assert.rejects(buildMemoryExport(source(tables())),/SCHEMA_UNREVIEWED/);
+  for(const change of [t=>t.columns.pop(),t=>t.columns[0].nullable=true,t=>t.columns[0].type='text',t=>t.primaryKey=['job_id']]){
+    const all=tables();all.find(t=>t.name==='person').columns.push({name:'profile_url',type:'text',nullable:true});
+    change(all.find(t=>t.name==='processing_index_receipt'));
+    await assert.rejects(buildMemoryExport(source(all)),/SCHEMA_UNREVIEWED/);
+  }
+});
 test("export retains every declared table and exact textual cells through JSON serialization", async () => {
   const cells = ["\\x00ff", "900719925474099312345", "2026-10-12 00:00:00.123456+00", "  Words 😀\n  ", '{"big":900719925474099312345}', null];
   const result = await buildMemoryExport(source(catalog(), { snapshot: cells.map((cell, i) => [String(i), cell]) }));

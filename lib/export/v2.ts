@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EXPORT_MEDIA_CATALOG, verifyExportMedia } from '../media/export';
 
 export const EXPORT_TABLES = ["artifact", "capture_request", "concept", "concept_edge", "concept_link", "education",
   "education_observation", "encounter", "encounter_object", "headline_history", "migration_receipt", "note", "object_alias",
@@ -10,6 +11,14 @@ const identifier = z.string().regex(/^[a-z][a-z0-9_]*$/);
 const column = z.object({ name: identifier, type: z.string().min(1), nullable: z.boolean() }).strict();
 const tableSchema = z.object({ name: identifier, columns: z.array(column).min(1), primaryKey: z.array(identifier).min(1) }).strict();
 export type ExportTable = z.infer<typeof tableSchema>;
+export const EXPORT_INDEX_RECEIPT_CATALOG: ExportTable = {
+  name: 'processing_index_receipt', primaryKey: ['run_id'], columns: [
+    ['run_id','uuid'],['job_id','uuid'],['lease_token','uuid'],['target_id','uuid'],['snapshot_id','uuid'],['representation_id','uuid'],
+    ['contract','text'],['text_hash','text'],['parse_fingerprint','text'],['index_fingerprint','text'],['provider_input_digest','text'],
+    ['model','text'],['task','text'],['dimensions','integer'],['vector_digest','text'],['digest_version','text'],
+    ['recorded_at','timestamp with time zone'],
+  ].map(([name,type])=>({name:name!,type:type!,nullable:false})),
+};
 export const EXPORT_WALK_CATALOG: ExportTable[] = [
   {name:"walk_session",primaryKey:["id"],columns:[
     ["id","uuid",false],["owner_id","uuid",false],["local_day","date",false],["timezone","text",false],
@@ -37,8 +46,12 @@ export interface ExportSource {
 
 export function validateExportCatalog(raw: unknown): ExportTable[] {
   const tables = z.array(tableSchema).parse(raw);
+  const withReceipts = tables.some(t=>t.name===EXPORT_INDEX_RECEIPT_CATALOG.name);
+  const withMedia = tables.some(t=>EXPORT_MEDIA_CATALOG.some(m=>m.name===t.name));
   const expected: string[] = tables.length === EXPORT_TABLES.length ? [...EXPORT_TABLES] :
-    [...EXPORT_TABLES,...EXPORT_WALK_CATALOG.map(t=>t.name)];
+    [...EXPORT_TABLES,...EXPORT_WALK_CATALOG.map(t=>t.name),...(withReceipts?[EXPORT_INDEX_RECEIPT_CATALOG.name]:[]),
+      ...(withMedia?EXPORT_MEDIA_CATALOG.map(t=>t.name):[])];
+  if(withMedia&&!withReceipts)throw new Error('EXPORT_SCHEMA_UNREVIEWED');
   if (tables.length !== expected.length || new Set(tables.map((t) => t.name)).size !== tables.length ||
       expected.some((name) => !tables.some((t) => t.name === name))) throw new Error("EXPORT_SCHEMA_UNREVIEWED");
   for (const table of tables) {
@@ -47,7 +60,7 @@ export function validateExportCatalog(raw: unknown): ExportTable[] {
         table.primaryKey.some((name) => !names.includes(name))) throw new Error("EXPORT_SCHEMA_INVALID");
     if (names.some((name) => /password|credential|secret|api_key|access_token|refresh_token/.test(name)))
       throw new Error("EXPORT_CREDENTIAL_COLUMN");
-    const walk = EXPORT_WALK_CATALOG.find(t=>t.name===table.name);
+    const walk = [...EXPORT_WALK_CATALOG,EXPORT_INDEX_RECEIPT_CATALOG,...EXPORT_MEDIA_CATALOG].find(t=>t.name===table.name);
     if (walk && (JSON.stringify(table.primaryKey)!==JSON.stringify(walk.primaryKey) ||
       table.columns.length!==walk.columns.length || walk.columns.some(expected=>!table.columns.some(actual=>
         actual.name===expected.name&&actual.type===expected.type&&actual.nullable===expected.nullable))))
@@ -63,10 +76,13 @@ export async function buildMemoryExport(source: ExportSource, rawLimits: unknown
   return source.transaction(async (tx) => {
     const capturedAt = z.iso.datetime().parse(await tx.capturedAt());
     const tables = validateExportCatalog(await tx.catalog());
-    const withWalk = tables.length === EXPORT_TABLES.length + EXPORT_WALK_CATALOG.length;
+    const withReceipts=tables.some(table=>table.name===EXPORT_INDEX_RECEIPT_CATALOG.name);
+    const withMedia=tables.some(table=>table.name==='snapshot_media_intent');
+    const withWalk = tables.length >= EXPORT_TABLES.length + EXPORT_WALK_CATALOG.length;
     const sourceNeutral=tables.find(table=>table.name==='person')?.columns.some(column=>column.name==='profile_url'&&column.nullable)===true;
     if(sourceNeutral&&!withWalk)throw new Error('EXPORT_SCHEMA_UNREVIEWED');
-    const result = { format: "flaneur-memory", version: withWalk ? 3 : 2, schemaTag: sourceNeutral ? "0017" : withWalk ? "0016" : "0013", capturedAt,
+    if(withReceipts&&!sourceNeutral)throw new Error('EXPORT_SCHEMA_UNREVIEWED');
+    const result = { format: "flaneur-memory", version: withMedia ? 5 : withReceipts ? 4 : withWalk ? 3 : 2, schemaTag: withMedia ? 'media-preservation-v1' : withReceipts ? "0018" : sourceNeutral ? "0017" : withWalk ? "0016" : "0013", capturedAt,
       encoding: "postgresql-text-cells", settings: { timezone: "UTC", dateStyle: "ISO, YMD",
         intervalStyle: "iso_8601", byteaOutput: "hex", extraFloatDigits: 3 },
       tables: [] as (ExportTable & { rows: (string | null)[][] })[] };
@@ -91,6 +107,7 @@ export async function buildMemoryExport(source: ExportSource, rawLimits: unknown
       result.tables.push(output);
     }
     if (Buffer.byteLength(JSON.stringify(result)) > limits.maxBytes) throw new Error("EXPORT_SIZE_LIMIT");
+    if(withMedia)verifyExportMedia(result.tables);
     return result;
   });
 }

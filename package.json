@@ -10,6 +10,9 @@
     "auth:status": "node scripts/auth/status-owner.mjs",
     "dev": "next dev",
     "build:ext": "npm run ext:build && node scripts/pack-extension.mjs",
+    "media:package": "node scripts/visual-context/package-decoder.mjs",
+    "media:validate-deployment": "node scripts/visual-context/decoder-deployment.mjs",
+    "media:validate-linux": "node scripts/visual-context/qualify-linux.mjs",
     "build": "npm run build:ext && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
@@ -31,6 +34,7 @@
     "postgres": "^3.4.9",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "sharp": "0.35.4",
     "zod": "^4.6.5"
   },
   "devDependencies": {
