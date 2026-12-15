@@ -119,3 +119,92 @@ export async function validateMediaEnrollmentConcurrency(db: ReturnType<typeof p
     return checks;
   }finally{releaseA();releaseB();await Promise.allSettled([a,b].filter(Boolean));}
 }
+
+/** Two real connections, no committed fixtures or temporary DDL. Verifies that
+ * capture transactions and the media statement/adapter lock pair (1790703955,1) -> (1790703955,3)
+ * serialize cleanly in both directions without lock-order inversion.
+ */
+export async function validateMediaLockOrderConcurrency(db: ReturnType<typeof postgres>) {
+  let checks=0;
+  const [clock]=await db`select clock_timestamp() as now`,at=new Date(clock!.now);
+  const bounded=async<T>(promise:Promise<T>)=>{
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    try{return await Promise.race([promise,new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new Error('MEDIA_LOCK_BARRIER_TIMEOUT')),12000);})]);}
+    finally{clearTimeout(timer);}
+  };
+  async function waitBlocked(pidA:number,pidB:number){
+    for(let attempt=0;attempt<40;attempt++){
+      const [row]=await db`select ${pidA}::int=any(pg_blocking_pids(${pidB}::int)) as blocked`;
+      if(row!.blocked)return true;
+      await new Promise(resolve=>setTimeout(resolve,40));
+    }
+    return false;
+  }
+
+  // Phase 1: uncommitted capture (graph lock 1) blocks media lock pair (1 -> 3).
+  {
+    const body=source(at);
+    let releaseA!:()=>void,releaseB!:()=>void,readyA!:(pid:number)=>void,readyB!:(pid:number)=>void,acquiredB!:()=>void;
+    const holdA=new Promise<void>(resolve=>{releaseA=resolve;}),holdB=new Promise<void>(resolve=>{releaseB=resolve;});
+    const startedA=new Promise<number>(resolve=>{readyA=resolve;}),startedB=new Promise<number>(resolve=>{readyB=resolve;});
+    const mediaAcquired=new Promise<void>(resolve=>{acquiredB=resolve;});
+    const rollbackA=new Error('MEDIA_LOCK_A1_ROLLBACK'),rollbackB=new Error('MEDIA_LOCK_B1_ROLLBACK');
+    let a:Promise<unknown>|undefined,b:Promise<unknown>|undefined;
+    try{
+      a=db.begin(async tx=>{
+        const [pid]=await tx`select pg_backend_pid() as pid`;
+        await saveCaptureV2(postgresCaptureStore(fixtureConnection(tx)),body,()=>at);
+        readyA(pid!.pid);await holdA;throw rollbackA;
+      }).catch(error=>{if(error!==rollbackA)throw error;});
+      void a.catch(()=>{});
+      const pidA=await bounded(Promise.race([startedA,a.then(()=>{throw new Error('MEDIA_LOCK_A1_NOT_READY');})]));
+      b=db.begin(async tx=>{
+        const [pid]=await tx`select pg_backend_pid() as pid`;readyB(pid!.pid);
+        await tx`select pg_advisory_xact_lock(1790703955,1)`;
+        await tx`select pg_advisory_xact_lock(1790703955,3)`;
+        acquiredB();await holdB;throw rollbackB;
+      }).catch(error=>{if(error!==rollbackB)throw error;});
+      void b.catch(()=>{});
+      const pidB=await bounded(Promise.race([startedB,b.then(()=>{throw new Error('MEDIA_LOCK_B1_NOT_READY');})]));
+      assert.equal(await waitBlocked(pidA,pidB),true);checks++;
+      releaseA();await bounded(a);await bounded(Promise.race([mediaAcquired,b.then(()=>{throw new Error('MEDIA_LOCK_B1_NOT_ACQUIRED');})]));checks++;
+      releaseB();await bounded(b);
+      const [empty]=await db`select count(*)::int as n from public.capture_request where id=${body.requestId}`;
+      assert.equal(empty!.n,0);
+    }finally{releaseA();releaseB();await Promise.allSettled([a,b].filter(Boolean));}
+  }
+
+  // Phase 2: media lock pair (1 -> 3) blocks concurrent capture transaction (graph lock 1).
+  {
+    const body=source(at);
+    let releaseA!:()=>void,releaseB!:()=>void,readyA!:(pid:number)=>void,readyB!:(pid:number)=>void,savedB!:()=>void;
+    const holdA=new Promise<void>(resolve=>{releaseA=resolve;}),holdB=new Promise<void>(resolve=>{releaseB=resolve;});
+    const startedA=new Promise<number>(resolve=>{readyA=resolve;}),startedB=new Promise<number>(resolve=>{readyB=resolve;});
+    const captureSaved=new Promise<void>(resolve=>{savedB=resolve;});
+    const rollbackA=new Error('MEDIA_LOCK_A2_ROLLBACK'),rollbackB=new Error('MEDIA_LOCK_B2_ROLLBACK');
+    let a:Promise<unknown>|undefined,b:Promise<unknown>|undefined;
+    try{
+      a=db.begin(async tx=>{
+        const [pid]=await tx`select pg_backend_pid() as pid`;
+        await tx`select pg_advisory_xact_lock(1790703955,1)`;
+        await tx`select pg_advisory_xact_lock(1790703955,3)`;
+        readyA(pid!.pid);await holdA;throw rollbackA;
+      }).catch(error=>{if(error!==rollbackA)throw error;});
+      void a.catch(()=>{});
+      const pidA=await bounded(Promise.race([startedA,a.then(()=>{throw new Error('MEDIA_LOCK_A2_NOT_READY');})]));
+      b=db.begin(async tx=>{
+        const [pid]=await tx`select pg_backend_pid() as pid`;readyB(pid!.pid);
+        await saveCaptureV2(postgresCaptureStore(fixtureConnection(tx)),body,()=>at);
+        savedB();await holdB;throw rollbackB;
+      }).catch(error=>{if(error!==rollbackB)throw error;});
+      void b.catch(()=>{});
+      const pidB=await bounded(Promise.race([startedB,b.then(()=>{throw new Error('MEDIA_LOCK_B2_NOT_READY');})]));
+      assert.equal(await waitBlocked(pidA,pidB),true);checks++;
+      releaseA();await bounded(a);await bounded(Promise.race([captureSaved,b.then(()=>{throw new Error('MEDIA_LOCK_B2_NOT_SAVED');})]));
+      releaseB();await bounded(b);
+      const [empty]=await db`select count(*)::int as n from public.capture_request where id=${body.requestId}`;
+      assert.equal(empty!.n,0);checks++;
+    }finally{releaseA();releaseB();await Promise.allSettled([a,b].filter(Boolean));}
+  }
+  return checks;
+}

@@ -1,5 +1,14 @@
 # Selected-image acceptance plan
 
+Extension coordinator & lock-order update, 2026-12-15:
+default-off production extension journal (`extension/lib/media-journal.ts`), HTTPS
+delivery (`extension/lib/media-delivery.ts`), and coordinator (`extension/lib/media-coordinator.ts`)
+are implemented alongside a fail-closed `MEDIA_PRESERVATION_ENABLED = false` guard in
+`extension/background.ts` and 10 synthetic unit tests (`scripts/visual-context/media-coordinator.test.mjs`).
+Four rollback-only two-connection `(1790703955, 1)` -> `(1790703955, 3)` lock-order checks
+were added to `scripts/database/validate-media-enrollment.ts`. Manifest CDN permissions,
+permanent media DDL, live media routes, and real image acquisition remain disabled.
+
 Hosting and production trace update, 2026-11-13:
 [isolated Vercel decoder probe](VISUAL_CONTEXT_VERCEL_PROBE.md) passed with fixed
 synthetic images. The [production trace review](VISUAL_CONTEXT_PRODUCTION_TRACE_REVIEW.md)

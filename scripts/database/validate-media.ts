@@ -11,7 +11,7 @@ import { exportCatalog, exportRows } from '../../lib/export/postgres-v2';
 import { buildMemoryExport } from '../../lib/export/v2';
 import { mediaOriginalDownload } from '../../lib/media/download';
 import { validateMediaEnrollment } from './validate-media-enrollment';
-export { validateMediaEnrollmentConcurrency } from './validate-media-enrollment';
+export { validateMediaEnrollmentConcurrency, validateMediaLockOrderConcurrency } from './validate-media-enrollment';
 
 /** Prepared real-adapter checks. Call only within the explicitly approved enclosing rollback transaction. */
 export async function validateMedia(sql: postgres.TransactionSql, stage: (value:string)=>void = ()=>{}) {

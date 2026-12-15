@@ -1,5 +1,19 @@
 # Milestone D.1 current checkpoint
 
+Default-off extension media coordinator & lock-order checks implemented, 2026-12-15:
+added production-shaped, default-off extension modules (`extension/lib/media-journal.ts`,
+`extension/lib/media-delivery.ts`, `extension/lib/media-coordinator.ts`), typed `media-*`
+messages in `extension/lib/messages.ts`, and a fail-closed `MEDIA_PRESERVATION_ENABLED = false`
+guard in `extension/background.ts` (zero CDN `host_permissions` in `extension/manifest.json`,
+unchanged V2 text Save/outbox/payload hash). Added four rollback-only two-connection
+advisory-lock order checks (`validateMediaLockOrderConcurrency` for `(1790703955, 1)` ->
+`(1790703955, 3)`) in `scripts/database/validate-media-enrollment.ts` and wired them into
+`scripts/database/validate-media.mjs` (`--rollback-sql`), plus 10 unit tests in
+`scripts/visual-context/media-coordinator.test.mjs`. Local tests, both typechecks,
+`npm run build` (rebuilt `extension/dist/background.js` + `public/flaneur-extension.zip`),
+and `npm run media:verify-traces` completed cleanly. Live media routes, permanent media DDL
+(`0019`), CDN host permissions, and live capture enrollment remain off pending explicit approval.
+
 Default-off production packaging boundary implemented, 2026-12-14:
 root `next.config.mjs`, shared `lib/media/packaging-config.mjs`, anchored root
 `.vercelignore`, `.gitignore` (`decoder-runtime/`), `npm run media:stage-app`, and

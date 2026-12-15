@@ -1,3 +1,6 @@
+import type { MediaJournalSummary } from "./media-journal";
+import type { PreparedMedia } from "./media-wire";
+
 export const POST_MENU_ID = "flaneur-capture-post";
 
 /** Marks our injected UI so it is never serialised. */
@@ -33,3 +36,43 @@ function hasKind(message: unknown, kind: string): boolean {
 
 export const isPostMenuClicked = (message: unknown): message is PostMenuClicked =>
   hasKind(message, "post-menu-clicked");
+
+export interface MediaIssueRequest {
+  kind: "media-issue";
+  prepared: PreparedMedia;
+}
+
+export interface MediaCommitRequest {
+  kind: "media-commit";
+  token: string;
+}
+
+export interface MediaStatusRequest {
+  kind: "media-status";
+  intentId: string;
+}
+
+export interface MediaCancelRequest {
+  kind: "media-cancel";
+  intentId: string;
+}
+
+export type MediaMessage =
+  | MediaIssueRequest
+  | MediaCommitRequest
+  | MediaStatusRequest
+  | MediaCancelRequest;
+
+export type MediaMessageResult =
+  | { ok: true; token: string; id: string }
+  | { ok: true; summary: MediaJournalSummary | null }
+  | { ok: false; error: string };
+
+const MEDIA_MESSAGE_KINDS = new Set(["media-issue", "media-commit", "media-status", "media-cancel"]);
+
+export const isMediaMessage = (message: unknown): message is MediaMessage =>
+  typeof message === "object" &&
+  message !== null &&
+  "kind" in message &&
+  typeof message.kind === "string" &&
+  MEDIA_MESSAGE_KINDS.has(message.kind);

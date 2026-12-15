@@ -1,4 +1,4 @@
-import { POST_MENU_ID,type CapturePayload,type PostMenuClicked } from "./lib/messages";
+import { POST_MENU_ID,isMediaMessage,type CapturePayload,type PostMenuClicked } from "./lib/messages";
 import { readSecret } from "./lib/secret";
 import { chromeCaptureStorage } from "./lib/capture-storage";
 import { captureQueue } from "./lib/capture-queue";
@@ -6,6 +6,8 @@ import { linkedinPage, webPage } from "./lib/capture-v2";
 import { sendV2 } from "./lib/v2-delivery";
 
 const ALARM="flaneur-delivery-v2";
+// Media preservation stays default-off until explicit schema, CDN origin, and trial authorization.
+const MEDIA_PRESERVATION_ENABLED=false;
 // Reject an insecure configured transport; credentials/source never travel over HTTP.
 const endpoint=new URL("/api/capture/v2",__APP_URL__);
 let queuePromise:Promise<ReturnType<typeof captureQueue>>|undefined;
@@ -47,6 +49,13 @@ chrome.runtime.onMessage.addListener((raw:unknown,sender,respond)=>{
  }else if(message.kind==="capture-status"&&content&&id(message.requestId))work=queue().then(async q=>({ok:true,...await q.status(message.requestId as string)}));
  else if(message.kind==="capture-list"&&options)work=queue().then(async q=>({ok:true,items:await q.list()}));
  else if(message.kind==="capture-resume"&&options&&id(message.requestId))work=queue().then(async q=>({ok:true,...await q.resume(message.requestId as string)}));
+ else if(isMediaMessage(raw)){
+  const linkedinContent=content&&linkedinPage(sender.url);
+  const allowed=(raw.kind==="media-issue"||raw.kind==="media-commit")?linkedinContent:(linkedinContent||options);
+  if(!allowed)return false;
+  if(!MEDIA_PRESERVATION_ENABLED){respond({ok:false,error:"MEDIA_DISABLED"});return false;}
+  return false;
+ }
  else return false;
  void work.then(result=>{respond(result);if(message.kind==="capture"||message.kind==="capture-resume")quietly(pump());},()=>respond({ok:false,error:"Capture could not be stored or read on this device. Retry keeps the same capture."}));
  return true;

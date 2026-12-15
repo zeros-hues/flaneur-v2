@@ -16,7 +16,7 @@ if(process.argv.length===2){
     const migrations=readMigrationFiles({migrationsFolder:'db/migrations'});assert.equal(migrations.length,19);
     const bundle=await build({entryPoints:['scripts/database/validate-media.ts'],bundle:true,write:false,platform:'node',format:'esm',packages:'external'});
     await mkdir('node_modules/.cache/flaneur',{recursive:true});const file=resolve('node_modules/.cache/flaneur/validate-media.mjs');
-    await writeFile(file,bundle.outputFiles[0].contents);const {validateMedia,validateMediaEnrollmentConcurrency}=await import(pathToFileURL(file).href);
+    await writeFile(file,bundle.outputFiles[0].contents);const {validateMedia,validateMediaEnrollmentConcurrency,validateMediaLockOrderConcurrency}=await import(pathToFileURL(file).href);
     const draft=await readFile('docs/database/drafts/snapshot_media_v1.sql','utf8');draftText=draft;
     stage='baseline';
     db=postgres(databaseUrl('DIRECT_URL'),{max:3,connect_timeout:15,onnotice:()=>{}});
@@ -36,7 +36,11 @@ if(process.argv.length===2){
     }
     stage='capture_enrollment_concurrency';
     let concurrencyChecks=0;
-    try{concurrencyChecks=await validateMediaEnrollmentConcurrency(db);}
+    try{
+      concurrencyChecks=await validateMediaEnrollmentConcurrency(db);
+      stage='media_lock_order_concurrency';
+      concurrencyChecks+=await validateMediaLockOrderConcurrency(db);
+    }
     catch(error){assert.deepEqual(await state(),before);throw error;}
     try{await db.begin('isolation level read committed',async sql=>{
       await sql`set local statement_timeout='30s'`;await sql`set local lock_timeout='5s'`;
