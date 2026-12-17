@@ -1,5 +1,22 @@
 # Production trace and disabled-composition review
 
+Gate 3 default-off `/api/media/v1/*` routes wired, 2026-12-15:
+- Added pure fail-closed config parser [lib/media/runtime-config.ts](../../lib/media/runtime-config.ts)
+  and lazy server composition [lib/media/runtime.ts](../../lib/media/runtime.ts) backed by
+  `createOwnerProtectedMedia` + `postgresMediaStore` (zero DB or decoder access when disabled).
+- Wired six default-off Node.js routes under `app/api/media/v1/`:
+  `POST /register`, `GET|DELETE /intents/[id]`, `PUT /intents/[id]/upload` (`withDecoder: true`,
+  `maxDuration = 30`), `GET /intents/[id]/original`, `POST /intents/[id]/withdraw`, and
+  `POST /intents/[id]/cancel`. `app/api/capture/v2/route.ts` remains unchanged with no media
+  capture window.
+- Updated [lib/media/packaging-config.mjs](../../lib/media/packaging-config.mjs) with
+  `MEDIA_UPLOAD_ROUTE = '/api/media/v1/intents/[id]/upload'` and picomatch-escaped
+  `routeTraceGlob(...)`, excluding `./decoder-runtime/**/*` globally while disabled and on
+  all five non-upload media routes while staged. Updated
+  [verify-app-traces.mjs](../../scripts/visual-context/verify-app-traces.mjs),
+  [app-packaging.test.mjs](../../scripts/visual-context/app-packaging.test.mjs), and added
+  [media-runtime.test.mjs](../../scripts/visual-context/media-runtime.test.mjs).
+
 Default-off production packaging boundary implemented, 2026-12-14:
 - Added shared build config [lib/media/packaging-config.mjs](../../lib/media/packaging-config.mjs)
   and root [next.config.mjs](../../next.config.mjs), defaulting `FLANEUR_STAGE_MEDIA_DECODER`

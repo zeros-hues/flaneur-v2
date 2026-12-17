@@ -1,135 +1,353 @@
-/* /walk. Values from design-reference (walk frames, 1440 and 390). */
+/* /walk — ink-led editorial resurfacing with zero-layout-shift motion. */
 
 .walk {
-  max-width: 620px;
-  transition: opacity 300ms ease;
+  max-width: var(--measure);
+  transition: opacity var(--motion-page) var(--ease-ink);
 }
-.walk form { display: grid; gap: 20px; margin-block: 32px; }
-.walk label { display: grid; gap: 8px; }
-.walk input, .walk textarea {
-  box-sizing: border-box; width: 100%; padding: 10px; font: inherit;
-  color: var(--ink); background: transparent; border: 1px solid currentColor; border-radius: 3px;
-}
-.walk textarea { min-height: 100px; resize: vertical; }
-.walk form button { justify-self: start; }
-.walk button:disabled { opacity: 0.5; cursor: default; }
-.walk .observation-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+
 .walk[data-empty] {
   opacity: 0;
 }
+
+.walk__head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.walk__eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--margin-text);
+}
+
+.walk__title {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.6vw, 34px);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
 .walk__date {
+  margin-top: 2px;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--margin-text);
   min-height: 1.3em;
 }
-.walk__cards {
-  margin-top: 56px;
+
+.walk__rule {
+  margin-top: 24px;
 }
 
-/* Each card sits in a slot that can close its gap once the card has set itself aside. */
+.walk__loading {
+  margin-top: 32px;
+  font-size: 14px;
+  color: var(--ink-blue);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.walk__loading-glyph {
+  display: inline-block;
+  font-size: 12px;
+  animation: walk-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes walk-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.walk__alert {
+  margin-top: 20px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--signal-red);
+  background: var(--signal-red-soft);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.walk__notice {
+  margin-top: 20px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--ink-blue);
+  background: var(--ink-blue-soft);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+/* Composed hairline start form — zero SaaS chrome or boxed browser controls. */
+.walk__form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 28px;
+}
+
+.walk__intro {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-quiet);
+  max-width: 52ch;
+}
+
+.walk-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.walk-field__label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--margin-text);
+}
+
+.walk-field__input,
+.walk-field__textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 0 10px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  caret-color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ink-faint);
+  border-radius: 0;
+  outline: none;
+  transition: border-color var(--motion-utility) var(--ease-ink);
+}
+
+.walk-field__input:focus,
+.walk-field__textarea:focus {
+  border-bottom-color: var(--ink);
+}
+
+.walk-field__input[readonly] {
+  color: var(--ink-quiet);
+  border-bottom-style: dashed;
+}
+
+.walk-field__textarea {
+  min-height: 84px;
+  resize: vertical;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: var(--leading-reading);
+}
+
+.walk-field__textarea::placeholder {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--margin-text);
+  opacity: 0.85;
+}
+
+.walk__form-actions {
+  display: flex;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.walk__submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 0.005em;
+}
+
+.walk__submit-arrow {
+  display: inline-block;
+  transition: transform var(--motion-utility) var(--ease-ink);
+}
+
+.walk button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Active walk user context cue (user truth layer = restrained signal-red hairline). */
+.walk__context {
+  margin-top: 24px;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--signal-red);
+}
+
+.walk__context-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--signal-red);
+  margin-bottom: 4px;
+}
+
+.walk__context-body {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 16.5px;
+  line-height: var(--leading-reading);
+  color: var(--ink);
+}
+
+.walk .observation-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Stops list: pure GPU opacity/transform motion (zero grid-template-rows layout thrash). */
+.walk__cards {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+}
+
 .walk-slot {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows 350ms ease;
+  transition: opacity var(--motion-utility) var(--ease-ink);
 }
+
 .walk-slot__inner {
-  min-height: 0;
-  padding-bottom: 48px;
-  transition: opacity 400ms ease, transform 400ms ease;
+  padding-bottom: 44px;
+  transition: opacity var(--motion-page) var(--ease-ink), transform var(--motion-page) var(--ease-ink);
 }
+
+.walk-slot__rule {
+  margin-bottom: 36px;
+}
+
 .walk-slot[data-state="leaving"] .walk-slot__inner,
 .walk-slot[data-state="closing"] .walk-slot__inner {
   opacity: 0;
   transform: translateY(6px);
   pointer-events: none;
 }
-.walk-slot[data-state="closing"] {
-  grid-template-rows: 0fr;
-}
-.walk-slot[data-state="closing"] .walk-slot__inner {
-  overflow: hidden;
-}
 
 .walk-card {
   position: relative;
-  animation: sheet-rise 400ms ease-out both;
+  outline: none;
+  animation: sheet-rise var(--motion-page) var(--ease-ink) both;
 }
-.walk-card__note {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 20px;
-  line-height: var(--leading-reading);
-  letter-spacing: 0.01em;
-  color: var(--ink);
-  text-wrap: pretty;
-}
-.walk-card__post {
-  font-family: var(--serif);
-  font-size: 17px;
-  line-height: 1.7;
-  letter-spacing: 0.01em;
-  color: var(--ink-quiet);
-  text-wrap: pretty;
-}
-.walk-card__who {
+
+.walk-card__header {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  margin-top: 18px;
+  gap: 6px;
 }
-.walk-card__name {
-  align-self: flex-start;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
+
+.walk-card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--margin-text);
 }
-.walk-card__snippet {
-  margin-top: 10px;
-  font-size: 13px;
-  line-height: 1.45;
+
+.walk-card__ordinal {
+  font-variant-numeric: tabular-nums;
   color: var(--ink-quiet);
 }
 
-/* Hovering an action brings it forward and lets the others recede. */
+.walk-card__title {
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.5vw, 23px);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.walk-card__reasons {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-blue);
+}
+
+.walk-card__reasons-glyph {
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.walk-card__evidence {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.walk-card__note {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  line-height: var(--leading-reading);
+  letter-spacing: 0.005em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.walk-card__post {
+  font-family: var(--serif);
+  font-size: 16.5px;
+  line-height: var(--leading-reading);
+  letter-spacing: 0.005em;
+  color: var(--ink-quiet);
+  text-wrap: pretty;
+}
+
+/* Action bar: quiet baseline, hover brings active action forward and lets siblings recede. */
 .walk-card__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 8px;
-  margin-top: 18px;
+  gap: 8px 16px;
+  margin-top: 22px;
   font-size: 13px;
 }
+
 .walk-card__actions button {
   color: var(--ink-quiet);
   white-space: nowrap;
-  transition: color var(--motion-utility) ease;
+  transition: color var(--motion-utility) var(--ease-ink);
 }
-.walk-card__actions:hover button,
-.walk-card__actions:focus-within button {
-  color: var(--margin-text);
-}
-.walk-card__actions button:hover,
-.walk-card__actions button:focus-visible {
+
+.walk-card__action--open {
   color: var(--ink);
-  text-decoration: none;
+  font-weight: 500;
 }
+
 .walk-card__status {
-  margin-top: 18px;
-  font-size: 13px;
-  color: var(--ink-quiet);
-}
-.walk-card__status a {
-  color: var(--ink-quiet);
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--margin-text);
 }
 
 .walk-ending {
-  position: fixed;
-  inset: 0;
+  margin-top: 64px;
+  padding: 40px 16px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  pointer-events: none;
+  gap: 18px;
   font-family: var(--serif);
   font-style: italic;
   font-size: 19px;
@@ -137,11 +355,70 @@
   letter-spacing: 0.01em;
   color: var(--ink-quiet);
   text-align: center;
-  animation: sheet-fade 1200ms ease both;
+  animation: sheet-fade var(--motion-reveal) var(--ease-ink) both;
+}
+
+.walk-ending__mark {
+  display: block;
+  width: 36px;
+  height: 1px;
+  background: var(--ink-faint);
+}
+
+.walk-card__actions button:focus-visible {
+  color: var(--ink);
+}
+
+.walk-card__actions .walk-card__action--keep:focus-visible {
+  color: var(--signal-red);
+}
+
+/* Hover refinements gated to true pointer devices so touch never gets sticky dim states. */
+@media (hover: hover) and (pointer: fine) {
+  .walk__submit:hover:not(:disabled) .walk__submit-arrow {
+    transform: translateX(3px);
+  }
+
+  .walk__cards:has(.walk-slot:hover) .walk-slot:not(:hover),
+  .walk__cards:has(.walk-slot:focus-within) .walk-slot:not(:focus-within) {
+    opacity: 0.55;
+  }
+
+  .walk-card__actions:has(button:hover) button:not(:hover),
+  .walk-card__actions:has(button:focus-visible) button:not(:focus-visible) {
+    color: var(--margin-text);
+  }
+
+  .walk-card__actions button:hover:not(:disabled) {
+    color: var(--ink);
+  }
+
+  .walk-card__actions .walk-card__action--keep:hover:not(:disabled) {
+    color: var(--signal-red);
+  }
 }
 
 @media (max-width: 800px) {
-  .walk__cards { margin-top: 40px; }
-  .walk-card__mark { left: -14px; }
-  .walk-card__note { font-size: 19px; }
+  .walk__cards {
+    margin-top: 32px;
+  }
+  .walk-slot__inner {
+    padding-bottom: 36px;
+  }
+  .walk-card__note {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walk-card,
+  .walk-ending,
+  .walk__loading-glyph {
+    animation: none;
+  }
+  .walk-slot,
+  .walk-slot__inner,
+  .walk__submit-arrow {
+    transition: none;
+  }
 }

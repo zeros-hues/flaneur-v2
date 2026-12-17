@@ -35,21 +35,32 @@ function SavedQuery({ query }: { query: SavedQueryRow }) {
   const lastRun = run.kind === "done" ? run.at : query.lastRunAt;
   return (
     <li className="settings-query">
-      {/* The accent marks a saved query whose results changed: the only accent on this page. */}
+      {/* Signal-red marks a saved query whose results changed: restrained live relevance. */}
       <p className="settings-query__text" data-new={run.kind === "done" && run.isNew ? "" : undefined}>
         {query.text}
+        {run.kind === "done" && run.isNew && (
+          <span className="settings-query__badge" aria-label="New results">
+            · new results
+          </span>
+        )}
       </p>
       <p className="settings-query__meta">
         <span>{lastRun ? `last run ${formatDay(new Date(lastRun))}` : "not run yet"}</span>
         {run.kind === "running" ? (
-          <span>thinking...</span>
+          <span className="settings-thinking" role="status">
+            thinking...
+          </span>
         ) : (
           <button type="button" className="textlink" onClick={() => void go()}>
             run
           </button>
         )}
       </p>
-      {run.kind === "failed" && <p className="settings-query__meta">That didn&apos;t run. Try again.</p>}
+      {run.kind === "failed" && (
+        <p className="settings-query__meta settings-query__error" role="alert">
+          That didn&apos;t run. Try again.
+        </p>
+      )}
       {run.kind === "done" &&
         (run.people.length ? (
           <ul className="settings-query__people">
@@ -60,7 +71,7 @@ function SavedQuery({ query }: { query: SavedQueryRow }) {
             ))}
           </ul>
         ) : (
-          <p className="settings-query__meta">Nobody in your city matches this yet.</p>
+          <p className="settings-query__meta">Nothing in your trail matches this yet.</p>
         ))}
     </li>
   );

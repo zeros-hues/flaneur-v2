@@ -57,18 +57,24 @@ export interface MediaCancelRequest {
   intentId: string;
 }
 
+export interface MediaListRequest {
+  kind: "media-list";
+}
+
 export type MediaMessage =
   | MediaIssueRequest
   | MediaCommitRequest
   | MediaStatusRequest
-  | MediaCancelRequest;
+  | MediaCancelRequest
+  | MediaListRequest;
 
 export type MediaMessageResult =
   | { ok: true; token: string; id: string }
   | { ok: true; summary: MediaJournalSummary | null }
+  | { ok: true; items: MediaJournalSummary[] }
   | { ok: false; error: string };
 
-const MEDIA_MESSAGE_KINDS = new Set(["media-issue", "media-commit", "media-status", "media-cancel"]);
+const MEDIA_MESSAGE_KINDS = new Set(["media-issue", "media-commit", "media-status", "media-cancel", "media-list"]);
 
 export const isMediaMessage = (message: unknown): message is MediaMessage =>
   typeof message === "object" &&

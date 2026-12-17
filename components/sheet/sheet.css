@@ -1,4 +1,4 @@
-/* The reading sheet shared by person, concept and walk. Values from design-reference (1440 and 390). */
+/* The reading sheet shared by person, concept, inspection, settings, and walk. */
 
 .sheet {
   display: grid;
@@ -11,10 +11,10 @@
   grid-column: 1;
   grid-row: 1;
   min-width: 0;
-  max-width: 660px;
+  max-width: 680px;
 }
 
-/* Peripheral margin: no heading on desktop, loosely indented, quiet. */
+/* Peripheral margin: no heading on desktop, loosely indented, calm AA contrast. */
 .sheet__margin {
   grid-column: 2;
   grid-row: 1;
@@ -22,7 +22,7 @@
   flex-direction: column;
   gap: 18px;
   font-size: 11px;
-  line-height: 1.35;
+  line-height: 1.4;
   letter-spacing: 0;
   color: var(--margin-text);
 }
@@ -32,35 +32,37 @@
 .sheet__margin-item {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   padding-left: var(--indent, 0);
 }
 .sheet__margin-item > :first-child {
   align-self: flex-start;
   font-weight: 500;
-  color: var(--margin-text);
+  color: var(--ink-quiet);
 }
 .sheet__margin-item > :nth-child(2) {
   align-self: flex-start;
-  color: var(--ink-faint);
+  color: var(--margin-text);
 }
 
-.sheet a:hover {
-  text-decoration: none;
-}
-
-/* Archive register type, shared by every sheet. */
+/* Editorial display & archive type shared by every sheet. */
 .sheet-name {
-  font-size: 15px;
-  font-weight: 600;
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   color: var(--ink);
 }
 .sheet-sub {
-  font-size: 13px;
+  font-size: 13.5px;
+  line-height: 1.45;
   color: var(--ink-quiet);
 }
 .sheet-label {
   font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   color: var(--margin-text);
 }
 

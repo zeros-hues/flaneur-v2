@@ -30,13 +30,11 @@ export function QuerySurface() {
   const restoring = useRef(false);
   useEffect(() => {
     armed.current = true;
-    // Leaving the window or hiding the tab: either may come first, and either may be all there is.
     const onLeave = () => {
       if (document.visibilityState === "hidden" || !document.hasFocus()) {
         restoring.current ||= document.activeElement === field.current;
       }
     };
-    // The restored focus lands in the same task as the window regaining focus; anything later is the person.
     const onReturn = () => window.setTimeout(() => (restoring.current = false), 0);
     window.addEventListener("blur", onLeave);
     window.addEventListener("focus", onReturn);
@@ -87,10 +85,10 @@ export function QuerySurface() {
     }
   }
 
+  const idle = state.phase === "idle";
   const routed = state.phase === "done" ? state.response.routed_json : null;
   return (
-    <main className="q">
-      <div className="q__spacer" data-lifted={state.phase === "idle" ? undefined : ""} />
+    <main className="q" data-idle={idle ? "" : undefined}>
       <form ref={form} className="q__input" role="search" onSubmit={submit}>
         <textarea
           ref={field}
@@ -100,22 +98,30 @@ export function QuerySurface() {
           onChange={(e) => setQuery(e.target.value)}
           onFocus={onFocus}
           onKeyDown={onKey}
-          placeholder="who or what, or ask anything"
-          aria-label="Search or ask"
+          placeholder="What are you trying to remember, find, or think through?"
+          aria-label="Search or ask your trail"
           aria-busy={state.phase === "thinking"}
           spellCheck={false}
           autoComplete="off"
           autoFocus
         />
-        <InkLine
-          key={run}
-          className="q__line"
-          weight="input"
-          seed="query-input"
-          draw={run > 0}
-          duration={500}
-          ease="cubic-bezier(.4,0,.3,1)"
-        />
+        <div className="q__line-wrap">
+          <InkLine
+            key={run}
+            className="q__line"
+            weight="input"
+            tone={run > 0 ? "ink" : "quiet"}
+            seed="query-input"
+            draw={run > 0}
+            duration={500}
+            ease="cubic-bezier(.4,0,.3,1)"
+          />
+        </div>
+        {idle && query === "" && (
+          <p className="q__hint">
+            Ask your saved trail — e.g. &ldquo;who was that engineer who moved into AI?&rdquo; or &ldquo;what have I saved about 3D interactions?&rdquo;
+          </p>
+        )}
         {state.phase === "thinking" && (
           <p className="q__thinking" aria-live="polite">
             {THINKING.split("").map((ch, i) => (
@@ -127,7 +133,7 @@ export function QuerySurface() {
         )}
       </form>
 
-      {state.phase === "idle" && <IdleCity anchor={form} interrupt={interrupt} quiet={query === ""} />}
+      {idle && <IdleCity anchor={form} interrupt={interrupt} quiet={query === ""} />}
 
       <div aria-live="polite" style={{ display: "contents" }}>
         {state.phase === "failed" && (

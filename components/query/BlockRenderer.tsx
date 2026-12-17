@@ -11,8 +11,8 @@ import { PeopleBlock, type SaveTarget } from "./PeopleBlock";
 import { ms, schedule } from "./timing";
 
 export const EMPTY_TEXT: Record<EmptyReason | "error", string> = {
-  insufficient_data: "Your city is still quiet on this.",
-  no_match: "Nobody in your city matches this yet.",
+  insufficient_data: "Not enough in your saved trail yet to answer this.",
+  no_match: "Nothing in your saved trail matches this yet.",
   parse_error: "Try asking that a different way.",
   error: "Something went wrong. Try again.",
 };

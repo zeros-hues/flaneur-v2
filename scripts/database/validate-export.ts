@@ -9,7 +9,7 @@ export async function validateExport(connection: Connection) {
   const rollback = new Error("EXPORT_FIXTURE_ROLLBACK"); let checks = 0;
   const metadata = await postgresExportSource(connection).transaction(async (tx) =>
     ({ capturedAt: await tx.capturedAt(), catalog: await tx.catalog() }));
-  assert.ok([38,41,42].includes(metadata.catalog.length)); assert.ok(Number.isFinite(Date.parse(metadata.capturedAt))); checks += 2;
+  assert.ok([38,41,42,46].includes(metadata.catalog.length)); assert.ok(Number.isFinite(Date.parse(metadata.capturedAt))); checks += 2;
   try {
     await connection.begin("isolation level read committed", async (sql) => {
       const person = randomUUID(), snapshot = randomUUID(), note = randomUUID(), observation = randomUUID();

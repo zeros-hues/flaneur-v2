@@ -1,0 +1,92 @@
+/* /login — serene architectural entry sheet matching the Street hairline grammar. */
+
+.login-sheet {
+  max-width: 360px;
+  margin: clamp(96px, 22vh, 200px) auto 0;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  animation: sheet-rise var(--motion-page) var(--ease-ink) both;
+}
+
+.login-sheet__mark {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.login-sheet__field {
+  position: relative;
+}
+
+.login-sheet__input {
+  width: 100%;
+  padding: 10px 0 12px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  caret-color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ink-faint);
+  border-radius: 0;
+  outline: none;
+  transition: border-color var(--motion-utility) var(--ease-ink);
+}
+
+.login-sheet__input::placeholder {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--margin-text);
+  opacity: 0.9;
+}
+
+.login-sheet__input:focus {
+  border-bottom-color: var(--ink);
+}
+
+.login-sheet__error {
+  padding: 8px 12px;
+  border-left: 2px solid var(--signal-red);
+  background: var(--signal-red-soft);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.login-sheet__actions {
+  display: flex;
+  align-items: center;
+}
+
+.login-sheet__submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.login-sheet__arrow {
+  display: inline-block;
+  transition: transform var(--motion-utility) var(--ease-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .login-sheet__submit:hover:not(:disabled) .login-sheet__arrow {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-sheet {
+    animation: none;
+  }
+  .login-sheet__input,
+  .login-sheet__arrow {
+    transition: none;
+  }
+}

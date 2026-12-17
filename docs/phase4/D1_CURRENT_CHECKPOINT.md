@@ -1,5 +1,93 @@
 # Milestone D.1 current checkpoint
 
+Updated Design Brief Overhaul (Phases 1–6) implemented across app & extension, 2026-12-15:
+aligned Flaneur with `docs/Flaneur_Design_Brief_Updated.md` (ink-led editorial modernism:
+`--paper: #F8F7F4`, `--paper-raised: #FFFFFF`, `--ink: #141413`, `--ink-quiet: #5C5A55`,
+`--margin-text: #66635D`, `--ink-faint: #D6D3CC`, `--ink-blue: #1B3B6F`, `--signal-red: #B82925`)
+and `docs/micro-interactions.md`:
+- Phase 1: Added `lib/motion/tokens.ts`, `lib/provenance/descriptor.ts`,
+  `components/provenance/ProvenanceMark.tsx` & `provenance.css`, updated `app/globals.css`
+  (WCAG AA/AAA contrast, `::selection`, `caret-color`, pointer-gated growing link underlines,
+  1.8% tactile micro-grain), `app/frame.css`, `components/ink/InkLine.tsx` (`blue`/`red` tones),
+  and `components/sheet/sheet.css`.
+- Phase 2: Elevated Street (`/`) (`components/query/QuerySurface.tsx`, `query.css`, `MemoryBlock.tsx`,
+  `AnswerBlock.tsx`, `BlockRenderer.tsx`) — GPU `translateY` lift replacing layout height animation,
+  `clip-path` focus extent, 4-layer `<ProvenanceBlock>` with zero inline styles, ink-blue synthesis cues,
+  and contemporary observational copy.
+- Phase 3: Elevated Walk (`/walk`) (`components/walk/Walk.tsx`, `walk.css`) — composed hairline start
+  form, `<ProvenanceBlock>` stop evidence, `--ink-blue` selection reasons, `:has()` pointer-gated
+  sibling recede (`0.55`), and zero `grid-template-rows` layout animation.
+- Phase 4: Elevated Person & Inspection (`components/person/Notes.tsx`, `person.css`,
+  `app/person/[id]/page.tsx`, `ObservationInspector.tsx`, `components/inspection/MemoryDetail.tsx`,
+  `ObservationEvidence.tsx`, `SourceIdentityReview.tsx`, `SourceAuthorshipReview.tsx`,
+  `inspection.css`) — `--signal-red` user note provenance, reserved-slot 1200ms `"kept"` fade,
+  hairline review inputs, and architectural `--paper`/`--paper-raised` Snapshot contact-print plates
+  with zero warm-parchment remnants.
+- Phase 5: Unified City (`CityView.tsx`, `city.css` with `--ink-blue` hover/focus edge & neighbor
+  emphasis), Atlas (`app/atlas/page.tsx`, `atlas.css` with 300ms staggered contemporary cold start),
+  Settings (`Settings.tsx`, `settings.css`, `NotebookExport.tsx` with `--signal-red` new-results
+  cue and inline `"thinking..."` export state), Login (`OwnerLogin.tsx`, `auth.css`), and Extension
+  UI (`extension/lib/ui/host.ts`, `extension/options.html`).
+- Phase 6: Added `scripts/phase3/design-system.test.mjs` verifying WCAG AA/AAA palette contrast math,
+  CSS custom-property resolution across all 12 stylesheets, absence of banned layout animations &
+  retired tokens, 4-layer provenance invariants, motion token ordering, and extension DOM/manifest
+  contracts (`host_permissions: []`).
+Local verification (`.\scripts\visual-context\verify-local-gates.ps1`) passed end-to-end:
+694/694 unit tests (93 files), app + extension TypeScript typechecks, read-only media preflight,
+default-off production build + trace check, staged decoder build + trace check, and clean
+default-off restoration rebuild + trace check. No Neon mutation, live media activation, CDN host
+permission, or `git push` performed.
+
+Owner Snapshot inspector UI, Extension Options craft, v5/matrix tests & Gate 4 runbook prepared (default-off), 2026-12-15:
+implemented Workstreams A–E:
+- Snapshot archival contact-print inspector (`lib/media/inspection-view.ts`,
+  `components/inspection/SnapshotMediaInspector.tsx`, `components/inspection/inspection.css`,
+  mounted in `app/snapshot/[id]/page.tsx`) — silent (`null`) while disabled or absent, with
+  museum-mount aspect-ratio frame, photographic develop-in, `InkLine` colophon rule, calm
+  warm-paper lightbox, focus-safe 2-step inline erasure, and dignified tombstones.
+- Refined paper-and-ink Extension Options (`extension/lib/media-options.ts`,
+  `extension/options.html`, `extension/options.ts`, plus options-only default-off `media-list`
+  guard in `extension/lib/messages.ts` and `extension/background.ts`), keeping `#media-section`
+  hidden while disabled.
+- Added v5 media export round-trip tests (`scripts/visual-context/media-export-roundtrip.test.mjs`)
+  and 7-route auth/CSRF/lifecycle + UI view-model tests (`scripts/visual-context/media-routes-matrix.test.mjs`).
+- Added Gate 4 operator trial runbook (`docs/phase4/VISUAL_CONTEXT_GATE4_TRIAL_RUNBOOK.md`)
+  and single-command non-destructive local verification script (`scripts/visual-context/verify-local-gates.ps1`).
+Local shell execution pending (`.\scripts\visual-context\verify-local-gates.ps1`); no Neon
+mutation, live media activation, CDN host permission, or `git push` performed.
+
+Gate 4 readiness, inspection & preflight slice prepared (default-off), 2026-12-15:
+added `parseMediaCaptureWindow(env)` in `lib/media/runtime-config.ts`, privacy-safe
+origin-redacted Snapshot media inspection (`lib/media/inspection.ts` + default-off owner
+route `GET /api/media/v1/snapshots/[snapshotId]`), default-off content-script post-media
+capture bridge (`extension/lib/media-post-capture.ts`), and read-only operator preflight
+CLI (`scripts/visual-context/media-trial-preflight.mjs`, `npm run media:preflight`).
+All live gates stay strictly off (`app/api/capture/v2/route.ts` supplies no media window,
+`extension/background.ts` keeps `MEDIA_PRESERVATION_ENABLED=false`, `extension/manifest.json`
+has zero CDN host permissions).
+
+Gate 3 default-off `/api/media/v1/*` routes & runtime config prepared, 2026-12-15:
+added `lib/media/runtime-config.ts`, `lib/media/runtime.ts`, and six default-off Next.js 16
+routes (`register`, `intents/[id]`, `intents/[id]/upload`, `original`, `withdraw`, `cancel`)
+bound to `createOwnerProtectedMedia` + `postgresMediaStore` (returning `503 media_disabled`
+unless explicitly configured via env; `app/api/capture/v2/route.ts` still supplies no media
+enrollment window; `extension/manifest.json` still has zero CDN permissions). Updated
+`lib/media/packaging-config.mjs` (`routeTraceGlob` for `/api/media/v1/intents/[id]/upload`),
+`verify-app-traces.mjs`, `app-packaging.test.mjs`, and added `media-runtime.test.mjs`.
+
+Gate 1 passed & Gate 2 (`0019_snapshot_media`) promoted, 2026-12-15:
+Step 1 (`5864495`) was pushed to `origin/main`, read-only Neon `db:check` confirmed
+19 applied migrations / 42 public tables on PostgreSQL `18.7 (1a43115)`, and
+`node scripts/database/validate-media.mjs --rollback-sql` passed all **83 rollback-only checks**
+(`concurrencyChecks: 8`, `rollbackOnly: true`, `permanentChanges: false`, `providerCalls: false`).
+With explicit owner authorization for Gate 2, `docs/database/drafts/snapshot_media_v1.sql`
+was promoted verbatim into `db/migrations/0019_snapshot_media.sql` (19 `--> statement-breakpoint`
+statements) + `db/migrations/meta/_journal.json` (`idx: 19`). Updated
+`scripts/database/validate-media.mjs` for 19/20-entry dual mode, updated
+`scripts/database/validate-export.ts` to allow the 46-table v5 catalog, and added
+`scripts/visual-context/media-migration.test.mjs`. Live media routes, CDN host permissions,
+and capture enrollment remain off.
+
 Default-off extension media coordinator & lock-order checks implemented, 2026-12-15:
 added production-shaped, default-off extension modules (`extension/lib/media-journal.ts`,
 `extension/lib/media-delivery.ts`, `extension/lib/media-coordinator.ts`), typed `media-*`

@@ -249,16 +249,10 @@ export function createMediaCoordinator(deps: MediaCoordinatorDeps) {
           await recordRetry("MEDIA_NETWORK_ERROR");
           continue;
         }
-        if (reg.state === "retry" || reg.state === "blocked") {
-          await recordRetry(reg.code);
-          continue;
-        }
-        if (reg.state === "unavailable") {
-          await recordTerminal("unavailable", reg.code);
-          continue;
-        }
-        if (reg.state === "failed") {
-          await recordTerminal("local-error", reg.code);
+        if (reg.state !== "registered") {
+          if (reg.state === "retry" || reg.state === "blocked") await recordRetry(reg.code);
+          else if (reg.state === "unavailable") await recordTerminal("unavailable", reg.code);
+          else await recordTerminal("local-error", reg.code);
           continue;
         }
 
@@ -269,16 +263,10 @@ export function createMediaCoordinator(deps: MediaCoordinatorDeps) {
           await recordRetry("MEDIA_NETWORK_ERROR");
           continue;
         }
-        if (uploaded.state === "retry" || uploaded.state === "blocked") {
-          await recordRetry(uploaded.code);
-          continue;
-        }
-        if (uploaded.state === "unavailable") {
-          await recordTerminal("unavailable", uploaded.code);
-          continue;
-        }
-        if (uploaded.state === "failed") {
-          await recordTerminal("local-error", uploaded.code);
+        if (uploaded.state !== "stored") {
+          if (uploaded.state === "retry" || uploaded.state === "blocked") await recordRetry(uploaded.code);
+          else if (uploaded.state === "unavailable") await recordTerminal("unavailable", uploaded.code);
+          else await recordTerminal("local-error", uploaded.code);
           continue;
         }
 

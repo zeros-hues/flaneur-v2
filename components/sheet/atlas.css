@@ -1,9 +1,10 @@
-/* /atlas. Values from design-reference (atlas frames, cold start). */
+/* /atlas — contemporary observational cold start with 300ms staggered reveal. */
 
 .atlas {
   position: relative;
   min-height: calc(100vh - 54px);
 }
+
 .atlas__map {
   position: absolute;
   left: 0;
@@ -16,31 +17,77 @@
   justify-content: center;
   padding: 0 32px;
 }
+
 .atlas__cold {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 44ch;
   text-align: center;
+}
+
+.atlas__mark {
+  display: block;
+  width: 28px;
+  height: 1px;
+  background: var(--ink-faint);
+  margin-bottom: 8px;
+  animation: sheet-fade var(--motion-page) var(--ease-ink) both;
+}
+
+.atlas__cold-lead {
   font-family: var(--serif);
   font-style: italic;
-  font-size: 17px;
+  font-size: 19px;
   line-height: var(--leading-reading);
-  letter-spacing: 0.01em;
-  color: var(--ink-quiet);
-  animation: sheet-fade 600ms ease both;
+  letter-spacing: 0.005em;
+  color: var(--ink);
+  animation: sheet-rise var(--motion-page) var(--ease-ink) both;
 }
+
+.atlas__cold-sub {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 16px;
+  line-height: var(--leading-reading);
+  color: var(--ink-quiet);
+  animation: sheet-rise var(--motion-page) var(--ease-ink) 300ms both;
+}
+
 .atlas__foot {
   position: absolute;
   left: 184px;
   bottom: 28px;
   font-size: 12px;
 }
+
 .atlas__foot a {
   color: var(--margin-text);
+  transition: color var(--motion-utility) var(--ease-ink);
 }
-.atlas__foot a:hover {
-  text-decoration: none;
-  color: var(--ink-quiet);
+
+@media (hover: hover) and (pointer: fine) {
+  .atlas__foot a:hover {
+    color: var(--ink);
+  }
 }
 
 @media (max-width: 800px) {
-  .atlas__map { top: 22px; height: 600px; }
-  .atlas__foot { left: 24px; bottom: 36px; }
+  .atlas__map {
+    top: 22px;
+    height: 600px;
+  }
+  .atlas__foot {
+    left: 24px;
+    bottom: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas__mark,
+  .atlas__cold-lead,
+  .atlas__cold-sub {
+    animation: none;
+  }
 }

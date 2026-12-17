@@ -51,7 +51,7 @@ chrome.runtime.onMessage.addListener((raw:unknown,sender,respond)=>{
  else if(message.kind==="capture-resume"&&options&&id(message.requestId))work=queue().then(async q=>({ok:true,...await q.resume(message.requestId as string)}));
  else if(isMediaMessage(raw)){
   const linkedinContent=content&&linkedinPage(sender.url);
-  const allowed=(raw.kind==="media-issue"||raw.kind==="media-commit")?linkedinContent:(linkedinContent||options);
+  const allowed=raw.kind==="media-list"?options:(raw.kind==="media-issue"||raw.kind==="media-commit")?linkedinContent:(linkedinContent||options);
   if(!allowed)return false;
   if(!MEDIA_PRESERVATION_ENABLED){respond({ok:false,error:"MEDIA_DISABLED"});return false;}
   return false;

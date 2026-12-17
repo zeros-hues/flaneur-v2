@@ -1,4 +1,4 @@
-/* /city. Values from design-reference (the street / network frames, 1440 and 390). */
+/* /city — ink-led architectural network with hover/focus connection emphasis. */
 
 .city-filters {
   display: flex;
@@ -7,17 +7,17 @@
   padding: 44px 64px 0 184px;
   font-size: 12px;
 }
+
 .city-filters button {
   color: var(--ink-quiet);
-  transition: color var(--motion-utility) ease;
+  transition: color var(--motion-utility) var(--ease-ink);
 }
+
 .city-filters button[aria-pressed="true"] {
   color: var(--ink);
+  font-weight: 500;
 }
-.city-filters button:hover {
-  color: var(--ink);
-  text-decoration: none;
-}
+
 .city-filters__dot {
   color: var(--ink-faint);
 }
@@ -26,8 +26,9 @@
 .city-field {
   position: relative;
   margin: 8px 64px 0 184px;
-  animation: sheet-fade 500ms ease both;
+  animation: sheet-fade var(--motion-page) var(--ease-ink) both;
 }
+
 .city-lines {
   position: absolute;
   left: 0;
@@ -37,21 +38,38 @@
   overflow: visible;
   pointer-events: none;
 }
-.city-lines path {
+
+.city-line {
   fill: none;
   stroke: var(--ink-faint);
-  stroke-width: 0.5;
+  stroke-width: 0.65;
   vector-effect: non-scaling-stroke;
-  opacity: 0.7;
-  transition: opacity 300ms ease;
+  opacity: 0.72;
+  transition:
+    opacity var(--motion-utility) var(--ease-ink),
+    stroke var(--motion-utility) var(--ease-ink),
+    stroke-width var(--motion-utility) var(--ease-ink);
 }
-.city-lines[data-quiet] path {
-  opacity: 0.35;
+
+.city-lines[data-quiet] .city-line {
+  opacity: 0.3;
 }
+
+.city-line[data-active] {
+  stroke: var(--ink-blue);
+  stroke-width: 1.15;
+  opacity: 0.78;
+}
+
+.city-line[data-recede] {
+  opacity: 0.14;
+}
+
 .city-node {
   position: absolute;
   left: calc((100% - 190px) * var(--fx));
 }
+
 .city-node__ring {
   position: absolute;
   left: -32px;
@@ -61,12 +79,27 @@
   box-sizing: border-box;
   border: 1px solid var(--ink-faint);
   border-radius: 50%;
-  opacity: 0.7;
-  transition: opacity 300ms ease;
+  opacity: 0.65;
+  transition:
+    opacity var(--motion-utility) var(--ease-ink),
+    border-color var(--motion-utility) var(--ease-ink),
+    transform var(--motion-utility) var(--ease-ink);
 }
+
 .city-node__ring[data-dim] {
   opacity: 0.14;
 }
+
+.city-node__ring[data-active] {
+  border-color: var(--ink-blue);
+  opacity: 0.85;
+  transform: scale(1.04);
+}
+
+.city-node__ring[data-recede] {
+  opacity: 0.18;
+}
+
 .city-node .city-person {
   position: absolute;
   left: -12px;
@@ -78,23 +111,33 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  transition: opacity 300ms ease;
+  transition: opacity var(--motion-utility) var(--ease-ink);
 }
+
 .city-person[data-dim] {
-  opacity: 0.2;
+  opacity: 0.22;
 }
+
+.city-person[data-recede] {
+  opacity: 0.38;
+}
+
+.city-person[data-active] .city-person__name {
+  color: var(--ink-blue);
+}
+
 .city-person__name {
   align-self: flex-start;
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);
+  transition: color var(--motion-utility) var(--ease-ink);
 }
+
 .city-person[data-stub] .city-person__name {
   color: var(--margin-text);
 }
-.city-person__name:hover {
-  text-decoration: none;
-}
+
 .city-person__headline {
   font-size: 12px;
   color: var(--ink-quiet);
@@ -102,6 +145,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
 .city-person__domain {
   font-size: 11px;
   color: var(--margin-text);
@@ -111,11 +155,13 @@
 .city-list {
   display: none;
 }
+
 .city-group {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
+
 .city-group__label {
   font-family: var(--serif);
   font-style: italic;
@@ -123,6 +169,12 @@
   font-weight: 400;
   letter-spacing: 0.01em;
   color: var(--margin-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .city-filters button:hover {
+    color: var(--ink);
+  }
 }
 
 @media (max-width: 800px) {
@@ -137,6 +189,19 @@
     flex-direction: column;
     gap: 44px;
     padding: 28px 24px 72px;
-    animation: sheet-fade 400ms ease both;
+    animation: sheet-fade var(--motion-page) var(--ease-ink) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-field,
+  .city-list {
+    animation: none;
+  }
+  .city-line,
+  .city-node__ring,
+  .city-person,
+  .city-person__name {
+    transition: none;
   }
 }

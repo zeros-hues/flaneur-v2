@@ -19,3 +19,5 @@ public/flaneur-extension.zip
 
 # Opt-in staged native media decoder runtime (build-time only, never committed)
 decoder-runtime/
+
+certificates

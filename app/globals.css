@@ -1,33 +1,51 @@
-/* Design system. Everything below references these tokens. */
+/* Design system — Ink-Led Editorial Modernism (docs/Flaneur_Design_Brief_Updated.md).
+ * Four semantic colour roles: paper, ink, ink-blue (system interpretation), signal-red (user emphasis).
+ */
 :root {
-  --surface: #F4EFE6;
-  --ink: #2B2420;
-  --ink-quiet: #8A7F72;
-  --ink-faint: #C4BAA8;
-  --margin-text: #A89F94;
-  --nav-active: #5A524C;
-  /* Accent: overdue walk cards, correspondence lines, saved queries with new results. Nowhere else. */
-  --accent: #C1613F;
+  /* Core palette (WCAG AA/AAA verified against --paper) */
+  --paper: #F8F7F4;
+  --paper-raised: #FFFFFF;
+  --surface: var(--paper);
+  --ink: #141413;
+  --ink-quiet: #5C5A55;
+  --ink-faint: #D6D3CC;
+  --margin-text: #66635D;
+  --nav-active: #3D3B37;
+
+  /* Semantic roles */
+  --ink-blue: #1B3B6F;
+  --ink-blue-soft: rgba(27, 59, 111, 0.055);
+  --signal-red: #B82925;
+  --signal-red-soft: rgba(184, 41, 37, 0.05);
+  /* Reserved accent: user emphasis, live relevance, saved queries with new results. Nowhere else. */
+  --accent: var(--signal-red);
+
   --measure: 68ch;
   /* Font variables are set by next/font in app/layout.tsx. */
   --serif: var(--font-lora), Georgia, serif;
   --sans: var(--font-inter), system-ui, sans-serif;
 
   /* Registers */
-  --leading-archive: 1.3;
+  --leading-archive: 1.35;
   --leading-reading: 1.75;
   --tracking-archive: -0.01em;
 
-  /* Motion */
+  /* Motion — three semantic tiers */
+  --motion-instant: 120ms;
   --motion-utility: 150ms;
+  --motion-soft: 220ms;
+  --motion-spatial: 320ms;
+  --motion-page: var(--motion-spatial);
   --motion-reading: 400ms;
-  --motion-discovery: 1000ms;
-  --ease-reading: ease-out;
-  /* Handwriting pace: slower as the pen lands and lifts. */
+  --motion-discovery: 720ms;
+  --motion-reveal: var(--motion-discovery);
+  --ease-arrive: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-depart: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  --ease-reading: var(--ease-arrive);
   --ease-ink: cubic-bezier(0.3, 0.1, 0.7, 0.9);
 
-  /* Grain: warm-tinted fractal noise, 180px tile, 3.5% opacity. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .18 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+  /* Subtle tactile micro-grain (1.8% opacity: survives at reading scale without reading as parchment). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .24 0 0 0 0 .22 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.018'/%3E%3C/svg%3E");
 
   /* Scale */
   --text-small: 0.8125rem;
@@ -47,7 +65,7 @@
   /* Layout */
   --margin-width: 280px;
   --page-width: 1120px;
-  --rule: 1px solid var(--ink-quiet);
+  --rule: 1px solid var(--ink-faint);
   --tracking-caps: 0.06em;
 }
 
@@ -59,7 +77,7 @@
 
 /* Surface sits on html only, so the grain (z-index -1) paints between it and all content. */
 html {
-  background: var(--surface);
+  background: var(--paper);
 }
 
 body {
@@ -69,17 +87,46 @@ body {
   font-size: var(--text-body);
   line-height: var(--leading-archive);
   letter-spacing: var(--tracking-archive);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Links carry no colour of their own: the accent is reserved. */
+::selection {
+  background: rgba(27, 59, 111, 0.13);
+  color: var(--ink);
+}
+
+input,
+textarea {
+  caret-color: var(--ink);
+}
+
+/* Links carry no colour of their own: semantic colour roles are reserved. */
 a {
   color: inherit;
   text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  padding-bottom: 1px;
+  transition:
+    background-size var(--motion-instant) var(--ease-depart),
+    color var(--motion-utility) linear;
 }
-a:hover,
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    background-size: 100% 1px;
+    transition:
+      background-size var(--motion-utility) var(--ease-arrive),
+      color var(--motion-utility) linear;
+  }
+}
 a:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  outline: none;
+  background-size: 100% 1px;
+}
+a:active {
+  background-size: 100% 1px;
 }
 
 h1,
@@ -104,26 +151,55 @@ ol {
 .small {
   font-size: var(--text-small);
 }
+.ink-blue {
+  color: var(--ink-blue);
+}
+.signal-red {
+  color: var(--signal-red);
+}
 
-/* Text-only actions: look like words, never like buttons. */
+/* Text-only actions: look like words, never like boxed buttons. */
 .textlink {
   appearance: none;
   background: none;
   border: 0;
-  padding: 0;
+  padding: 0 0 1px;
   font: inherit;
   color: inherit;
   cursor: pointer;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition:
+    background-size var(--motion-instant) var(--ease-depart),
+    color var(--motion-utility) linear,
+    opacity var(--motion-utility) linear;
 }
-.textlink:hover,
+@media (hover: hover) and (pointer: fine) {
+  .textlink:hover:not(:disabled) {
+    background-size: 100% 1px;
+    transition:
+      background-size var(--motion-utility) var(--ease-arrive),
+      color var(--motion-utility) linear,
+      opacity var(--motion-utility) linear;
+  }
+}
 .textlink:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  outline: none;
+  background-size: 100% 1px;
+}
+.textlink:active:not(:disabled) {
+  color: var(--ink);
+  background-size: 100% 1px;
+}
+.textlink:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* ---- Frame -------------------------------------------------------------- */
 
-/* Main content left, persistent context margin right. */
 .page {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--margin-width);
@@ -147,7 +223,7 @@ ol {
   margin-top: var(--space-3);
 }
 
-/* ---- Search ------------------------------------------------------------- */
+/* ---- Shared hairline input (Login, Walk, Review forms) ------------------ */
 
 .search-input {
   width: 100%;
@@ -156,14 +232,14 @@ ol {
   color: var(--ink);
   background: transparent;
   border: 0;
-  border-bottom: var(--rule);
+  border-bottom: 1px solid var(--ink-faint);
   padding: var(--space-2) 0;
   outline: none;
+  transition: border-color var(--motion-soft) var(--ease-arrive);
 }
 .search-input::placeholder {
-  color: var(--ink-quiet);
+  color: var(--margin-text);
 }
 .search-input:focus {
   border-bottom-color: var(--ink);
 }
-

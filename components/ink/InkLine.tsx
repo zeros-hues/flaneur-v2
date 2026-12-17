@@ -8,6 +8,8 @@ const TONES = {
   quiet: "var(--ink-quiet)",
   faint: "var(--ink-faint)",
   accent: "var(--accent)",
+  blue: "var(--ink-blue)",
+  red: "var(--signal-red)",
 } as const;
 
 type Props = {

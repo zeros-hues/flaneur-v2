@@ -1,60 +1,134 @@
-/* /settings. No reference frame: built from the sheet's archive register. */
+/* /settings — ink-led architectural utility sheet. */
 
 .settings {
   display: flex;
   flex-direction: column;
-  gap: 48px;
-  font-size: 13px;
-  animation: sheet-fade 300ms ease both;
+  gap: 36px;
+  font-size: 13.5px;
+  animation: sheet-fade var(--motion-page) var(--ease-ink) both;
 }
+
 .settings-section {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
+  padding-top: 24px;
+  border-top: 1px solid var(--ink-faint);
 }
+
+.settings-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .settings a,
 .settings-toggle {
   color: var(--ink);
+  transition: color var(--motion-utility) var(--ease-ink);
 }
-.settings a:hover,
-.settings-toggle:hover {
-  text-decoration: none;
-  color: var(--ink-quiet);
+
+.settings-thinking {
+  color: var(--ink-blue);
+  font-style: italic;
+  font-family: var(--serif);
 }
+
+.settings-export__row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+  min-height: 1.4em;
+}
+
+.settings-export__status {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-blue);
+  opacity: 0;
+  transition: opacity var(--motion-utility) var(--ease-ink);
+}
+
+.settings-export__status--visible {
+  opacity: 1;
+}
+
 .settings-queries {
   display: flex;
   flex-direction: column;
   gap: 22px;
 }
+
 .settings-query {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
+
 .settings-query__text {
-  font-size: 14px;
+  font-size: 14.5px;
   color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
 }
+
 .settings-query__text[data-new] {
-  color: var(--accent);
+  padding-left: 10px;
+  border-left: 2px solid var(--signal-red);
 }
+
+.settings-query__badge {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--signal-red);
+}
+
 .settings-query__meta {
   display: flex;
+  align-items: baseline;
   gap: 12px;
   font-size: 12px;
   color: var(--margin-text);
 }
+
 .settings-query__meta button {
   color: var(--ink-quiet);
 }
+
+.settings-query__error {
+  color: var(--signal-red);
+}
+
 .settings-query__people {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
+
 .settings-query__people a {
   color: var(--ink-quiet);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .settings a:hover,
+  .settings-toggle:hover {
+    color: var(--ink-quiet);
+  }
+  .settings-query__meta button:hover {
+    color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings {
+    animation: none;
+  }
+  .settings-export__status {
+    transition: none;
+  }
 }

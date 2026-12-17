@@ -1,4 +1,4 @@
-/* Shared frame: grain, navigation, ink reveal, reduced motion. Tokens live in globals.css. */
+/* Shared frame: subtle grain, navigation, ink reveal, reduced motion. Tokens live in globals.css. */
 
 .grain {
   position: fixed;
@@ -23,22 +23,34 @@
 }
 .topbar a {
   color: var(--ink-quiet);
-  text-decoration: none;
-  transition: color var(--motion-utility) ease;
+  background-image: none;
+  padding-bottom: 0;
+  transition: color var(--motion-utility) linear;
 }
-.topbar a:hover,
-.topbar a:focus-visible,
+@media (hover: hover) and (pointer: fine) {
+  .topbar a:hover {
+    color: var(--ink);
+    background-size: 0;
+  }
+}
+.topbar a:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
 .topbar a[aria-current="page"] {
-  color: var(--nav-active);
-  text-decoration: none;
+  color: var(--ink);
+  font-weight: 500;
 }
 .topbar__name {
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink) !important;
 }
 .topbar__links {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 12px;
   white-space: nowrap;
 }
 .topbar__dot {
@@ -51,7 +63,7 @@
     font-size: 12.5px;
   }
   .topbar__links {
-    gap: 6px;
+    gap: 8px;
   }
 }
 

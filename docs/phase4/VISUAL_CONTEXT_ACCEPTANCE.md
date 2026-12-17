@@ -1,5 +1,15 @@
 # Selected-image acceptance plan
 
+Owner inspection UI, options craft, export/route matrix & Gate 4 runbook prepared, 2026-12-15:
+added default-off archival Snapshot media inspector (`components/inspection/SnapshotMediaInspector.tsx`
++ `lib/media/inspection-view.ts`), paper-and-ink extension options media queue status
+(`extension/lib/media-options.ts`, hidden while disabled), v5 binary/tombstone export
+round-trip tests (`scripts/visual-context/media-export-roundtrip.test.mjs`), 7-route auth/CSRF/
+lifecycle matrix tests (`scripts/visual-context/media-routes-matrix.test.mjs`), Gate 4
+runbook (`docs/phase4/VISUAL_CONTEXT_GATE4_TRIAL_RUNBOOK.md`), and local verifier
+(`scripts/visual-context/verify-local-gates.ps1`). Live media, CDN permissions, permanent
+`0019` Neon application, and real image acquisition remain off until executed/authorized.
+
 Extension coordinator & lock-order update, 2026-12-15:
 default-off production extension journal (`extension/lib/media-journal.ts`), HTTPS
 delivery (`extension/lib/media-delivery.ts`), and coordinator (`extension/lib/media-coordinator.ts`)

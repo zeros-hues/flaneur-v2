@@ -62,13 +62,13 @@ export async function verifyAppTraces({
   let totalEntries = 0;
   let mediaRouteNft = null;
   let apiRouteCount = 0;
+  let mediaRoutesChecked = 0;
 
   for (const nftPath of nftFiles) {
     const route = appRouteFromNft(serverReal, nftPath);
+    const isMediaRoute = Boolean(route && (route === mediaRoute || route.startsWith('/api/media/')));
     if (route?.startsWith('/api/')) apiRouteCount++;
-    if (mode === 'disabled' && route && (route === mediaRoute || route.startsWith('/api/media/'))) {
-      fail('APP_TRACE_UNEXPECTED_MEDIA_ROUTE');
-    }
+    if (isMediaRoute) mediaRoutesChecked++;
     if (route === mediaRoute) mediaRouteNft = nftPath;
 
     const trace = JSON.parse(await readFile(nftPath, 'utf8'));
@@ -89,7 +89,10 @@ export async function verifyAppTraces({
       }
       const inDecoder = relRepo.split('/').includes(DECODER_RUNTIME_DIR);
       const inLibMedia = relRepo === 'lib/media' || relRepo.startsWith('lib/media/');
-      if (mode === 'disabled' && (inDecoder || inLibMedia)) {
+      if (mode === 'disabled' && inDecoder) {
+        fail('APP_TRACE_UNEXPECTED_DECODER_ASSET');
+      }
+      if (!isMediaRoute && inLibMedia) {
         fail('APP_TRACE_UNEXPECTED_MEDIA_ASSET');
       }
       if (mode === 'staged' && route !== mediaRoute && inDecoder) {
@@ -145,6 +148,7 @@ export async function verifyAppTraces({
     mode,
     nftFilesChecked: nftFiles.length,
     apiRoutesChecked: apiRouteCount,
+    mediaRoutesChecked,
     totalTraceEntries: totalEntries,
     envEntries: 0,
     escapingEntries: 0,

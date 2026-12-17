@@ -13,6 +13,7 @@
     "media:package": "node scripts/visual-context/package-decoder.mjs",
     "media:stage-app": "node scripts/visual-context/stage-app-decoder.mjs",
     "media:verify-traces": "node scripts/visual-context/verify-app-traces.mjs",
+    "media:preflight": "node scripts/visual-context/media-trial-preflight.mjs",
     "media:validate-deployment": "node scripts/visual-context/decoder-deployment.mjs",
     "media:validate-linux": "node scripts/visual-context/qualify-linux.mjs",
     "build": "npm run build:ext && next build",

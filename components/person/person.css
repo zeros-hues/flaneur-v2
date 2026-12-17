@@ -1,68 +1,147 @@
-/* /person/[id]. Values from design-reference (person frames, 1440 and 390). */
+/* /person/[id] — ink-led editorial profile sheet. */
 
 .person-head {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
 }
 
-/* Reading register: the user's note, then the synthesis. Present from the first frame. */
-.person-reading {
-  margin-top: 56px;
+.person-eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--margin-text);
 }
+
+/* Reading register: the user's note, then trail and inspection. */
+.person-reading {
+  margin-top: 36px;
+}
+
+.person-section-heading {
+  margin: 44px 0 10px;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: -0.008em;
+  color: var(--ink);
+}
+
+.person-section-intro {
+  margin-bottom: 18px;
+}
+
 .person-notes {
   display: flex;
   flex-direction: column;
-  gap: 1.6em;
+  gap: 24px;
+  margin-bottom: 40px;
 }
-.person-note {
+
+.person-note-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.9em;
-  margin-bottom: 40px;
+  gap: 10px;
+}
+
+.person-note {
+  display: block;
   font-family: var(--serif);
   font-style: italic;
-  font-size: 20px;
+  font-size: 19px;
   line-height: var(--leading-reading);
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
   color: var(--ink);
   text-wrap: pretty;
   white-space: pre-line;
-  cursor: text;
   outline: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--motion-utility) var(--ease-ink);
 }
-.person-notes .person-note {
-  margin-bottom: 0;
-}
-.person-notes {
-  margin-bottom: 40px;
-}
+
 .person-note:focus-visible {
-  text-decoration: underline;
-  text-decoration-color: var(--ink-faint);
-  text-underline-offset: 0.25em;
+  border-bottom-color: var(--ink-faint);
 }
+
 .person-note--empty {
   color: var(--margin-text);
 }
-/* Editing looks like the note itself: no box, no border, the same type. */
+
+/* Editing looks like the note itself: borderless top/sides, calm 1px hairline baseline. */
+.person-note__editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .person-note__field {
   display: block;
   width: 100%;
   border: 0;
-  padding: 0;
+  border-bottom: 1px solid var(--ink-faint);
+  padding: 6px 0 10px;
   background: transparent;
-  resize: none;
+  resize: vertical;
   field-sizing: content;
-  min-height: 1.75em;
+  min-height: 2.8em;
   caret-color: var(--ink);
+  transition: border-color var(--motion-utility) var(--ease-ink);
 }
-.person-note__failed {
-  margin-top: -28px;
-  margin-bottom: 28px;
-  font-size: 12px;
+
+.person-note__field:focus {
+  border-bottom-color: var(--ink);
+}
+
+.person-note__field::placeholder {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--margin-text);
+  opacity: 0.85;
+}
+
+.person-note__trigger-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 1.4em;
+}
+
+.person-note__trigger {
   color: var(--ink-quiet);
 }
+
+.person-note__save {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Reserved-slot "kept" confirmation fade (zero layout shift). */
+.person-note__kept {
+  display: inline-block;
+  min-width: 3.5em;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--signal-red);
+  opacity: 0;
+  transition: opacity var(--motion-utility) var(--ease-ink);
+  pointer-events: none;
+}
+
+.person-note__kept--visible {
+  opacity: 1;
+}
+
+.person-note__failed {
+  margin-top: 2px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--signal-red);
+  background: var(--signal-red-soft);
+  font-size: 13px;
+  color: var(--ink);
+}
+
 .person-synthesis {
   display: flex;
   flex-direction: column;
@@ -74,48 +153,55 @@
   color: var(--ink-quiet);
   text-wrap: pretty;
 }
+
 .person-linkedin {
   display: flex;
   justify-content: flex-end;
   margin-top: 14px;
   font-size: 12px;
 }
+
 .person-linkedin a {
   color: var(--margin-text);
 }
 
 .person-rule {
-  margin: 44px 0 52px;
-  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 40px), transparent 100%);
+  margin: 36px 0 40px;
 }
 
-/* Archive register: captured fact, arriving 200ms after the rule has drawn. */
+/* Archive register: captured fact. */
 .person-archive {
   display: flex;
   flex-direction: column;
-  gap: 48px;
-  animation: sheet-rise var(--motion-reading) ease-out 1600ms both;
+  gap: 40px;
+  margin-top: 32px;
+  animation: sheet-rise var(--motion-page) var(--ease-ink) both;
 }
+
 .person-section {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
+
 .person-roles {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
 }
+
 .person-role {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
+
 .person-role__title {
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);
 }
+
 .person-role__meta {
   display: flex;
   gap: 12px;
@@ -123,25 +209,30 @@
   font-size: 11px;
   color: var(--margin-text);
 }
+
 .person-schools {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
+
 .person-school {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
+
 .person-school__name {
   font-size: 13px;
   font-weight: 600;
   color: var(--ink);
 }
+
 .person-school__detail {
   font-size: 12px;
   color: var(--ink-quiet);
 }
+
 .person-concepts {
   display: flex;
   flex-wrap: wrap;
@@ -149,9 +240,11 @@
   font-size: 12px;
   line-height: 1.4;
 }
+
 .person-concepts a {
   color: var(--ink-quiet);
 }
+
 .person-posts {
   display: flex;
   flex-direction: column;
@@ -160,34 +253,143 @@
   line-height: 1.45;
   color: var(--ink-quiet);
 }
+
 .person-post__date {
   font-size: 11px;
   color: var(--margin-text);
 }
+
 .person-caveat {
-  font-size: 12px;
+  font-size: 12.5px;
   font-style: italic;
-  line-height: 1.4;
+  line-height: 1.5;
   color: var(--margin-text);
+  padding-left: 12px;
+  border-left: 2px solid var(--ink-faint);
 }
 
-/* The margin comes last. */
-.person-observations { margin: 32px 0; }
-.observation-list { list-style: none; padding: 0; }
-.observation-item { margin: 24px 0; padding: 16px 0; border-bottom: 1px solid var(--ink-quiet); }
-.observation-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-.observation-actions { display: flex; flex-wrap: wrap; gap: 16px; margin: 12px 0; }
-.observation-evidence { margin: 16px 0; }
-.observation-controls textarea { display: block; width: 100%; font: inherit; padding: 8px; }
+/* Observations, identity & review controls */
+.person-observations {
+  margin: 28px 0;
+}
+
+.observation-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.observation-item {
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--ink-faint);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.observation-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.observation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 14px 18px;
+  margin-top: 8px;
+}
+
+.observation-evidence {
+  margin: 12px 0;
+  padding-left: 14px;
+  border-left: 1px solid var(--ink-faint);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.observation-details {
+  margin-top: 4px;
+}
+
+.observation-details summary {
+  cursor: pointer;
+  color: var(--margin-text);
+  transition: color var(--motion-utility) var(--ease-ink);
+}
+
+.observation-controls {
+  margin-top: 4px;
+}
+
+.observation-controls textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 0 10px;
+  font: inherit;
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: var(--leading-reading);
+  color: var(--ink);
+  caret-color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ink-faint);
+  outline: none;
+  resize: vertical;
+  transition: border-color var(--motion-utility) var(--ease-ink);
+}
+
+.observation-controls textarea:focus {
+  border-bottom-color: var(--ink);
+}
+
 .person-margin {
-  margin-top: 96px;
-  animation: sheet-fade var(--motion-reading) ease 2000ms both;
+  margin-top: 72px;
+  animation: sheet-fade var(--motion-page) var(--ease-ink) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .person-note-entry:hover .person-note {
+    border-bottom-color: var(--ink-faint);
+  }
+
+  .observation-details summary:hover {
+    color: var(--ink);
+  }
 }
 
 @media (max-width: 800px) {
-  .person-reading { margin-top: 40px; }
-  .person-note { font-size: 19px; margin-bottom: 32px; }
-  .person-notes { margin-bottom: 32px; }
-  .person-rule { margin: 36px 0 40px; }
-  .person-margin { margin-top: 64px; }
+  .person-reading {
+    margin-top: 28px;
+  }
+  .person-note {
+    font-size: 18px;
+  }
+  .person-notes {
+    margin-bottom: 28px;
+  }
+  .person-rule {
+    margin: 28px 0 32px;
+  }
+  .person-margin {
+    margin-top: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .person-archive,
+  .person-margin {
+    animation: none;
+  }
+  .person-note,
+  .person-note__field,
+  .person-note__kept {
+    transition: none;
+  }
 }

@@ -5,6 +5,7 @@ import { MOTION_BOOT_SCRIPT } from "@/lib/prefs-keys";
 import { Nav } from "./nav";
 import "./globals.css";
 import "./frame.css";
+import "@/components/provenance/provenance.css";
 
 export const metadata: Metadata = { title: "flaneur" };
 
@@ -24,7 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <div className="grain" aria-hidden="true" />
         <Nav />
         {children}

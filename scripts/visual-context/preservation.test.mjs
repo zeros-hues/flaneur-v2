@@ -106,9 +106,11 @@ test('export tool defaults to prepared; unsafe output names fail before credenti
     if(code===0)assert.equal(JSON.parse(r.stdout).databaseAccess,false);
   }
 });
-test('SQL validation defaults to prepared and is not a normal migration entry',async()=>{
+test('SQL validation defaults to prepared and 0019_snapshot_media is the sole promoted media migration entry',async()=>{
   const r=spawnSync(process.execPath,['scripts/database/validate-media.mjs'],{encoding:'utf8'});
   assert.equal(r.status,0);assert.equal(JSON.parse(r.stdout).databaseAccess,false);
   const journal=JSON.parse(await readFile('db/migrations/meta/_journal.json','utf8'));
-  assert.equal(journal.entries.length,19);assert.ok(!journal.entries.some(e=>/media/.test(e.tag)));
+  assert.equal(journal.entries.length,20);
+  const mediaEntries=journal.entries.filter(e=>/media/.test(e.tag));
+  assert.deepEqual(mediaEntries.map(e=>e.tag),['0019_snapshot_media']);
 });

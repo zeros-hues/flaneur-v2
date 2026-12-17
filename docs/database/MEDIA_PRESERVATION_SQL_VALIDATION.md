@@ -1,5 +1,19 @@
 # Selected-image preservation: prepared rollback-only validation
 
+Promotion to migration `0019_snapshot_media`, 2026-12-15:
+after **83 rollback-only Neon SQL checks passed** (`8` two-connection concurrency checks:
+4 capture-enrollment lock/rollback handoff checks + 4 bidirectional `(1790703955, 1)` ->
+`(1790703955, 3)` media lock-order checks; `rollbackOnly: true`, `permanentChanges: false`,
+`providerCalls: false`, matching 19-migration / 42-table preflight), the owner authorized
+Gate 2 promotion. The exact verified 4-table / 3-function / 12-trigger DDL is now promoted to
+[0019_snapshot_media.sql](../../db/migrations/0019_snapshot_media.sql) (19 `--> statement-breakpoint`
+statements) and registered in [db/migrations/meta/_journal.json](../../db/migrations/meta/_journal.json).
+`scripts/database/validate-media.mjs --rollback-sql` now executes the promoted migration statements
+when `0019` is pending (19-entry ledger) and validates the installed tables when `0019` is applied
+(20-entry ledger / 46 public tables), rolling back all synthetic fixtures in both modes.
+`scripts/database/validate-export.ts` now accepts the complete 46-table v5 export catalog alongside
+38/41/42-table schemas. Live media routes, CDN host permissions, and capture enrollment stay off.
+
 Latest execution, 2026-11-12: **79 rollback-only checks pass**, reusing the existing
 approval and unchanged draft. [Enrollment results](../phase4/VISUAL_CONTEXT_ENROLLMENT.md)
 add 12 sequential real-adapter checks and four real-connection lock/rollback checks.

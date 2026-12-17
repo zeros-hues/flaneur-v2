@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useState, type CSSProperties } from "react";
+import { Fragment, useMemo, useState, type CSSProperties } from "react";
 import type { CityNetwork, CityNode } from "@/lib/city/network";
 import { domainName } from "@/lib/views/format";
 import "./city.css";
@@ -21,11 +21,30 @@ function dimmed(node: CityNode, filter: Filter): boolean {
   return false;
 }
 
-const groupLabel = (n: CityNode) => (n.domain ? domainName(n.domain) : n.state === "stub" ? "post only" : "no domain yet");
+const groupLabel = (n: CityNode) =>
+  n.domain ? domainName(n.domain) : n.state === "stub" ? "post only" : "no domain yet";
 
-function Person({ node, filter, showDomain }: { node: CityNode; filter: Filter; showDomain: boolean }) {
+function Person({
+  node,
+  filter,
+  showDomain,
+  active,
+  receded,
+}: {
+  node: CityNode;
+  filter: Filter;
+  showDomain: boolean;
+  active?: boolean;
+  receded?: boolean;
+}) {
   return (
-    <div className="city-person" data-stub={node.state === "stub" ? "" : undefined} data-dim={dimmed(node, filter) ? "" : undefined}>
+    <div
+      className="city-person"
+      data-stub={node.state === "stub" ? "" : undefined}
+      data-dim={dimmed(node, filter) ? "" : undefined}
+      data-active={active ? "" : undefined}
+      data-recede={receded ? "" : undefined}
+    >
       <Link href={`/person/${node.id}`} className="city-person__name">
         {node.name}
       </Link>
@@ -37,7 +56,18 @@ function Person({ node, filter, showDomain }: { node: CityNode; filter: Filter; 
 
 export function CityView({ network }: { network: CityNetwork }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const { nodes, lines, width, height } = network;
+
+  const connectedIndices = useMemo(() => {
+    if (activeIndex === null) return null;
+    const set = new Set<number>([activeIndex]);
+    for (const [a, b] of lines) {
+      if (a === activeIndex) set.add(b);
+      else if (b === activeIndex) set.add(a);
+    }
+    return set;
+  }, [activeIndex, lines]);
 
   // Mobile: a plain list, grouped by domain, largest group first.
   const groups = new Map<string, CityNode[]>();
@@ -47,8 +77,9 @@ export function CityView({ network }: { network: CityNetwork }) {
   const ordered = [...groups.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
 
   const curve = ([a, b]: [number, number]) => {
-    const p = nodes[a] as CityNode;
-    const q = nodes[b] as CityNode;
+    const p = nodes[a];
+    const q = nodes[b];
+    if (!p || !q) return "";
     const mx = (p.x + q.x) / 2 + (q.y - p.y) * 0.06;
     const my = (p.y + q.y) / 2 - (q.x - p.x) * 0.06;
     return `M${p.x} ${p.y} Q${mx.toFixed(1)} ${my.toFixed(1)} ${q.x} ${q.y}`;
@@ -72,15 +103,64 @@ export function CityView({ network }: { network: CityNetwork }) {
       </p>
 
       <div className="city-field" style={{ height }}>
-        <svg className="city-lines" data-quiet={filter === "connected" || filter === "stub" ? "" : undefined} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
-          <path d={lines.map(curve).join(" ")} />
+        <svg
+          className="city-lines"
+          data-quiet={filter === "connected" || filter === "stub" ? "" : undefined}
+          viewBox={`0 0 ${width} ${height}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {lines.map((edge, idx) => {
+            const isConnected = activeIndex !== null && (edge[0] === activeIndex || edge[1] === activeIndex);
+            const isReceded = activeIndex !== null && !isConnected;
+            return (
+              <path
+                key={`${edge[0]}-${edge[1]}-${idx}`}
+                className="city-line"
+                data-active={isConnected ? "" : undefined}
+                data-recede={isReceded ? "" : undefined}
+                d={curve(edge)}
+              />
+            );
+          })}
         </svg>
-        {nodes.map((n) => (
-          <div key={n.id} className="city-node" style={{ "--fx": n.x / width, top: n.y } as CSSProperties}>
-            {n.state === "complete" && <span className="city-node__ring" data-dim={dimmed(n, filter) ? "" : undefined} aria-hidden="true" />}
-            <Person node={n} filter={filter} showDomain={filter === "domain"} />
-          </div>
-        ))}
+        {nodes.map((n, index) => {
+          const isFocus = activeIndex === index;
+          const isPeer = connectedIndices !== null && connectedIndices.has(index);
+          const isReceded = connectedIndices !== null && !isPeer;
+          return (
+            <div
+              key={n.id}
+              className="city-node"
+              style={{ "--fx": n.x / width, top: n.y } as CSSProperties}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== "touch") setActiveIndex(index);
+              }}
+              onPointerLeave={(event) => {
+                if (event.pointerType !== "touch") setActiveIndex((curr) => (curr === index ? null : curr));
+              }}
+              onFocus={() => setActiveIndex(index)}
+              onBlur={() => setActiveIndex((curr) => (curr === index ? null : curr))}
+            >
+              {n.state === "complete" && (
+                <span
+                  className="city-node__ring"
+                  data-dim={dimmed(n, filter) ? "" : undefined}
+                  data-active={isFocus || isPeer ? "" : undefined}
+                  data-recede={isReceded ? "" : undefined}
+                  aria-hidden="true"
+                />
+              )}
+              <Person
+                node={n}
+                filter={filter}
+                showDomain={filter === "domain"}
+                active={isFocus}
+                receded={isReceded}
+              />
+            </div>
+          );
+        })}
       </div>
 
       <div className="city-list">

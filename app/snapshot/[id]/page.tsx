@@ -8,6 +8,7 @@ import type { InspectionParams } from "@/lib/inspection/page";
 import { SourceIdentityReview } from "@/components/inspection/SourceIdentityReview";
 import { SourceAuthorshipReview } from "@/components/inspection/SourceAuthorshipReview";
 import { CaptureProgress } from '@/components/inspection/CaptureProgress';
+import { SnapshotMediaInspector } from "@/components/inspection/SnapshotMediaInspector";
 import "@/components/sheet/sheet.css";
 import "@/components/inspection/inspection.css";
 export const dynamic="force-dynamic";
@@ -27,6 +28,7 @@ export default async function SnapshotPage({params,searchParams}:InspectionParam
   {snapshot.encounterId&&<p><Link href={`/encounter/${snapshot.encounterId}`}>recorded Encounter</Link></p>}
   {snapshot.sourceUrl&&<p><a href={snapshot.sourceUrl} target="_blank" rel="noopener noreferrer">open original source</a></p>}
   {snapshot.downloadAvailable?<p><a href={`/api/snapshot/${snapshot.id}/download`}>download original stored bytes (.gz)</a></p>:<p>The original capture exceeds this download&apos;s size limit. It remains preserved in notebook storage.</p>}
+  <SnapshotMediaInspector snapshotId={snapshot.id}/>
   <p className="quiet small">Parser: {snapshot.parserVersion}{snapshot.adapterId&&` · adapter: ${snapshot.adapterId}`}</p>
   <p className="quiet small">{snapshot.contentHash?"A content hash was recorded; this view does not establish its historical verification.":"No historical content hash was recorded."}</p>
   <h2>{snapshot.representation?"Exact normalized representation":"Captured markup as plain text"}</h2>
