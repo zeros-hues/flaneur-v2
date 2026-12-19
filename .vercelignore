@@ -6,7 +6,8 @@
 /.github/
 /docs/
 /design-reference/
-/scripts/
+/scripts/*
+!/scripts/pack-extension.mjs
 /extension/dist/
 /extension/dev-dist/
 .env
