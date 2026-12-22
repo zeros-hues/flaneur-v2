@@ -21,7 +21,7 @@ export async function inspectMemoryTransaction(tx:Tx,kind:"artifact"|"encounter"
  const sources=kind==="artifact"?await tx`select id,source_url,to_char(captured_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as captured_at
    from public.snapshot where artifact_id=${id} and (${afterSnapshot}::uuid is null or id>${afterSnapshot}::uuid) order by id limit 21`:
    await tx`select id,source_url,to_char(captured_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as captured_at from public.snapshot where id=${object.snapshot_id??null}::uuid`;
- const encounters=kind==="artifact"?await tx`select distinct e.id,e.kind,r.archived_at is not null as archived,
+ const encounters=kind==="artifact"?await tx`select distinct e.id,e.kind,e.explicit_context_text as context_text,r.archived_at is not null as archived,
    to_char(e.occurred_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as occurred_at
    from public.encounter e join public.encounter_object x on x.encounter_id=e.id join public.object_ref r on r.id=e.id
    where x.object_id=${id} and (${afterEncounter}::uuid is null or e.id>${afterEncounter}::uuid)
@@ -33,14 +33,38 @@ export async function inspectMemoryTransaction(tx:Tx,kind:"artifact"|"encounter"
    order by x.object_id,x.relation limit 201`:[];
  if(links.length>200)throw new Error("INSPECTION_LINK_LIMIT");
  const observations=(await inspectPersonTransaction(tx,id,options.observations,kind)).page!;
+ const [captureNoteRow]=kind==="artifact"?await tx`
+   select body from (
+     select o.body_text as body, 1 as prio
+     from public.observation o
+     where o.subject_id=${id} and o.truth_layer='user' and coalesce(trim(o.body_text),'')<>''
+     union all
+     select e.explicit_context_text as body, 2 as prio
+     from public.encounter e
+     join public.encounter_object x on x.encounter_id=e.id
+     where x.object_id=${id} and coalesce(trim(e.explicit_context_text),'')<>''
+     union all
+     select o.body_text as body, 3 as prio
+     from public.observation o
+     join public.encounter_object x on x.encounter_id=o.subject_id
+     where x.object_id=${id} and o.truth_layer='user' and coalesce(trim(o.body_text),'')<>''
+     union all
+     select n.body as body, 4 as prio
+     from public.note n
+     where (n.artifact_id=${id} or n.snapshot_id in (select id from public.snapshot where artifact_id=${id}))
+       and coalesce(trim(n.body),'')<>''
+   ) notes
+   order by prio asc
+   limit 1`:[null];
  return {detail:{id,kind,archived:registry.archived,
   artifact:kind==="artifact"?{type:object.type,text:object.text??null,sourceUrl:safeSourceUrl(object.source_url),capturedAt:object.captured_at,
-    nextOffset:offset+TEXT_CHUNK<(object.length??0)?offset+TEXT_CHUNK:null,legacyPersonId:object.person_id??null}:null,
+    nextOffset:offset+TEXT_CHUNK<(object.length??0)?offset+TEXT_CHUNK:null,legacyPersonId:object.person_id??null,
+    captureNote:(captureNoteRow?.body as string|null)??null}:null,
   encounter:kind==="encounter"?{type:object.kind,contextText:object.explicit_context_text??null,sourceContext:object.source_context??null,
     occurredAt:object.occurred_at,recordedAt:object.recorded_at}:null,
   sources:sources.slice(0,20).map(row=>({id:row.id,sourceUrl:safeSourceUrl(row.source_url),capturedAt:row.captured_at})),
   nextSnapshot:sources.length>20?sources[19]!.id:null,
-  encounters:encounters.slice(0,20).map(row=>({id:row.id,kind:row.kind,archived:row.archived,occurredAt:row.occurred_at})),
+  encounters:encounters.slice(0,20).map(row=>({id:row.id,kind:row.kind,archived:row.archived,occurredAt:row.occurred_at,contextText:(row.context_text as string|null)??null})),
   nextEncounter:encounters.length>20?encounters[19]!.id:null,
   links:links.map(row=>({id:row.id,kind:row.kind,relation:row.relation,archived:row.archived,label:row.label})),
   observations:observations.observations,nextObservation:observations.nextCursor}};

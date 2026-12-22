@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { ProfileRelationships } from "./ProfileRelationships";
-import { AuthorshipRelationships } from "./AuthorshipRelationships";
-import { ConceptRelationships } from "./ConceptRelationships";
+import { ArtifactSheet } from "@/components/artifact/ArtifactSheet";
 import { ProvenanceBlock } from "@/components/provenance/ProvenanceMark";
 import type { inspectMemoryTransaction } from "@/lib/inspection/postgres";
 import "./inspection.css";
@@ -16,6 +14,10 @@ function observationLayerLabel(layer: string): string {
 }
 
 export function MemoryDetail({ detail, query }: { detail: Detail; query: Record<string, string> }) {
+  if (detail.kind === "artifact") {
+    return <ArtifactSheet detail={detail} query={query} />;
+  }
+
   const page = (key: string, value: string | number) =>
     `/${detail.kind}/${detail.id}?${new URLSearchParams({ ...query, [key]: String(value) })}`;
 
@@ -23,52 +25,14 @@ export function MemoryDetail({ detail, query }: { detail: Detail; query: Record<
     <main className="sheet">
       <article className="sheet__main memory-detail">
         <header className="memory-detail__head">
-          <p className="memory-detail__eyebrow">{detail.kind === "artifact" ? "Artifact" : "Encounter"}</p>
-          <h1 className="memory-detail__title">{detail.kind === "artifact" ? "Saved Artifact" : "Encounter"}</h1>
+          <p className="memory-detail__eyebrow">Encounter</p>
+          <h1 className="memory-detail__title">Encounter</h1>
         </header>
 
         {detail.archived && (
           <p className="memory-detail__banner" role="note">
             Archived history. This record is excluded from active retrieval.
           </p>
-        )}
-
-        {detail.artifact && (
-          <>
-            <p className="quiet memory-detail__meta">
-              {detail.artifact.type} · saved {detail.artifact.capturedAt}
-            </p>
-            {detail.artifact.sourceUrl && (
-              <p className="memory-detail__source-link">
-                <a href={detail.artifact.sourceUrl} target="_blank" rel="noopener noreferrer">
-                  open original source
-                </a>
-              </p>
-            )}
-            <h2>Stored Artifact text</h2>
-            <p className="quiet small">
-              Preserved text from the stored Artifact. It may differ from the original capture.
-            </p>
-            {detail.artifact.text ? (
-              <ProvenanceBlock layer="source" label="Stored Artifact text" className="memory-detail__block">
-                <pre>{detail.artifact.text}</pre>
-              </ProvenanceBlock>
-            ) : (
-              <p className="quiet small">No stored Artifact text is available. Inspect its captures below.</p>
-            )}
-            {detail.artifact.nextOffset !== null && (
-              <p>
-                <Link href={page("offset", detail.artifact.nextOffset)}>next text section</Link>
-              </p>
-            )}
-            {detail.artifact.legacyPersonId && (
-              <p className="quiet small">
-                Earlier Person association:{" "}
-                <Link href={`/person/${detail.artifact.legacyPersonId}`}>inspect associated Person</Link>. This
-                association does not establish authorship.
-              </p>
-            )}
-          </>
         )}
 
         {detail.encounter && (
@@ -108,10 +72,6 @@ export function MemoryDetail({ detail, query }: { detail: Detail; query: Record<
           </>
         )}
 
-        {detail.kind === "artifact" && <ProfileRelationships kind="artifact" id={detail.id} />}
-        {detail.kind === "artifact" && <AuthorshipRelationships kind="artifact" id={detail.id} />}
-        {detail.kind === "artifact" && <ConceptRelationships kind="artifact" id={detail.id} />}
-
         <h2>Original captures</h2>
         {!detail.sources.length && (
           <p className="quiet small">No capture is linked here. Historical backfill remains incomplete.</p>
@@ -124,24 +84,6 @@ export function MemoryDetail({ detail, query }: { detail: Detail; query: Record<
           ))}
         </ul>
         {detail.nextSnapshot && <Link href={page("snapshots", detail.nextSnapshot)}>more captures</Link>}
-
-        {detail.kind === "artifact" && (
-          <>
-            <h2>Recorded encounters</h2>
-            <ul>
-              {detail.encounters.map((encounter) => (
-                <li key={encounter.id}>
-                  <Link href={`/encounter/${encounter.id}`}>
-                    {encounter.kind} · {encounter.occurredAt}
-                  </Link>
-                  {encounter.archived && " (archived)"}
-                </li>
-              ))}
-            </ul>
-            {!detail.encounters.length && <p className="quiet small">No Encounter association is recorded here.</p>}
-            {detail.nextEncounter && <Link href={page("encounters", detail.nextEncounter)}>more encounters</Link>}
-          </>
-        )}
 
         <h2>Observations and evidence</h2>
         {!detail.observations.length && (

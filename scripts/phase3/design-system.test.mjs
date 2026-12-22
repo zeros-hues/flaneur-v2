@@ -43,6 +43,7 @@ const bundle = await build({
       export * from './lib/motion/tokens';
       export * from './lib/street/dossier';
       export * from './lib/walk/folio';
+      export * from './lib/artifact/view-model';
     `,
     resolveDir: ROOT,
   },
@@ -109,6 +110,7 @@ test("all CSS var(--...) references across design-system stylesheets resolve to 
     "components/provenance/provenance.css",
     "components/query/query.css",
     "components/walk/walk.css",
+    "components/artifact/artifact.css",
     "components/person/person.css",
     "components/inspection/inspection.css",
     "components/city/city.css",
@@ -139,14 +141,17 @@ test("Street and top nav enforce strictly flat Direction A rules: zero drop shad
   const queryCss = stripComments(read("components/query/query.css"));
   const frameCss = stripComments(read("app/frame.css"));
   const walkCss = stripComments(read("components/walk/walk.css"));
+  const artifactCss = stripComments(read("components/artifact/artifact.css"));
   const inspectionCss = stripComments(read("components/inspection/inspection.css"));
   const globalsCss = stripComments(read("app/globals.css"));
 
   assert.doesNotMatch(queryCss, /\bbox-shadow\s*:/i, "The Street must have zero drop shadows");
   assert.doesNotMatch(frameCss, /\bbox-shadow\s*:/i, "Top nav must have zero drop shadows");
   assert.doesNotMatch(walkCss, /\bbox-shadow\s*:/i, "The Walk must have zero drop shadows");
+  assert.doesNotMatch(artifactCss, /\bbox-shadow\s*:/i, "View Artifact must have zero drop shadows");
   assert.doesNotMatch(queryCss, /repeating-linear-gradient/i, "The Street must never render a background grid pattern");
   assert.doesNotMatch(walkCss, /repeating-linear-gradient/i, "The Walk must never render a background grid pattern");
+  assert.doesNotMatch(artifactCss, /repeating-linear-gradient/i, "View Artifact must never render a background grid pattern");
   assert.doesNotMatch(queryCss, /transition\s*:[^;]*\bheight\b/i, "query.css must not animate layout height");
   assert.doesNotMatch(queryCss, /\.q__spacer\b/, "query.css must not use .q__spacer height animation");
   assert.doesNotMatch(walkCss, /grid-template-rows/i, "walk.css must not animate grid-template-rows");
@@ -339,6 +344,63 @@ test("Walk folio model enforces finite 3-stop cap, sanitizes scraped noise, and 
   assert.doesNotMatch(folios[1].headline, /%\s*match|^win\s/i);
   assert.doesNotMatch(folios[2].headline, /^Labs\s*\||2026-10-12T/);
   assert.ok(folios[1].peekLabel.startsWith("02 // "));
+});
+
+test("View Artifact model scrubs ISO timestamps & scraped noise, parses inline links, and links Le Billet highlights", () => {
+  const vm = designLib.buildArtifactViewModel({
+    id: "11111111-2222-4333-8444-555555555555",
+    kind: "artifact",
+    archived: false,
+    artifact: {
+      type: "social_post",
+      text: "(7) Folio v2: Dark-Section Nav Wipe & 3D Arrow Physics | LinkedIn\n\nOn the finish line with my https://marcorossi.dev/folio-v2 Adding some more details.\n\nWhen scrolling in a dark section the navigation gets white, using a background gradient which moves exactly like the dark background color.",
+      sourceUrl: "https://www.linkedin.com/posts/marco-rossi_folio-v2",
+      capturedAt: "2026-09-29T16:37:21.123456Z",
+      nextOffset: null,
+      legacyPersonId: null,
+    },
+    encounter: null,
+    sources: [
+      {
+        id: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        sourceUrl: "https://www.linkedin.com/posts/marco-rossi_folio-v2",
+        capturedAt: "2026-09-29T16:37:21.123456Z",
+      },
+    ],
+    nextSnapshot: null,
+    encounters: [],
+    nextEncounter: null,
+    links: [],
+    observations: [
+      {
+        id: "obs-1",
+        bodyText: "Clever CSS gradient wipe and continuous 3D hover arrows.",
+        layer: "user",
+        semanticRole: "note",
+        supportStatus: "direct",
+        recordedAt: "2026-09-29T16:37:21.123456Z",
+        supersedesId: null,
+        active: true,
+        identityProof: true,
+        relationshipReview: false,
+        evidence: [],
+        reviews: [],
+      },
+    ],
+    nextObservation: null,
+  });
+
+  assert.equal(vm.eyebrow, "SAVED ARTIFACT · LINKEDIN POST");
+  assert.equal(vm.headline, "Folio v2: Dark-Section Nav Wipe & 3D Arrow Physics");
+  assert.doesNotMatch(vm.headline, /\(\d+\)|\|\s*LinkedIn/i);
+  assert.equal(vm.savedDateUpper, "SEP 29, 2026");
+  assert.equal(vm.captures[0].dateTime, "Sep 29, 2026 · 16:37");
+  assert.doesNotMatch(vm.captures[0].dateTime, /T\d{2}:\d{2}:\d{2}/);
+  assert.equal(vm.fallbackAuthor, "Marco Rossi");
+  assert.ok(vm.paragraphs.some((p) => p.tokens.some((t) => t.kind === "link" && t.href === "https://marcorossi.dev/folio-v2")));
+  assert.ok(vm.paragraphs.some((p) => p.tokens.some((t) => t.kind === "highlight")));
+  assert.ok(vm.captureNoteSegments.some((s) => s.highlighted));
+  assert.match(vm.slipNumber, /^№ \d{3}-A$/);
 });
 
 test("lib/provenance/descriptor enforces 4 distinct non-colour truth layers and generated marking", () => {

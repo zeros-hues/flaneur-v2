@@ -201,6 +201,8 @@ function extractWalkSubtitle(stop: WalkCardView, headline: string, domain: strin
   if (stop.kind === "person") {
     // Check label segments or source text for role/headline
     const segments = scrubWalkText(stop.label)
+      .replace(/^\(\d+\+?\)\s*/g, "")
+      .replace(/\s*(?:\||—|–|-)\s*(?:linkedin|twitter|x|medium|substack|youtube)\s*$/i, "")
       .split(/\s*[•·|—–]\s*/)
       .map((p) => p.replace(/\b(?:he\/him|she\/her|they\/them|1st|2nd|3rd\+?)\b/gi, "").trim())
       .filter((p) => p.length >= 4 && p.toLowerCase() !== headline.toLowerCase());
