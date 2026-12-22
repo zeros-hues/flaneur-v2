@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flaneur — Le Billet 320px Verification Harness</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500&family=Lora:ital,wght@0,400;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ground-top: #fcfbf8;
+        --ground-bottom: #faf7ee;
+        --ticket-bg: linear-gradient(180deg, #fcfbf8 0%, #faf7ee 100%);
+        --ink: #1a1a1a;
+        --ink-quiet: #57554f;
+        --margin-text: #65625b;
+        --hairline: rgba(26, 26, 26, 0.1);
+        --hairline-soft: rgba(26, 26, 26, 0.08);
+        --ink-blue: #1b4f9c;
+        --highlight: #ffd43b;
+        --highlight-wash: rgba(255, 212, 59, 0.45);
+        --signal-red: #d9381e;
+        --ease-paper: cubic-bezier(0.19, 1, 0.22, 1);
+        --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --serif: "Lora", Georgia, serif;
+        --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        background: #efeee9;
+        color: var(--ink);
+        font: 13px/1.4 var(--sans);
+      }
+
+      /* Studio harness controls (hidden in ?mode=popup for pure 320px popup screenshot) */
+      .studio-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 24px;
+        background: #fcfbf8;
+        border-bottom: 1px solid var(--hairline);
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      body[data-view="popup"] .studio-bar {
+        display: none;
+      }
+
+      .studio-bar__group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .studio-btn {
+        appearance: none;
+        background: transparent;
+        border: 1px solid var(--hairline);
+        padding: 5px 10px;
+        font: inherit;
+        text-transform: uppercase;
+        color: var(--ink-quiet);
+        cursor: pointer;
+        transition: color 140ms var(--ease-paper), border-color 140ms var(--ease-paper);
+      }
+
+      .studio-btn[aria-pressed="true"] {
+        color: var(--ink);
+        border-color: var(--ink);
+        background: rgba(255, 212, 59, 0.25);
+      }
+
+      .stage {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 64px;
+        padding: 44px 24px 64px;
+      }
+
+      body[data-view="popup"] {
+        background: #eceae3;
+      }
+
+      body[data-view="popup"] .stage {
+        padding: 0;
+        gap: 0;
+        justify-content: flex-start;
+      }
+
+      .slot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .slot__label {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--margin-text);
+      }
+
+      body[data-view="popup"] .slot__label {
+        display: none;
+      }
+
+      /* ==== EXACT MIRROR OF extension/lib/ui/host.ts BILLET_CSS ==== */
+
+      .billet {
+        position: relative;
+        width: 320px;
+        max-width: 100vw;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        animation: billet-pull-in 220ms var(--ease-paper) both;
+        transition: opacity 260ms var(--ease-paper);
+      }
+
+      @keyframes billet-pull-in {
+        from {
+          opacity: 0;
+          transform: translateY(-14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .billet__grain {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.22 0 0 0 0 0.20 0 0 0 0 0.16 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+        background-size: 220px 220px;
+        opacity: 0.025;
+        mix-blend-mode: multiply;
+        z-index: 4;
+      }
+
+      .billet__upper {
+        position: relative;
+        background: transparent;
+        padding: 0;
+      }
+
+      .billet__scallop-top {
+        display: block;
+        height: 5px;
+        width: 100%;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5' viewBox='0 0 10 5'%3E%3Cpath d='M0 5 L0 2.5 Q2.5 0 5 2.5 Q7.5 5 10 2.5 L10 5 Z' fill='%23FCFBF8'/%3E%3C/svg%3E");
+        background-repeat: repeat-x;
+        background-size: 10px 5px;
+      }
+
+      .billet__upper-body {
+        position: relative;
+        background: var(--ticket-bg);
+        -webkit-mask-image:
+          radial-gradient(circle 6.5px at 0 100%, transparent 98%, #000 100%),
+          radial-gradient(circle 6.5px at 100% 100%, transparent 98%, #000 100%);
+        -webkit-mask-composite: source-in;
+        mask-image:
+          radial-gradient(circle 6.5px at 0 100%, transparent 98%, #000 100%),
+          radial-gradient(circle 6.5px at 100% 100%, transparent 98%, #000 100%);
+        mask-composite: intersect;
+      }
+
+      .billet[data-phase="torn"] .billet__upper-body {
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      .billet__inner {
+        position: relative;
+        z-index: 2;
+        padding: 10px 20px 0;
+      }
+
+      .billet__slip-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 2px 0 9px;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .billet__slip-no {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.05em;
+        color: var(--ink-quiet);
+      }
+
+      .billet__title-row {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--hairline);
+        text-align: center;
+      }
+
+      .billet__title {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink);
+        line-height: 1.2;
+      }
+
+      .billet__meta-row {
+        padding: 8px 0;
+        border-bottom: 1px solid var(--hairline);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .billet__meta-btn {
+        appearance: none;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.055em;
+        text-transform: uppercase;
+        color: var(--ink-quiet);
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+
+      .billet__specimen {
+        padding: 14px 0 0;
+      }
+
+      .billet__media {
+        position: relative;
+        width: 280px;
+        height: 175px;
+        overflow: hidden;
+        padding: 0;
+        border: 0;
+        background: #ece8de;
+        line-height: 0;
+      }
+
+      .billet__dither {
+        display: block;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+      }
+
+      .billet__portrait {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: grayscale(1) contrast(1.1);
+        opacity: 1;
+      }
+
+      .billet__caption {
+        margin: 7px 0 0;
+        font-family: var(--mono);
+        font-size: 9.5px;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.055em;
+        text-transform: uppercase;
+        color: var(--margin-text);
+      }
+
+      .billet__note-area {
+        padding: 20px 0 28px;
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        min-height: 106px;
+      }
+
+      .billet__feather {
+        flex-shrink: 0;
+        margin-top: 4px;
+        color: var(--ink);
+        opacity: 0.86;
+      }
+
+      .billet__note-wrap {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .billet__note {
+        display: block;
+        width: 100%;
+        min-height: 68px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: transparent;
+        resize: none;
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 17.5px;
+        line-height: 1.44;
+        letter-spacing: -0.005em;
+        color: var(--ink);
+        caret-color: var(--ink-blue);
+      }
+
+      .billet__note::placeholder {
+        color: var(--margin-text);
+        opacity: 0.82;
+      }
+
+      .billet__note-rendered {
+        margin: 0;
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 17.5px;
+        line-height: 1.44;
+        letter-spacing: -0.005em;
+        color: var(--ink);
+        white-space: pre-wrap;
+      }
+
+      .billet__note-hl {
+        background: var(--highlight-wash);
+        color: var(--ink);
+        padding: 0 3px;
+        border-radius: 1px;
+      }
+
+      .billet__perf-upper {
+        position: relative;
+        height: 24px;
+        width: 100%;
+      }
+
+      .billet__perf-line {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 0;
+        height: 0;
+        border-bottom: 1px dashed rgba(26, 26, 26, 0.22);
+        pointer-events: none;
+        transition: opacity 160ms var(--ease-paper);
+      }
+
+      .billet[data-phase="torn"] .billet__perf-line {
+        opacity: 0;
+      }
+
+      .billet__tear-upper {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -5px;
+        height: 6px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='6' viewBox='0 0 320 6' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L320 0 L320 2 L308 4 L296 1.5 L283 4.5 L270 2 L256 5 L242 2.2 L229 4.2 L214 1.8 L199 4.6 L185 2 L171 5 L157 2.1 L143 4.4 L129 1.6 L115 4.8 L101 2.2 L87 4.2 L72 1.8 L58 4.6 L44 2 L30 4.5 L15 1.8 L0 3.5 Z' fill='%23FAF7EE'/%3E%3C/svg%3E");
+        background-size: 100% 6px;
+        background-repeat: no-repeat;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 5;
+        transition: opacity 180ms var(--ease-paper);
+      }
+
+      .billet[data-phase="torn"] .billet__tear-upper {
+        opacity: 1;
+      }
+
+      .billet__seal-upper-clip {
+        position: absolute;
+        right: 22px;
+        bottom: 0;
+        width: 64px;
+        height: 36px;
+        overflow: hidden;
+        z-index: 6;
+        cursor: pointer;
+      }
+
+      .billet__seal-upper-clip .billet__seal {
+        position: absolute;
+        left: 6px;
+        bottom: -26px;
+      }
+
+      .billet__stub-wrap {
+        position: relative;
+        transform-origin: 50% 0%;
+        transition: transform 220ms var(--ease-paper);
+      }
+
+      .billet[data-phase="torn"] .billet__stub-wrap {
+        transform: translateY(10px) rotate(0.4deg);
+      }
+
+      .billet__tear-lower {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -5px;
+        height: 6px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='6' viewBox='0 0 320 6' preserveAspectRatio='none'%3E%3Cpath d='M0 6 L320 6 L320 3.5 L308 1.6 L296 4.2 L283 1.4 L270 4 L256 1.2 L242 3.8 L229 1.6 L214 4.2 L199 1.4 L185 4 L171 1.2 L157 3.9 L143 1.5 L129 4.3 L115 1.2 L101 3.8 L87 1.7 L72 4.2 L58 1.4 L44 4 L30 1.5 L15 4.2 L0 2.2 Z' fill='%23FAF7EE'/%3E%3C/svg%3E");
+        background-size: 100% 6px;
+        background-repeat: no-repeat;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 5;
+        transition: opacity 180ms var(--ease-paper);
+      }
+
+      .billet[data-phase="torn"] .billet__tear-lower {
+        opacity: 1;
+      }
+
+      .billet__stub-body {
+        position: relative;
+        background: #faf7ee;
+        min-height: 62px;
+        padding: 12px 20px 10px;
+        -webkit-mask-image:
+          radial-gradient(circle 6.5px at 0 0, transparent 98%, #000 100%),
+          radial-gradient(circle 6.5px at 100% 0, transparent 98%, #000 100%);
+        -webkit-mask-composite: source-in;
+        mask-image:
+          radial-gradient(circle 6.5px at 0 0, transparent 98%, #000 100%),
+          radial-gradient(circle 6.5px at 100% 0, transparent 98%, #000 100%);
+        mask-composite: intersect;
+      }
+
+      .billet[data-phase="torn"] .billet__stub-body {
+        min-height: 62px;
+        padding: 28px 20px 14px;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      .billet__seal-lower-clip {
+        position: absolute;
+        right: 22px;
+        top: 0;
+        width: 64px;
+        height: 36px;
+        overflow: hidden;
+        z-index: 6;
+        cursor: pointer;
+      }
+
+      .billet__seal-lower-clip .billet__seal {
+        position: absolute;
+        left: 6px;
+        top: -26px;
+      }
+
+      .billet__seal {
+        display: block;
+        width: 52px;
+        height: 52px;
+        color: var(--signal-red);
+        transform: rotate(-4deg);
+        transform-origin: center;
+      }
+
+      .billet[data-phase="stamping"] .billet__seal {
+        animation: billet-seal-press 140ms var(--ease-paper) both;
+      }
+
+      @keyframes billet-seal-press {
+        0% { transform: rotate(-4deg) scale(1); }
+        28% { transform: rotate(-4deg) scale(1.04); }
+        66% { transform: rotate(-4deg) scale(0.94); }
+        100% { transform: rotate(-4deg) scale(1); }
+      }
+
+      .billet__stub-active {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        min-height: 44px;
+      }
+
+      .billet[data-phase="torn"] .billet__stub-active {
+        display: none;
+      }
+
+      .billet__shortcut {
+        font-family: var(--mono);
+        font-size: 10px;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--margin-text);
+        padding-bottom: 16px;
+      }
+
+      .billet__stamp-trigger {
+        appearance: none;
+        background: transparent;
+        border: 0;
+        padding: 28px 0 0;
+        font-family: var(--mono);
+        font-size: 9.5px;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--ink-quiet);
+        cursor: pointer;
+        min-width: 78px;
+        text-align: center;
+      }
+
+      .billet__stub-torn {
+        position: relative;
+        z-index: 7;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        min-height: 20px;
+        animation: billet-fade 180ms var(--ease-paper) both;
+      }
+
+      .billet[data-phase="torn"] .billet__stub-torn {
+        display: flex;
+      }
+
+      .billet__open-street {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.075em;
+        text-transform: uppercase;
+        color: var(--ink-blue);
+        text-decoration: none;
+        padding: 2px 4px;
+      }
+
+      .billet__scallop-bottom {
+        display: block;
+        height: 5px;
+        width: 100%;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5' viewBox='0 0 10 5'%3E%3Cpath d='M0 0 L10 0 L10 2.5 Q7.5 5 5 2.5 Q2.5 0 0 2.5 Z' fill='%23FAF7EE'/%3E%3C/svg%3E");
+        background-repeat: repeat-x;
+        background-size: 10px 5px;
+      }
+
+      @keyframes billet-fade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .billet[data-reduced-motion],
+      .billet[data-reduced-motion] .billet__stub-wrap,
+      .billet[data-reduced-motion] .billet__seal,
+      .billet[data-reduced-motion] .billet__stub-torn {
+        animation-name: billet-fade !important;
+        animation-duration: 120ms !important;
+        transition-duration: 120ms !important;
+      }
+
+      .billet[data-reduced-motion][data-phase="torn"] .billet__stub-wrap {
+        transform: translateY(9px) !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="studio-bar">
+      <div class="studio-bar__group">
+        <strong>Le Billet · 320px Harness</strong>
+        <button id="btn-pair" class="studio-btn" aria-pressed="true">Pair (Artifact + Person Torn)</button>
+        <button id="btn-fallback" class="studio-btn" aria-pressed="false">Text-Only Fallback</button>
+        <button id="btn-reset" class="studio-btn" aria-pressed="false">Reset Active</button>
+      </div>
+      <div class="studio-bar__group">
+        <button id="btn-reduced" class="studio-btn" aria-pressed="false">Reduced Motion: Off</button>
+      </div>
+    </header>
+
+    <main id="stage" class="stage"></main>
+
+    <script>
+      const BAYER_4X4 = [
+        [0, 8, 2, 10],
+        [12, 4, 14, 6],
+        [3, 11, 1, 9],
+        [15, 7, 13, 5],
+      ];
+
+      function createFeatherMarkup() {
+        return `<svg class="billet__feather" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M13.5 2.5C10.5 2.6 7.3 4.4 5.4 7.1C4.5 8.4 3.9 9.9 3.6 11.4L2.5 13.5L4.6 12.4C6.1 12.1 7.6 11.5 8.9 10.6C11.6 8.7 13.4 5.5 13.5 2.5Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/>
+          <path d="M2.5 13.5L9.8 6.2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+          <path d="M7.1 5.4L8.5 7.4M5.4 7.7L6.7 9.4" stroke="currentColor" stroke-width="0.95" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      function createSealMarkup(uid) {
+        return `<svg class="billet__seal" viewBox="0 0 54 54" width="52" height="52" fill="none" aria-hidden="true">
+          <defs>
+            <filter id="${uid}" x="-8%" y="-8%" width="116%" height="116%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="7" result="noise"/>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.75" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+          </defs>
+          <g filter="url(#${uid})">
+            <rect x="2.5" y="2.5" width="49" height="49" rx="3.2" stroke="currentColor" stroke-width="1.6"/>
+            <rect x="5" y="5" width="44" height="44" rx="1.8" stroke="currentColor" stroke-width="0.65" opacity="0.45"/>
+            <line x1="9" y1="44.5" x2="45" y2="9.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+          </g>
+          <text x="10.2" y="21" fill="currentColor" font-size="13.5" font-weight="600" font-family="var(--mono)" letter-spacing="-0.02em">FL</text>
+          <text x="27.2" y="42.5" fill="currentColor" font-size="13.5" font-weight="600" font-family="var(--mono)" letter-spacing="-0.02em">01</text>
+        </svg>`;
+      }
+
+      // 1-bit Bayer 4x4 charcoal dither (exact match of extension/lib/ui/billet-media.ts)
+      function applyBayerDither(srcCanvas, dstCanvas) {
+        const w = dstCanvas.width;
+        const h = dstCanvas.height;
+        const sctx = srcCanvas.getContext("2d");
+        const dctx = dstCanvas.getContext("2d");
+        const img = sctx.getImageData(0, 0, w, h);
+        const out = dctx.createImageData(w, h);
+        const d = img.data;
+        const o = out.data;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            let lum = (0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2]) / 255;
+            lum = Math.max(0, Math.min(1, (lum - 0.5) * 1.18 + 0.51));
+            const threshold = (BAYER_4X4[y & 3][x & 3] + 0.5) / 16;
+            const ink = lum < threshold;
+            o[idx] = ink ? 26 : 246;
+            o[idx + 1] = ink ? 26 : 243;
+            o[idx + 2] = ink ? 26 : 235;
+            o[idx + 3] = 255;
+          }
+        }
+        dctx.putImageData(out, 0, 0);
+      }
+
+      // Draws an architectural Parisian canal perspective scene and applies crisp 1-bit Bayer dither
+      function drawDitheredCanalArtifact(dstCanvas) {
+        const w = 280, h = 175;
+        dstCanvas.width = w;
+        dstCanvas.height = h;
+        const src = document.createElement("canvas");
+        src.width = w;
+        src.height = h;
+        const ctx = src.getContext("2d");
+
+        // Sky gradient
+        const sky = ctx.createLinearGradient(0, 0, 0, 115);
+        sky.addColorStop(0, "#d8d6d0");
+        sky.addColorStop(0.55, "#eeece7");
+        sky.addColorStop(1, "#f7f6f2");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Soft clouds
+        ctx.fillStyle = "rgba(180,180,180,0.45)";
+        ctx.beginPath(); ctx.ellipse(90, 26, 52, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(172, 34, 48, 9, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Canal water vanishing perspective
+        const water = ctx.createLinearGradient(0, 115, 0, h);
+        water.addColorStop(0, "#757575");
+        water.addColorStop(0.35, "#363636");
+        water.addColorStop(1, "#181818");
+        ctx.fillStyle = water;
+        ctx.beginPath();
+        ctx.moveTo(126, 115);
+        ctx.lineTo(154, 115);
+        ctx.lineTo(240, h);
+        ctx.lineTo(52, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Shimmer reflections on water
+        ctx.strokeStyle = "rgba(245,245,245,0.55)";
+        ctx.lineWidth = 1;
+        for (let y = 120; y < h; y += 4) {
+          const spread = 14 + (y - 115) * 0.9;
+          ctx.beginPath();
+          ctx.moveTo(140 - spread * 0.45, y);
+          ctx.lineTo(140 + spread * 0.45, y);
+          ctx.stroke();
+        }
+
+        // Haussmann Left Facade (receding in perspective)
+        ctx.fillStyle = "#c8c6c0";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(118, 62);
+        ctx.lineTo(118, 122);
+        ctx.lineTo(0, 165);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mansard roofs left
+        ctx.fillStyle = "#2b2b2b";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(118, 62);
+        ctx.lineTo(118, 72);
+        ctx.lineTo(0, 26);
+        ctx.closePath();
+        ctx.fill();
+
+        // Windows & wrought iron balconies left
+        for (let col = 0; col < 6; col++) {
+          const t = col / 6;
+          const x = 8 + t * 98;
+          const topY = 30 + t * 44;
+          const stepH = 26 - t * 13;
+          const winW = 11 - t * 5.5;
+          for (let row = 0; row < 4; row++) {
+            const wy = topY + row * stepH;
+            ctx.fillStyle = "#1d1d1d";
+            ctx.fillRect(x, wy, winW, stepH * 0.62);
+            ctx.fillStyle = "#525252";
+            ctx.fillRect(x - 1, wy + stepH * 0.62, winW + 2, 2);
+          }
+        }
+
+        // Haussmann Right Facade
+        ctx.fillStyle = "#b5b3ad";
+        ctx.beginPath();
+        ctx.moveTo(w, 6);
+        ctx.lineTo(162, 66);
+        ctx.lineTo(162, 122);
+        ctx.lineTo(w, 168);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mansard roof right
+        ctx.fillStyle = "#222222";
+        ctx.beginPath();
+        ctx.moveTo(w, 6);
+        ctx.lineTo(162, 66);
+        ctx.lineTo(162, 76);
+        ctx.lineTo(w, 32);
+        ctx.closePath();
+        ctx.fill();
+
+        // Windows right
+        for (let col = 0; col < 6; col++) {
+          const t = col / 6;
+          const x = w - 18 - t * 98;
+          const topY = 36 + t * 42;
+          const stepH = 25 - t * 12;
+          const winW = 10 - t * 5;
+          for (let row = 0; row < 4; row++) {
+            const wy = topY + row * stepH;
+            ctx.fillStyle = "#1a1a1a";
+            ctx.fillRect(x, wy, winW, stepH * 0.62);
+            ctx.fillStyle = "#484848";
+            ctx.fillRect(x - 1, wy + stepH * 0.62, winW + 2, 2);
+          }
+        }
+
+        // Quayside stone walls & distant bridge arch
+        ctx.fillStyle = "#3c3c3c";
+        ctx.beginPath();
+        ctx.moveTo(0, 142); ctx.lineTo(126, 114); ctx.lineTo(126, 122); ctx.lineTo(52, h); ctx.lineTo(0, h);
+        ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = "#2a2a2a";
+        ctx.beginPath();
+        ctx.moveTo(w, 144); ctx.lineTo(154, 114); ctx.lineTo(154, 122); ctx.lineTo(240, h); ctx.lineTo(w, h);
+        ctx.closePath(); ctx.fill();
+
+        // Distant stone bridge
+        ctx.fillStyle = "#4a4a4a";
+        ctx.fillRect(118, 108, 44, 10);
+        ctx.fillStyle = "#e8e6e0";
+        ctx.beginPath(); ctx.arc(140, 119, 10, Math.PI, 0); ctx.fill();
+
+        // Foreground boat on canal
+        ctx.fillStyle = "#161616";
+        ctx.beginPath();
+        ctx.moveTo(96, 152); ctx.lineTo(132, 152); ctx.lineTo(124, 166); ctx.lineTo(100, 166);
+        ctx.closePath(); ctx.fill();
+
+        applyBayerDither(src, dstCanvas);
+      }
+
+      // Smooth continuous-tone monochrome portrait (NEVER dithered!)
+      function drawSmoothMonochromePortrait(dstCanvas) {
+        const w = 560, h = 350;
+        dstCanvas.width = w;
+        dstCanvas.height = h;
+        const ctx = dstCanvas.getContext("2d");
+
+        // Soft-focus Parisian street bokeh background
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, "#d4d4d4");
+        bg.addColorStop(0.5, "#e6e6e6");
+        bg.addColorStop(1, "#bfbfbf");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.filter = "blur(9px)";
+        ctx.fillStyle = "#6c6c6c";
+        ctx.fillRect(16, 10, 88, 220);
+        ctx.fillRect(450, 18, 96, 210);
+        ctx.fillStyle = "#f2f2f2";
+        ctx.fillRect(114, 0, 326, 180);
+        ctx.fillStyle = "#3a3a3a";
+        ctx.beginPath(); ctx.ellipse(72, 240, 26, 48, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(486, 236, 44, 34, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Dark tailored coat shoulders
+        const coat = ctx.createRadialGradient(280, 340, 20, 280, 340, 190);
+        coat.addColorStop(0, "#2c2c2c");
+        coat.addColorStop(1, "#141414");
+        ctx.fillStyle = coat;
+        ctx.beginPath();
+        ctx.moveTo(122, h);
+        ctx.quadraticCurveTo(160, 245, 238, 232);
+        ctx.lineTo(322, 232);
+        ctx.quadraticCurveTo(400, 245, 438, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle collar lapel highlight
+        ctx.fillStyle = "#d9d9d9";
+        ctx.beginPath();
+        ctx.moveTo(246, 232); ctx.lineTo(280, 282); ctx.lineTo(314, 232);
+        ctx.closePath(); ctx.fill();
+
+        // Hair mass behind shoulders (smooth tonal gradient)
+        const hairBack = ctx.createRadialGradient(280, 150, 30, 280, 175, 130);
+        hairBack.addColorStop(0, "#3a3a3a");
+        hairBack.addColorStop(0.7, "#1e1e1e");
+        hairBack.addColorStop(1, "#121212");
+        ctx.fillStyle = hairBack;
+        ctx.beginPath();
+        ctx.ellipse(280, 154, 96, 122, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(214, 218, 42, 68, 0.25, 0, Math.PI * 2);
+        ctx.ellipse(346, 218, 42, 68, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Neck with soft shadow
+        const neck = ctx.createLinearGradient(255, 205, 305, 260);
+        neck.addColorStop(0, "#a8a8a8");
+        neck.addColorStop(0.5, "#d2d2d2");
+        neck.addColorStop(1, "#8c8c8c");
+        ctx.fillStyle = neck;
+        ctx.fillRect(256, 205, 48, 56);
+
+        // Face oval with photographic key light (left-front illuminated)
+        const face = ctx.createRadialGradient(264, 134, 14, 280, 148, 76);
+        face.addColorStop(0, "#ececec");
+        face.addColorStop(0.58, "#d4d4d4");
+        face.addColorStop(0.88, "#a6a6a6");
+        face.addColorStop(1, "#7b7b7b");
+        ctx.fillStyle = face;
+        ctx.beginPath();
+        ctx.ellipse(280, 148, 56, 72, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Soft cheek & nose bridge shading
+        ctx.save();
+        ctx.filter = "blur(4px)";
+        ctx.fillStyle = "rgba(85,85,85,0.22)";
+        ctx.beginPath(); ctx.ellipse(246, 168, 14, 22, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(314, 168, 14, 22, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+        ctx.beginPath(); ctx.ellipse(280, 152, 6, 18, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Subtle photographic eyes, brows, nose shadow, calm expression
+        ctx.fillStyle = "#2b2b2b";
+        // Brows
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = "#2d2d2d";
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(246, 126); ctx.quadraticCurveTo(259, 121, 271, 125); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(289, 125); ctx.quadraticCurveTo(301, 121, 314, 126); ctx.stroke();
+
+        // Eyes
+        for (const ex of [259, 301]) {
+          ctx.fillStyle = "#f0f0f0";
+          ctx.beginPath(); ctx.ellipse(ex, 138, 10, 5.2, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#232323";
+          ctx.beginPath(); ctx.arc(ex, 138, 4.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(ex - 1.5, 136.5, 1.3, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#262626";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(ex - 10, 138); ctx.quadraticCurveTo(ex, 132, ex + 10, 138); ctx.stroke();
+        }
+
+        // Nose tip shadow
+        ctx.fillStyle = "rgba(90,90,90,0.45)";
+        ctx.beginPath(); ctx.ellipse(280, 167, 8, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Soft mouth
+        ctx.strokeStyle = "#4c4c4c";
+        ctx.lineWidth = 2.1;
+        ctx.beginPath(); ctx.moveTo(264, 187); ctx.quadraticCurveTo(280, 193, 296, 187); ctx.stroke();
+
+        // Sweeping front hair strands framing face
+        ctx.fillStyle = "#1d1d1d";
+        ctx.beginPath();
+        ctx.moveTo(282, 74);
+        ctx.quadraticCurveTo(232, 82, 220, 145);
+        ctx.quadraticCurveTo(232, 118, 250, 96);
+        ctx.quadraticCurveTo(268, 86, 282, 74);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(282, 74);
+        ctx.quadraticCurveTo(334, 86, 342, 150);
+        ctx.quadraticCurveTo(328, 118, 310, 96);
+        ctx.quadraticCurveTo(295, 86, 282, 74);
+        ctx.fill();
+      }
+
+      // Deterministic 1-bit typographic fallback (exact match of billet-media.ts)
+      function drawTextOnlyFallback(dstCanvas, label, domain) {
+        const w = 280, h = 175;
+        dstCanvas.width = w;
+        dstCanvas.height = h;
+        const ctx = dstCanvas.getContext("2d");
+        ctx.fillStyle = "#F6F3EB";
+        ctx.fillRect(0, 0, w, h);
+
+        for (let y = 0; y < h; y += 3) {
+          for (let x = 0; x < w; x += 3) {
+            const dx = (x - w * 0.78) / 115;
+            const dy = (y - h * 0.25) / 85;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const t = (BAYER_4X4[(y / 3) & 3][(x / 3) & 3] + 0.5) / 16;
+            if (Math.max(0, 0.38 - dist * 0.34) > t * 0.42) {
+              ctx.fillStyle = "#1A1A1A";
+              ctx.fillRect(x, y, 2, 2);
+            }
+          }
+        }
+        ctx.fillStyle = "#1A1A1A";
+        ctx.fillRect(14, 14, 24, 1.5);
+        ctx.font = '600 9.5px "IBM Plex Mono", monospace';
+        ctx.fillText(domain.toUpperCase(), 14, 34);
+        ctx.font = 'italic 20px "Lora", Georgia, serif';
+        ctx.fillText(label, 14, 96);
+        ctx.fillStyle = "rgba(26,26,26,0.22)";
+        ctx.fillRect(14, h - 22, w - 28, 1);
+        ctx.fillStyle = "#1A1A1A";
+        ctx.font = '500 8.5px "IBM Plex Mono", monospace';
+        ctx.fillText("TEXT SPECIMEN · 1-BIT FIELD SLIP", 14, h - 9);
+      }
+
+      function buildTicket({
+        id,
+        slipNo,
+        metaLine,
+        caption,
+        noteText,
+        highlightPhrase,
+        mediaType,
+        initialPhase = "open",
+        reducedMotion = false,
+      }) {
+        const form = document.createElement("form");
+        form.className = "billet";
+        form.id = id;
+        form.dataset.phase = initialPhase;
+        if (reducedMotion) form.setAttribute("data-reduced-motion", "");
+
+        const isTorn = initialPhase === "torn";
+
+        const noteHtml = isTorn
+          ? `<p class="billet__note-rendered">${
+              highlightPhrase
+                ? noteText.replace(highlightPhrase, `<mark class="billet__note-hl">${highlightPhrase}</mark>`)
+                : noteText
+            }</p>`
+          : `<textarea class="billet__note" rows="3" placeholder="Why did this catch your eye?" aria-label="Why did this catch your eye?">${noteText}</textarea>`;
+
+        form.innerHTML = `
+          <div class="billet__upper">
+            <span class="billet__scallop-top" aria-hidden="true"></span>
+            <div class="billet__upper-body">
+              <span class="billet__grain" aria-hidden="true"></span>
+              <div class="billet__inner">
+                <div class="billet__slip-row"><span class="billet__slip-no">${slipNo}</span></div>
+                <div class="billet__title-row"><h2 class="billet__title">FLÂNEUR · BILLET DE CAPTURE</h2></div>
+                <div class="billet__meta-row"><button type="button" class="billet__meta-btn">${metaLine}</button></div>
+                <div class="billet__specimen">
+                  <div class="billet__media"><canvas class="${mediaType === "person" ? "billet__portrait" : "billet__dither"}"></canvas></div>
+                  <p class="billet__caption">${caption}</p>
+                </div>
+                <div class="billet__note-area">
+                  ${createFeatherMarkup()}
+                  <div class="billet__note-wrap">${noteHtml}</div>
+                </div>
+              </div>
+              <div class="billet__perf-upper">
+                <span class="billet__perf-line" aria-hidden="true"></span>
+                <div class="billet__seal-upper-clip" title="Stamp & fold">${createSealMarkup(`${id}-u`)}</div>
+              </div>
+            </div>
+            <span class="billet__tear-upper" aria-hidden="true"></span>
+          </div>
+          <div class="billet__stub-wrap">
+            <span class="billet__tear-lower" aria-hidden="true"></span>
+            <div class="billet__stub-body">
+              <span class="billet__grain" aria-hidden="true"></span>
+              <div class="billet__seal-lower-clip" title="Stamp & fold">${createSealMarkup(`${id}-l`)}</div>
+              <div class="billet__stub-active">
+                <span class="billet__shortcut">⌘ ↵ TO STAMP</span>
+                <button type="submit" class="billet__stamp-trigger">STAMP &amp; FOLD</button>
+              </div>
+              <div class="billet__stub-torn">
+                <a class="billet__open-street" href="#street">POCKETED · OPEN IN STREET →</a>
+              </div>
+            </div>
+            <span class="billet__scallop-bottom" aria-hidden="true"></span>
+          </div>
+        `;
+
+        const canvas = form.querySelector("canvas");
+        if (mediaType === "artifact") drawDitheredCanalArtifact(canvas);
+        else if (mediaType === "person") drawSmoothMonochromePortrait(canvas);
+        else drawTextOnlyFallback(canvas, "Field Notes on Spatial Craft", "linkedin.com");
+
+        const triggerStamp = () => {
+          if (form.dataset.phase !== "open") return;
+          const textarea = form.querySelector("textarea");
+          const val = textarea ? textarea.value : noteText;
+          form.dataset.phase = "stamping";
+          const delay = form.hasAttribute("data-reduced-motion") ? 80 : 140;
+          window.setTimeout(() => {
+            const wrap = form.querySelector(".billet__note-wrap");
+            const phrase = highlightPhrase && val.includes(highlightPhrase) ? highlightPhrase : "3D on paper";
+            wrap.innerHTML = `<p class="billet__note-rendered">${
+              val.includes(phrase)
+                ? val.replace(phrase, `<mark class="billet__note-hl">${phrase}</mark>`)
+                : val
+            }</p>`;
+            form.dataset.phase = "torn";
+          }, delay);
+        };
+
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          triggerStamp();
+        });
+        form.querySelector(".billet__seal-upper-clip").addEventListener("click", triggerStamp);
+        form.querySelector(".billet__seal-lower-clip").addEventListener("click", triggerStamp);
+        form.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            triggerStamp();
+          }
+        });
+
+        return form;
+      }
+
+      const stage = document.getElementById("stage");
+      let currentMode = "pair";
+      let reducedMotion = false;
+
+      const params = new URLSearchParams(location.search);
+      if (params.get("view") === "popup") document.body.dataset.view = "popup";
+      if (params.get("mode")) currentMode = params.get("mode");
+      if (params.get("reduced") === "1") reducedMotion = true;
+
+      function render() {
+        stage.innerHTML = "";
+        if (currentMode === "fallback") {
+          const slot = document.createElement("div");
+          slot.className = "slot";
+          slot.innerHTML = '<span class="slot__label">Text-Only Post · 1-Bit Fallback (320px)</span>';
+          slot.append(
+            buildTicket({
+              id: "billet-fallback",
+              slipNo: "№ 043-A",
+              metaLine: "LINKEDIN · MARCUS K. · OCT 14",
+              caption: "FIG. 01 · FIELD NOTES ON SPATIAL CRAFT",
+              noteText: "Clean mental model for damped gesture physics.",
+              highlightPhrase: "damped gesture physics",
+              mediaType: "fallback",
+              initialPhase: "open",
+              reducedMotion,
+            }),
+          );
+          stage.append(slot);
+          return;
+        }
+
+        if (currentMode === "popup-artifact") {
+          const t = buildTicket({
+            id: "billet-artifact",
+            slipNo: "№ 041-A",
+            metaLine: "LINKEDIN · GUIDO ROSSO · OCT 10",
+            caption: "FIG. 01 · RIVE CITY",
+            noteText: "Tactile vector physics, 3D on paper. Incredible Rive feel.",
+            highlightPhrase: "3D on paper",
+            mediaType: "artifact",
+            initialPhase: "open",
+            reducedMotion,
+          });
+          stage.append(t);
+          const ta = t.querySelector("textarea");
+          if (ta) {
+            ta.focus();
+            ta.setSelectionRange(ta.value.length, ta.value.length);
+          }
+          return;
+        }
+
+        const slotA = document.createElement("div");
+        slotA.className = "slot";
+        slotA.innerHTML = '<span class="slot__label">Artifact · Active Input (320px)</span>';
+        const ticketA = buildTicket({
+          id: "billet-artifact",
+          slipNo: "№ 041-A",
+          metaLine: "LINKEDIN · GUIDO ROSSO · OCT 10",
+          caption: "FIG. 01 · RIVE CITY",
+          noteText: "Tactile vector physics, 3D on paper. Incredible Rive feel.",
+          highlightPhrase: "3D on paper",
+          mediaType: "artifact",
+          initialPhase: "open",
+          reducedMotion,
+        });
+        slotA.append(ticketA);
+
+        const slotB = document.createElement("div");
+        slotB.className = "slot";
+        slotB.innerHTML = '<span class="slot__label">Person · Stamped &amp; Split-Seal Torn (320px)</span>';
+        const ticketB = buildTicket({
+          id: "billet-person",
+          slipNo: "№ 042-A",
+          metaLine: "LINKEDIN · PERSON · PARIS",
+          caption: "FIG. 02 · ELENA VANCE",
+          noteText: "Met at Palais-Royal bookshop — her thesis on tactile paper UIs stuck with me.",
+          highlightPhrase: "tactile paper UIs",
+          mediaType: "person",
+          initialPhase: "torn",
+          reducedMotion,
+        });
+        slotB.append(ticketB);
+
+        stage.append(slotA, slotB);
+
+        const ta = ticketA.querySelector("textarea");
+        if (ta) {
+          ta.focus();
+          ta.setSelectionRange(ta.value.length, ta.value.length);
+        }
+      }
+
+      document.getElementById("btn-pair").addEventListener("click", () => {
+        currentMode = "pair";
+        document.getElementById("btn-pair").setAttribute("aria-pressed", "true");
+        document.getElementById("btn-fallback").setAttribute("aria-pressed", "false");
+        render();
+      });
+
+      document.getElementById("btn-fallback").addEventListener("click", () => {
+        currentMode = "fallback";
+        document.getElementById("btn-pair").setAttribute("aria-pressed", "false");
+        document.getElementById("btn-fallback").setAttribute("aria-pressed", "true");
+        render();
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", render);
+
+      const btnReduced = document.getElementById("btn-reduced");
+      btnReduced.addEventListener("click", () => {
+        reducedMotion = !reducedMotion;
+        btnReduced.setAttribute("aria-pressed", String(reducedMotion));
+        btnReduced.textContent = `Reduced Motion: ${reducedMotion ? "On" : "Off"}`;
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>

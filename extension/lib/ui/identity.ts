@@ -1,10 +1,14 @@
-// Who is being captured, for the overlay's header only. Read-only and best-effort: when the page
-// does not provide a name or headline where expected, the overlay simply shows nothing.
-// Mirrors the server parsers' selectors (lib/parsers/linkedin); capture itself never uses this.
+// Who and what is being captured, for Le Billet's header & caption only.
+// Read-only and best-effort: strips scraped LinkedIn UI clutter like "(7)", "| LinkedIn",
+// connection badges, and repost prefixes. Capture HTML serialization never depends on this.
 
 export interface Subject {
   name: string;
   headline: string | null;
+  /** Short clean subject title for FIG. 01 / FIG. 02 caption. */
+  shortTitle?: string | null;
+  /** Clean short date (e.g. "OCT 10") or person location (e.g. "PARIS"). */
+  metaDetail?: string | null;
 }
 
 const DEGREE = /^· (1st|2nd|3rd\+?)$/;
@@ -15,40 +19,103 @@ const text = (el: Element | null | undefined): string | null => {
   return t ? t : null;
 };
 
-/** The profile's top card: name from its heading, headline from the first line after the degree marker. */
-export function profileSubject(): Subject | null {
-  const card = document.querySelector('[componentkey$="Topcard"], [id$="Topcard"]');
-  const h2 = card?.querySelector("h2");
-  const name = text(h2);
-  if (!card || !h2 || !name) return null;
+export function sanitizeBilletLabel(raw: string, maxChars = 34): string {
+  const cleaned = raw
+    .replace(/^\(\d+\+?\)\s*/g, "")
+    .replace(/^(?:feed\s+post|post\s+by|shared\s+by)\s+/i, "")
+    .replace(/\s*(?:\||—|–|-)\s*(?:linkedin|twitter|x|medium|substack|youtube)\s*$/i, "")
+    .replace(/\s+(?:reposted\s+this|shared\s+this|commented\s+on\s+this|liked\s+this)\b.*$/i, "")
+    .replace(/\b(?:he\/him|she\/her|they\/them|he\/they|she\/they)\b/gi, "")
+    .replace(/\b(?:1st|2nd|3rd\+?)\b/gi, "")
+    .replace(/(\w)\s*&(\w)/g, "$1 & $2")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 
-  const ordered = Array.from(card.querySelectorAll("h2, p"));
-  const after = ordered.slice(ordered.indexOf(h2) + 1).map(text);
+  if (cleaned.length <= maxChars) return cleaned;
+  const slice = cleaned.slice(0, maxChars);
+  const space = slice.lastIndexOf(" ");
+  return (space > maxChars * 0.55 ? slice.slice(0, space) : slice).trimEnd();
+}
+
+function formatTodayShort(): string {
+  const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  const d = new Date();
+  return `${months[d.getMonth()] ?? "DEC"} ${d.getDate()}`;
+}
+
+/** The profile's top card: name, headline, and city/location when present. */
+export function profileSubject(): Subject | null {
+  const card = document.querySelector('[componentkey$="Topcard"], [id$="Topcard"], .pv-top-card');
+  const heading = card?.querySelector("h1, h2");
+  const rawName = text(heading);
+  if (!card || !heading || !rawName) return null;
+
+  const name = sanitizeBilletLabel(rawName, 36);
+  const ordered = Array.from(card.querySelectorAll("h1, h2, p, span.text-body-small"));
+  const after = ordered.slice(ordered.indexOf(heading) + 1).map(text);
   let lastDegree = -1;
   after.slice(0, 6).forEach((t, i) => {
     if (t !== null && DEGREE.test(t)) lastDegree = i;
   });
   const headline =
-    (lastDegree >= 0 ? after.slice(lastDegree + 1) : after).find((t) => t !== null && !t.startsWith("·") && !PRONOUNS.test(t)) ?? null;
-  return { name, headline };
+    (lastDegree >= 0 ? after.slice(lastDegree + 1) : after).find(
+      (t) => t !== null && !t.startsWith("·") && !PRONOUNS.test(t) && t !== rawName,
+    ) ?? null;
+
+  // Best-effort city/location extraction (e.g. "Paris, Île-de-France, France" -> "PARIS")
+  const locEl = card.querySelector(".text-body-small.inline.t-black--light.break-words");
+  const rawLoc = text(locEl);
+  const city = rawLoc ? sanitizeBilletLabel(rawLoc.split(",")[0] ?? rawLoc, 22) : null;
+
+  return {
+    name,
+    headline: headline ? sanitizeBilletLabel(headline, 72) : null,
+    shortTitle: name,
+    metaDetail: city || formatTodayShort(),
+  };
 }
 
-/** A post's author: name from the control menu's label, headline from the line after the actor link. */
+/** A post's author, short subject title, and date for Le Billet. */
 export function postSubject(container: Element): Subject | null {
-  const label = container.querySelector('button[aria-label^="Open control menu for post by "]')?.getAttribute("aria-label");
-  const name = label?.replace("Open control menu for post by ", "").trim();
+  const label = container
+    .querySelector('button[aria-label^="Open control menu for post by "]')
+    ?.getAttribute("aria-label");
+  const rawName = label?.replace("Open control menu for post by ", "").trim();
+  const actorTitle = text(
+    container.querySelector(".update-components-actor__title span[aria-hidden='true'], .feed-shared-actor__name"),
+  );
+  const name = sanitizeBilletLabel(rawName || actorTitle || "", 28);
   if (!name) return null;
 
   const anchor = Array.from(container.querySelectorAll("a [aria-label]"))
-    .find((el) => el.getAttribute("aria-label")?.startsWith(name))
+    .find((el) => el.getAttribute("aria-label")?.startsWith(rawName ?? name))
     ?.closest("a");
-  if (!anchor) return { name, headline: null };
-  const ordered = Array.from(container.querySelectorAll("a, p"));
-  const next = ordered
-    .slice(ordered.indexOf(anchor) + 1)
-    .filter((el) => el.tagName === "P" && !anchor.contains(el))
-    .map(text)
-    .find((t) => t !== null && !t.startsWith("•") && t !== name);
-  // Pages show a follower count where people show a headline.
-  return { name, headline: next && !/followers$/.test(next) ? next : null };
+
+  let headline: string | null = null;
+  if (anchor) {
+    const ordered = Array.from(container.querySelectorAll("a, p"));
+    const next = ordered
+      .slice(ordered.indexOf(anchor) + 1)
+      .filter((el) => el.tagName === "P" && !anchor.contains(el))
+      .map(text)
+      .find((t) => t !== null && !t.startsWith("•") && t !== name);
+    headline = next && !/followers$/.test(next) ? sanitizeBilletLabel(next, 64) : null;
+  }
+
+  // Extract a crisp short post title from the post body text for FIG. 01 caption
+  const bodyEl = container.querySelector(
+    ".update-components-text, .feed-shared-update-v2__description, [data-test-id='main-feed-activity-card__commentary']",
+  );
+  const rawBody = text(bodyEl);
+  const firstClause = rawBody
+    ? rawBody.split(/[.!?\n]+/)[0]?.trim() ?? rawBody
+    : headline ?? name;
+  const shortTitle = sanitizeBilletLabel(firstClause, 28) || name;
+
+  return {
+    name,
+    headline,
+    shortTitle,
+    metaDetail: formatTodayShort(),
+  };
 }

@@ -28,6 +28,10 @@ export interface PostMenuClicked {
   kind: "post-menu-clicked";
 }
 
+export interface ToolbarCaptureClicked {
+  kind: "toolbar-capture-clicked";
+}
+
 export type CaptureResult = { ok:true;requestId:string;state:"queued"|"blocked"|"failed"|"saved"|"unknown";processing?:string;code?:string|null }|{ok:false;error:string};
 
 function hasKind(message: unknown, kind: string): boolean {
@@ -36,6 +40,9 @@ function hasKind(message: unknown, kind: string): boolean {
 
 export const isPostMenuClicked = (message: unknown): message is PostMenuClicked =>
   hasKind(message, "post-menu-clicked");
+
+export const isToolbarCaptureClicked = (message: unknown): message is ToolbarCaptureClicked =>
+  hasKind(message, "toolbar-capture-clicked");
 
 export interface MediaIssueRequest {
   kind: "media-issue";

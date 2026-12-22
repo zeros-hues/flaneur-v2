@@ -1,4 +1,4 @@
-import { POST_MENU_ID,isMediaMessage,type CapturePayload,type PostMenuClicked } from "./lib/messages";
+import { POST_MENU_ID,isMediaMessage,type CapturePayload,type PostMenuClicked,type ToolbarCaptureClicked } from "./lib/messages";
 import { readSecret } from "./lib/secret";
 import { chromeCaptureStorage } from "./lib/capture-storage";
 import { captureQueue } from "./lib/capture-queue";
@@ -29,7 +29,13 @@ chrome.contextMenus.onClicked.addListener((info,tab)=>{
 });
 const webCaptureTabs=new Map<number,string>();
 if(chrome.action&&chrome.scripting)chrome.action.onClicked.addListener(tab=>{
- if(tab.id===undefined||!webPage(tab.url))return;
+ if(tab.id===undefined)return;
+ if(linkedinPage(tab.url)){
+  const message:ToolbarCaptureClicked={kind:"toolbar-capture-clicked"};
+  quietly(chrome.tabs.sendMessage(tab.id,message,{frameId:0}));
+  return;
+ }
+ if(!webPage(tab.url))return;
  webCaptureTabs.set(tab.id,tab.url!);
  quietly(chrome.scripting.executeScript({target:{tabId:tab.id},files:['web.js']}));
 });

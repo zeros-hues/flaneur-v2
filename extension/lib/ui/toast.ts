@@ -7,7 +7,7 @@ export interface ToastAction {
 
 /** A plain line on paper, with an optional text action (Retry on a failed capture). */
 export function showToast(text: string, action?: ToastAction): void {
-  const toast = h("div", "paper toast");
+  const toast = h("div", "paper-flat toast");
   toast.setAttribute("role", "status");
   toast.append(h("span", "", text));
 

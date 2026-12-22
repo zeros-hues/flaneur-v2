@@ -21,7 +21,7 @@ export interface SaveTarget {
   routed: RoutedQuery;
 }
 
-function SaveSearch({ text, routed }: SaveTarget) {
+export function SaveSearch({ text, routed }: SaveTarget) {
   const [saved, setSaved] = useState<"idle" | "saved" | "failed">("idle");
 
   async function save() {
@@ -36,7 +36,7 @@ function SaveSearch({ text, routed }: SaveTarget) {
   return (
     <p className="q-save">
       {saved === "saved" ? (
-        "Saved."
+        "Saved to your queries."
       ) : (
         <button type="button" className="textlink" onClick={save}>
           save this search

@@ -34,7 +34,6 @@ function evidenceLabel(evidence: MemoryResult["items"][number]["evidence"][numbe
 export function MemoryBlock({ block, at }: { block: MemoryResult; at: number }) {
   return (
     <section className="q-people" style={ms(at)} aria-label="Memory matches">
-      {block.interpretation && <p className="q-people__interpretation">{block.interpretation}</p>}
       {block.state === "clarification" && (
         <ul className="q-evidence-stack">
           {block.questions.map((question, index) => (
@@ -46,32 +45,22 @@ export function MemoryBlock({ block, at }: { block: MemoryResult; at: number }) 
       )}
       {block.state === "unavailable" && (
         <p className="q-empty" role="alert">
-          Memory retrieval is unavailable. Please try again.
+          Your saved trail is unavailable. Please try again.
         </p>
       )}
       {block.state === "no_match" && (
-        <p className="q-empty">
-          {block.mode === "resurface"
-            ? "Nothing in your saved trail looks strongly relevant to this yet."
-            : block.mode === "reflect"
-              ? "There isn’t enough repeated evidence in your trail yet to call this a pattern."
-              : "No supported memory matched this query yet. Some saved material may not be searchable yet."}
-        </p>
+        <p className="q-empty">Nothing in your saved trail matches this yet.</p>
       )}
       {block.state === "insufficient_population" && (
-        <p className="q-empty">
-          {block.mode === "reflect"
-            ? "There isn’t enough repeated evidence in your trail yet to call this a pattern."
-            : "There isn’t enough represented memory to support that reflection yet."}
-        </p>
+        <p className="q-empty">There isn’t enough repeated evidence in your trail yet to trace a pattern.</p>
       )}
 
-      {block.mode === "reflect" && block.patterns && block.patterns.length > 0 ? (
+      {block.patterns && block.patterns.length > 0 ? (
         <div className="q-reflect-patterns">
           {block.patterns.map((pattern) => (
             <article key={pattern.id} className="q-pattern">
               <header className="q-pattern__head">
-                <p className="q-pattern__kicker">◇ recurring pattern in your trail</p>
+                <p className="q-pattern__kicker">Shared pattern</p>
                 <h3 className="q-pattern__title" data-generated="true">
                   {pattern.observationCopy}
                 </h3>
@@ -95,7 +84,7 @@ export function MemoryBlock({ block, at }: { block: MemoryResult; at: number }) 
                           className={`q-pattern__signal${sig.supportKind === "owner_authored_note" ? " q-pattern__signal--user" : ""}`}
                         >
                           {sig.supportKind === "owner_authored_note" ? (
-                            <span>Your note: &ldquo;{sig.value}&rdquo;</span>
+                            <span>Reason: {sig.value}</span>
                           ) : sig.supportKind === "structured_fact" ? (
                             <span>
                               Structured {sig.label.toLowerCase()}: {sig.value}
@@ -134,24 +123,14 @@ export function MemoryBlock({ block, at }: { block: MemoryResult; at: number }) 
                   <p className="q-reason">
                     <span className="q-reason__headline">{item.retrievalReason.headline}</span>
                     {item.retrievalReason.conceptBridge && (
-                      <span className="q-reason__detail">
-                        · via concept <em>{item.retrievalReason.conceptBridge}</em>
-                      </span>
-                    )}
-                    {item.retrievalReason.userSalienceBoost && (
-                      <span className="q-reason__user">· includes your notes</span>
-                    )}
-                    {item.retrievalReason.score !== undefined && (
-                      <span className="q-reason__detail" title="Ephemeral retrieval score, not a graph fact">
-                        ({Math.round(item.retrievalReason.score * 100)}% match)
-                      </span>
+                      <span className="q-reason__detail">· {item.retrievalReason.conceptBridge}</span>
                     )}
                   </p>
                 )}
               </div>
 
               {item.uncertain && (
-                <p className="quiet small">Some requested facts or dates could not be verified.</p>
+                <p className="quiet small">Some requested details could not be confirmed from stored evidence.</p>
               )}
 
               <div className="q-evidence-stack">
@@ -183,8 +162,7 @@ export function MemoryBlock({ block, at }: { block: MemoryResult; at: number }) 
                     {evidence.provenance?.relationship &&
                       evidence.provenance.relationship.predicate === "associated_with_concept" && (
                         <p className="quiet small">
-                          Concept at decision: {evidence.provenance.relationship.conceptLabel} (
-                          {evidence.provenance.relationship.conceptKind}).
+                          Concept: {evidence.provenance.relationship.conceptLabel}
                         </p>
                       )}
                     {evidence.provenance?.relationship && "organisationId" in evidence.provenance.relationship && (
@@ -199,46 +177,20 @@ export function MemoryBlock({ block, at }: { block: MemoryResult; at: number }) 
                     <div className="q-evidence-links">
                       {evidence.provenance?.sourceUrl && (
                         <a href={evidence.provenance.sourceUrl} target="_blank" rel="noopener noreferrer">
-                          open original source
+                          original source
                         </a>
                       )}
                       {evidence.provenance?.snapshotId && (
-                        <Link href={`/snapshot/${evidence.provenance.snapshotId}`}>inspect captured source</Link>
+                        <Link href={`/snapshot/${evidence.provenance.snapshotId}`}>captured source</Link>
                       )}
                       {evidence.provenance?.encounterId && (
-                        <Link href={`/encounter/${evidence.provenance.encounterId}`}>inspect encounter</Link>
+                        <Link href={`/encounter/${evidence.provenance.encounterId}`}>encounter</Link>
                       )}
-                      {evidence.provenance?.trajectory && (
-                        <Link href={`/person/${item.id}#reviewed-trajectory-${item.id}`}>
-                          inspect trajectory evidence / decision history
-                        </Link>
-                      )}
-                      {evidence.provenance?.relationship &&
-                        (evidence.provenance.relationship.predicate === "associated_with_concept" ? (
-                          <>
-                            <Link href={`/concept/${evidence.provenance.relationship.conceptId}`}>
-                              inspect reviewed Concept
-                            </Link>
-                            <Link
-                              href={`/${item.kind}/${item.id}#reviewed-concept-relationships-${item.kind}-${item.id}`}
-                            >
-                              inspect Concept decision history
-                            </Link>
-                          </>
-                        ) : "organisationId" in evidence.provenance.relationship ? (
-                          <Link href={`/person/${item.id}#reviewed-career-${item.id}`}>
-                            inspect education/employment decision history
-                          </Link>
-                        ) : (
-                          <Link href={`/person/${evidence.provenance.relationship.personId}`}>
-                            inspect related Person
-                          </Link>
-                        ))}
                       {item.kind === "person" && (
                         <Link
                           href={`/person/${item.id}${evidence.provenance?.legacyNoteId ? `#legacy-note-${evidence.provenance.legacyNoteId}` : ""}`}
                         >
-                          inspect memory and source
+                          inspect memory
                         </Link>
                       )}
                     </div>
@@ -248,12 +200,6 @@ export function MemoryBlock({ block, at }: { block: MemoryResult; at: number }) 
             </li>
           ))}
         </ol>
-      )}
-      {block.state === "matches" && (
-        <p className="q-people__foot">
-          {block.matchedTotal} matching memories; {block.uncertainTotal} with uncertain filters. Showing a finite
-          selection of stored evidence.
-        </p>
       )}
     </section>
   );

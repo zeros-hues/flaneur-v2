@@ -1,51 +1,67 @@
-/* Design system — Ink-Led Editorial Modernism (docs/Flaneur_Design_Brief_Updated.md).
- * Four semantic colour roles: paper, ink, ink-blue (system interpretation), signal-red (user emphasis).
+/* Design system — Direction A: Field Dossier (Luminous Edition — flat ink-on-paper editorial modernism).
+ * Bright Luminous Ivory ground (#FCFBF8 -> #F8F6F0), Warm Ivory ~90% Dossier surface,
+ * Deep Charcoal human ink (#1A1A1A), Archival Cobalt system ink (#1B4F9C),
+ * Bright Sunlit Yellow highlight (#FFD43B), and rationed Vermilion dry-ink seals (#D9381E).
  */
 :root {
-  /* Core palette (WCAG AA/AAA verified against --paper) */
-  --paper: #F8F7F4;
-  --paper-raised: #FFFFFF;
+  /* Core palette (Direction A — Field Dossier, Luminous Edition) */
+  --paper: #FCFBF8;
+  --paper-ground: linear-gradient(180deg, #FCFBF8 0%, #F8F6F0 100%);
+  --linen: #F0ECE2;
+  --paper-raised: #F4F0E6;
+  --surface-dossier: linear-gradient(180deg, rgba(246, 243, 235, 0.92) 0%, rgba(240, 236, 226, 0.88) 100%);
   --surface: var(--paper);
-  --ink: #141413;
-  --ink-quiet: #5C5A55;
-  --ink-faint: #D6D3CC;
-  --margin-text: #66635D;
-  --nav-active: #3D3B37;
+  --ink: #1A1A1A;
+  --ink-quiet: #57554F;
+  --ink-faint: #DCD8CE;
+  --hairline: rgba(26, 26, 26, 0.10);
+  --hairline-subtle: rgba(26, 26, 26, 0.08);
+  --hairline-strong: rgba(26, 26, 26, 0.18);
+  --margin-text: #65625B;
+  --nav-active: #1B4F9C;
 
   /* Semantic roles */
-  --ink-blue: #1B3B6F;
-  --ink-blue-soft: rgba(27, 59, 111, 0.055);
-  --signal-red: #B82925;
-  --signal-red-soft: rgba(184, 41, 37, 0.05);
-  /* Reserved accent: user emphasis, live relevance, saved queries with new results. Nowhere else. */
+  --ink-blue: #1B4F9C;
+  --ink-blue-wash: rgba(27, 79, 156, 0.09);
+  --ink-blue-soft: rgba(27, 79, 156, 0.15);
+  --ink-blue-hairline: rgba(27, 79, 156, 0.55);
+  --highlight: #FFD43B;
+  --highlight-wash: rgba(255, 212, 59, 0.42);
+  --signal-red: #D9381E;
+  --signal-red-soft: rgba(217, 56, 30, 0.06);
+  /* Reserved Vermilion seal / active dot / terminal period accent. */
   --accent: var(--signal-red);
 
   --measure: 68ch;
   /* Font variables are set by next/font in app/layout.tsx. */
   --serif: var(--font-lora), Georgia, serif;
-  --sans: var(--font-inter), system-ui, sans-serif;
+  --sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Registers */
-  --leading-archive: 1.35;
-  --leading-reading: 1.75;
+  --leading-archive: 1.38;
+  --leading-reading: 1.72;
   --tracking-archive: -0.01em;
 
-  /* Motion — three semantic tiers */
+  /* Motion — critically damped paper physics */
   --motion-instant: 120ms;
-  --motion-utility: 150ms;
+  --motion-utility: 160ms;
+  --motion-micro: 180ms;
   --motion-soft: 220ms;
-  --motion-spatial: 320ms;
+  --motion-spatial: 340ms;
+  --motion-layout: 360ms;
   --motion-page: var(--motion-spatial);
-  --motion-reading: 400ms;
+  --motion-reading: 380ms;
   --motion-discovery: 720ms;
   --motion-reveal: var(--motion-discovery);
-  --ease-arrive: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-paper: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-arrive: var(--ease-paper);
   --ease-depart: cubic-bezier(0.55, 0.055, 0.675, 0.19);
-  --ease-reading: var(--ease-arrive);
-  --ease-ink: cubic-bezier(0.3, 0.1, 0.7, 0.9);
+  --ease-reading: var(--ease-paper);
+  --ease-ink: var(--ease-paper);
 
-  /* Subtle tactile micro-grain (1.8% opacity: survives at reading scale without reading as parchment). */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .24 0 0 0 0 .22 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.018'/%3E%3C/svg%3E");
+  /* Ultra-light 120gsm cotton paper fractal grain (applied at opacity 0.025 + multiply in frame.css). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.22 0 0 0 0 0.20 0 0 0 0 0.16 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 
   /* Scale */
   --text-small: 0.8125rem;
@@ -75,9 +91,12 @@
   box-sizing: border-box;
 }
 
-/* Surface sits on html only, so the grain (z-index -1) paints between it and all content. */
+/* Surface sits on html only, so the grain (z-index 40, multiply) paints softly across all content. */
 html {
-  background: var(--paper);
+  min-height: 100%;
+  background-color: var(--paper);
+  background-image: var(--paper-ground);
+  background-attachment: fixed;
 }
 
 body {
