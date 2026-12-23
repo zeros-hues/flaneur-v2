@@ -1,4 +1,5 @@
 import type postgres from "postgres";
+import { promoteToStamped } from "../memory/attention-tier";
 import type { UserNoteStore } from "./authoring";
 import { withDependencyTransaction,invalidateDependencies } from "../processing/postgres-dependencies";
 
@@ -18,6 +19,7 @@ export function postgresUserNoteStore(connection:ReturnType<typeof postgres>):Us
         return rows.length===1;
       },
       async insert(note){
+        await promoteToStamped(sql, note.personId);
         await sql`insert into public.observation(id,subject_id,truth_layer,semantic_role,body_text,support_status,origin_key)
           values(${note.id},${note.personId},'user','note',${note.body},'verified',${note.originKey})`;
       },

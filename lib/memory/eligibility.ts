@@ -1,11 +1,13 @@
 import { sql, type SQLWrapper } from "drizzle-orm";
 
-/** Canonical active registry membership, used before ranking/limits by legacy compatibility readers. */
+/** Canonical active stamped registry membership, used before ranking/limits by legacy compatibility readers and Atlas/City. */
 export const activePerson = (id: SQLWrapper) => sql`exists (select 1 from public.object_ref active_person_ref
   where active_person_ref.id = ${id} and active_person_ref.kind = 'person' and active_person_ref.archived_at is null
+    and active_person_ref.attention_tier = 'stamped'
     and not exists (select 1 from public.object_alias active_person_alias where active_person_alias.former_object_id = active_person_ref.id))`;
 export const activeArtifact = (id: SQLWrapper, personId: SQLWrapper) => sql`exists (select 1 from public.object_ref active_artifact_ref
   where active_artifact_ref.id = ${id} and active_artifact_ref.kind = 'artifact' and active_artifact_ref.archived_at is null
+    and active_artifact_ref.attention_tier = 'stamped'
     and not exists (select 1 from public.object_alias active_artifact_alias where active_artifact_alias.former_object_id = active_artifact_ref.id))
   and (${personId} is null or ${activePerson(personId)})`;
 /** Require at least one currently eligible shared artifact before showing old stored co-occurrence edges. */

@@ -17,9 +17,9 @@ export async function readRetrievalTransaction(sql:postgres.TransactionSql,reque
     const kinds = relationshipKinds(request) ?? ["person", "artifact", "encounter"];
     if (!kinds.length || kinds.some((kind) => !["person", "artifact", "encounter"].includes(kind)))
       throw new Error("INVALID_READER_SCOPE");
-      // Defined type population: active canonical objects. No semantic top-k cap.
+      // Defined type population: active canonical stamped objects. Dormant bulk imports stay isolated in secondary recall.
       const objects = await sql<ReaderData["objects"]>`select id, kind from public.object_ref r
-        where kind = any(${kinds}) and archived_at is null
+        where kind = any(${kinds}) and archived_at is null and r.attention_tier = 'stamped'
           and not exists (select 1 from public.object_alias a where a.former_object_id = r.id) order by id`;
       if (objects.length > 5000) throw new Error("READER_POPULATION_LIMIT");
       const observations = await sql<ObservationRow[]>`select o.id, o.subject_id as "subjectId", o.truth_layer as layer,
@@ -55,6 +55,7 @@ export async function readRetrievalTransaction(sql:postgres.TransactionSql,reque
         from public.observation o
         left join public.observation_derivation d on d.observation_id = o.id
         join public.object_ref r on r.id = o.id join public.object_ref s on s.id = o.subject_id
+        where s.attention_tier = 'stamped'
         order by o.id`;
       if (observations.length > 50000) throw new Error("READER_EVIDENCE_LIMIT");
       const dependencies = await sql<NonNullable<ReaderData["dependencies"]>>`select observation_id as "observationId",
@@ -122,7 +123,7 @@ export async function readRetrievalTransaction(sql:postgres.TransactionSql,reque
         join public.capture_request request on request.snapshot_id=s.id
         join public.encounter e on e.id=request.encounter_id and e.snapshot_id=s.id
         join public.artifact a on a.id=s.artifact_id and a.migration_key like 'capture-source-v1:%'
-        join public.object_ref ar on ar.id=a.id and ar.kind='artifact' and ar.archived_at is null
+        join public.object_ref ar on ar.id=a.id and ar.kind='artifact' and ar.archived_at is null and ar.attention_tier='stamped'
         join public.object_ref er on er.id=e.id and er.archived_at is null
         join public.processing_head h on h.scope_key='parse:snapshot:' || s.id::text
         join public.processing_job j on j.scope_key=h.scope_key and j.input_fingerprint=h.input_fingerprint
@@ -178,7 +179,7 @@ export async function readRetrievalTransaction(sql:postgres.TransactionSql,reque
           select p.id, p.name, p.headline, p.location
           from public.person p
           join public.object_ref r on r.id = p.id
-          where r.archived_at is null
+          where r.archived_at is null and r.attention_tier = 'stamped'
             and not exists (select 1 from public.object_alias a where a.former_object_id = p.id)
           order by p.id
         `;
@@ -187,7 +188,7 @@ export async function readRetrievalTransaction(sql:postgres.TransactionSql,reque
           select r.person_id as "personId", r.id, r.title, r.description, r.domain, r.domain_confidence as "classificationConfidence", r.enrichment_prompt_version as "classificationProvenance", o.display_name as "organisationName"
           from public.role r
           left join public.organisation o on o.id = r.organisation_id
-          join public.object_ref ref on ref.id = r.person_id and ref.archived_at is null
+          join public.object_ref ref on ref.id = r.person_id and ref.archived_at is null and ref.attention_tier = 'stamped'
           where not exists (select 1 from public.object_alias a where a.former_object_id = r.person_id)
           order by r.sort_index
         `;
@@ -195,7 +196,7 @@ export async function readRetrievalTransaction(sql:postgres.TransactionSql,reque
         const educationRows = await sql<{ personId: string; school: string | null; fieldOfStudy: string | null; degree: string | null }[]>`
           select e.person_id as "personId", e.school, e.field_of_study as "fieldOfStudy", e.degree
           from public.education e
-          join public.object_ref ref on ref.id = e.person_id and ref.archived_at is null
+          join public.object_ref ref on ref.id = e.person_id and ref.archived_at is null and ref.attention_tier = 'stamped'
           where not exists (select 1 from public.object_alias a where a.former_object_id = e.person_id)
           order by e.sort_index
         `;
@@ -211,7 +212,7 @@ export async function readRetrievalTransaction(sql:postgres.TransactionSql,reque
           select r.id, r.from_object_id as "personId", c.id as "conceptId", c.label as "conceptLabel"
           from public.relationship r
           join public.concept c on c.id = r.to_object_id
-          join public.object_ref ref on ref.id = r.from_object_id and ref.kind = 'person' and ref.archived_at is null
+          join public.object_ref ref on ref.id = r.from_object_id and ref.kind = 'person' and ref.archived_at is null and ref.attention_tier = 'stamped'
           where r.predicate = 'associated_with_concept' and r.state = 'active'
             and r.origin_key='reviewed-concept-v1:'||r.from_object_id::text||':'||r.to_object_id::text
             and not exists(select 1 from public.object_alias a where a.former_object_id=r.from_object_id)

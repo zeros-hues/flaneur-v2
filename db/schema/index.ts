@@ -15,3 +15,4 @@ export * from "./sessions";
 export * from "./walk";
 export * from "./index-receipt";
 export * from "./specimen";
+export * from "./import-batch";

@@ -27,6 +27,14 @@ export const EXPORT_SPECIMEN_CATALOG: ExportTable = {
     ['extracted_at','timestamp with time zone',false],
   ].map(([name,type,nullable])=>({name:name as string,type:type as string,nullable:nullable as boolean})),
 };
+export const EXPORT_IMPORT_CATALOG: ExportTable = {
+  name: 'import_batch', primaryKey: ['id'], columns: [
+    ['id','uuid',false],['source_kind','text',false],['source_hash','text',false],['file_name','text',true],
+    ['status','text',false],['total_rows','integer',false],['inserted_count','integer',false],
+    ['skipped_count','integer',false],['error_count','integer',false],['last_cursor','integer',false],
+    ['error_summary','jsonb',true],['started_at','timestamp with time zone',false],['finished_at','timestamp with time zone',true],
+  ].map(([name,type,nullable])=>({name:name as string,type:type as string,nullable:nullable as boolean})),
+};
 export const EXPORT_WALK_CATALOG: ExportTable[] = [
   {name:"walk_session",primaryKey:["id"],columns:[
     ["id","uuid",false],["owner_id","uuid",false],["local_day","date",false],["timezone","text",false],
@@ -57,10 +65,13 @@ export function validateExportCatalog(raw: unknown): ExportTable[] {
   const withReceipts = tables.some(t=>t.name===EXPORT_INDEX_RECEIPT_CATALOG.name);
   const withMedia = tables.some(t=>EXPORT_MEDIA_CATALOG.some(m=>m.name===t.name));
   const withSpecimen = tables.some(t=>t.name===EXPORT_SPECIMEN_CATALOG.name);
+  const withImport = tables.some(t=>t.name===EXPORT_IMPORT_CATALOG.name);
   const expected: string[] = tables.length === EXPORT_TABLES.length ? [...EXPORT_TABLES] :
     [...EXPORT_TABLES,...EXPORT_WALK_CATALOG.map(t=>t.name),...(withReceipts?[EXPORT_INDEX_RECEIPT_CATALOG.name]:[]),
-      ...(withMedia?EXPORT_MEDIA_CATALOG.map(t=>t.name):[]),...(withSpecimen?[EXPORT_SPECIMEN_CATALOG.name]:[])];
-  if((withMedia||withSpecimen)&&!withReceipts)throw new Error('EXPORT_SCHEMA_UNREVIEWED');
+      ...(withMedia?EXPORT_MEDIA_CATALOG.map(t=>t.name):[]),...(withSpecimen?[EXPORT_SPECIMEN_CATALOG.name]:[]),
+      ...(withImport?[EXPORT_IMPORT_CATALOG.name]:[])];
+  if((withMedia||withSpecimen||withImport)&&!withReceipts)throw new Error('EXPORT_SCHEMA_UNREVIEWED');
+  if(withImport&&!withSpecimen)throw new Error('EXPORT_SCHEMA_UNREVIEWED');
   if (tables.length !== expected.length || new Set(tables.map((t) => t.name)).size !== tables.length ||
       expected.some((name) => !tables.some((t) => t.name === name))) throw new Error("EXPORT_SCHEMA_UNREVIEWED");
   for (const table of tables) {
@@ -69,7 +80,7 @@ export function validateExportCatalog(raw: unknown): ExportTable[] {
         table.primaryKey.some((name) => !names.includes(name))) throw new Error("EXPORT_SCHEMA_INVALID");
     if (names.some((name) => /password|credential|secret|api_key|access_token|refresh_token/.test(name)))
       throw new Error("EXPORT_CREDENTIAL_COLUMN");
-    const walk = [...EXPORT_WALK_CATALOG,EXPORT_INDEX_RECEIPT_CATALOG,...EXPORT_MEDIA_CATALOG,EXPORT_SPECIMEN_CATALOG].find(t=>t.name===table.name);
+    const walk = [...EXPORT_WALK_CATALOG,EXPORT_INDEX_RECEIPT_CATALOG,...EXPORT_MEDIA_CATALOG,EXPORT_SPECIMEN_CATALOG,EXPORT_IMPORT_CATALOG].find(t=>t.name===table.name);
     if (walk && (JSON.stringify(table.primaryKey)!==JSON.stringify(walk.primaryKey) ||
       table.columns.length!==walk.columns.length || walk.columns.some(expected=>!table.columns.some(actual=>
         actual.name===expected.name&&actual.type===expected.type&&actual.nullable===expected.nullable))))
@@ -88,11 +99,12 @@ export async function buildMemoryExport(source: ExportSource, rawLimits: unknown
     const withReceipts=tables.some(table=>table.name===EXPORT_INDEX_RECEIPT_CATALOG.name);
     const withMedia=tables.some(table=>table.name==='snapshot_media_intent');
     const withSpecimen=tables.some(table=>table.name===EXPORT_SPECIMEN_CATALOG.name);
+    const withImport=tables.some(table=>table.name===EXPORT_IMPORT_CATALOG.name);
     const withWalk = tables.length >= EXPORT_TABLES.length + EXPORT_WALK_CATALOG.length;
     const sourceNeutral=tables.find(table=>table.name==='person')?.columns.some(column=>column.name==='profile_url'&&column.nullable)===true;
     if(sourceNeutral&&!withWalk)throw new Error('EXPORT_SCHEMA_UNREVIEWED');
     if(withReceipts&&!sourceNeutral)throw new Error('EXPORT_SCHEMA_UNREVIEWED');
-    const result = { format: "flaneur-memory", version: withSpecimen ? 6 : withMedia ? 5 : withReceipts ? 4 : withWalk ? 3 : 2, schemaTag: withSpecimen ? "0020-intelligence-v1" : withMedia ? 'media-preservation-v1' : withReceipts ? "0018" : sourceNeutral ? "0017" : withWalk ? "0016" : "0013", capturedAt,
+    const result = { format: "flaneur-memory", version: withImport ? 7 : withSpecimen ? 6 : withMedia ? 5 : withReceipts ? 4 : withWalk ? 3 : 2, schemaTag: withImport ? "0021-two-tier-import-v1" : withSpecimen ? "0020-intelligence-v1" : withMedia ? 'media-preservation-v1' : withReceipts ? "0018" : sourceNeutral ? "0017" : withWalk ? "0016" : "0013", capturedAt,
       encoding: "postgresql-text-cells", settings: { timezone: "UTC", dateStyle: "ISO, YMD",
         intervalStyle: "iso_8601", byteaOutput: "hex", extraFloatDigits: 3 },
       tables: [] as (ExportTable & { rows: (string | null)[][] })[] };
