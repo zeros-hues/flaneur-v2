@@ -12,7 +12,7 @@ import {
   type RefObject,
 } from "react";
 import { playSlipLockClick } from "@/lib/audio/hanko";
-import type { Block } from "@/lib/query/blocks";
+import type { Block, DormantMatchItem } from "@/lib/query/blocks";
 import type { EmptyReason } from "@/lib/search/types";
 import {
   buildStreetDossier,
@@ -24,6 +24,7 @@ import { AnswerBlock } from "./AnswerBlock";
 import { HankoSeal } from "./ArchivalStamps";
 import { ArchivalThumbnail } from "./ArchivalThumbnail";
 import { CyanotypeMapBloom } from "./CyanotypeMapBloom";
+import { DormantWhisperBand } from "./DormantWhisperBand";
 import { MemoryDossierPanel } from "./MemoryDossierPanel";
 import { SaveSearch, type SaveTarget } from "./PeopleBlock";
 import { TrajectoryArc } from "./TrajectoryArc";
@@ -192,12 +193,14 @@ function ArchivalSlipCard({
 export function BlockRenderer({
   query,
   blocks,
+  dormantMatches = [],
   save,
   stageRef,
   onClearToIdle,
 }: {
   query: string;
   blocks: Block[];
+  dormantMatches?: DormantMatchItem[];
   save: SaveTarget | null;
   stageRef: RefObject<HTMLDivElement | null>;
   onClearToIdle?: () => void;
@@ -375,6 +378,7 @@ export function BlockRenderer({
             <p className="q-empty">{dossier.emptyMessage}</p>
           </div>
         )}
+        <DormantWhisperBand matches={dormantMatches} hasStampedResults={false} />
       </div>
     );
   }
@@ -541,6 +545,11 @@ export function BlockRenderer({
             <SaveSearch {...save} />
           </div>
         )}
+
+        <DormantWhisperBand
+          matches={dormantMatches}
+          hasStampedResults={dossier.slips.length > 0 || dossier.patterns.length > 0}
+        />
       </div>
 
       <div className="street-right">

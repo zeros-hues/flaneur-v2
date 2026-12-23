@@ -19,8 +19,19 @@ export type Block =
 
 export type BlockType = Block["type"];
 
+export interface DormantMatchItem {
+  id: string;
+  kind: "person" | "artifact";
+  label: string;
+  subtitle: string | null;
+  sourceUrl: string | null;
+  href: string;
+}
+
 export interface QueryResponse {
   blocks: Block[];
   /** The search's routing, for "save this search"; null when no people search ran or it could not be routed. */
   routed_json: RoutedQuery | null;
+  /** Strictly secondary, opt-in recall from the Dormant Substratum (never mixed into Stamped Trail counts). */
+  dormant_matches?: DormantMatchItem[];
 }

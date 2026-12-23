@@ -1,0 +1,724 @@
+/* Person Dossier — Balanced 3-Column Broadsheet + Holistic Synthesis + Torn Le Billet Ticket.
+ * Direction A (Field Dossier — Luminous Edition):
+ * Strictly flat ink-on-paper: ZERO drop shadows, ZERO blue hover/focus borders,
+ * ZERO padded portrait mats, ZERO modals, ZERO raw ISO timestamps.
+ */
+
+.person-sheet {
+  --person-ledger-head: #F5F2EA;
+  --person-billet-bg: linear-gradient(180deg, #FAF6EC 0%, #F5F0E3 100%);
+  --person-scallop-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 6 L0 3 A3 3 0 0 1 6 3 A3 3 0 0 1 12 3 L12 6 Z' fill='%23FAF6EC'/%3E%3C/svg%3E");
+  --person-tear-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L120 0 L120 4 L112 7 L104 3 L95 8 L86 4 L77 7 L68 3 L58 8 L48 4 L39 7 L29 3 L20 8 L10 4 L0 7 Z' fill='%23F5F0E3'/%3E%3C/svg%3E");
+
+  display: grid;
+  grid-template-columns: minmax(210px, 20%) minmax(0, 54%) minmax(264px, 26%);
+  width: 100%;
+  max-width: 1440px;
+  min-height: calc(100vh - 64px);
+  margin: 0 auto;
+  color: var(--ink);
+}
+
+/* ---- 1. Left Margin (~20% — Sticky Section Index) -------------------------- */
+
+.person-index {
+  min-width: 0;
+  padding: 36px 24px 48px 36px;
+}
+
+.person-index__sticky {
+  position: sticky;
+  top: 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.person-index__back-row {
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--hairline-subtle);
+}
+
+.person-index__back {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--margin-text);
+  text-decoration: none;
+  background-image: none;
+  padding-bottom: 0;
+  transition: color var(--motion-utility) var(--ease-paper);
+}
+
+.person-index__back:hover,
+.person-index__back:focus-visible {
+  outline: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.person-index__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.person-index__item {
+  appearance: none;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 0 3px 11px;
+  margin-left: -2px;
+  background: transparent;
+  border: 0;
+  border-left: 2px solid transparent;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--margin-text);
+  cursor: pointer;
+  transition:
+    color var(--motion-utility) var(--ease-paper),
+    border-color var(--motion-micro) var(--ease-paper);
+}
+
+.person-index__item--active {
+  color: var(--ink);
+  font-weight: 500;
+  border-left-color: var(--highlight);
+}
+
+.person-index__item:focus-visible {
+  outline: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.person-index__sep {
+  opacity: 0.55;
+}
+
+.person-index__foot {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline-subtle);
+}
+
+/* ---- 2. Dead-Center Main Column (~54% — Broadsheet + Synthesis + Ledger) --- */
+
+.person-center {
+  min-width: 0;
+  padding: 36px 46px 76px;
+  border-left: 1px solid var(--hairline-subtle);
+  border-right: 1px solid var(--hairline-subtle);
+}
+
+.person-broadsheet {
+  scroll-margin-top: 28px;
+}
+
+.person-broadsheet__head {
+  margin-bottom: 22px;
+}
+
+.person-broadsheet__eyebrow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.person-broadsheet__eyebrow {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-blue);
+}
+
+.person-broadsheet__stamp-btn {
+  appearance: none;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ink-blue);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-blue);
+  cursor: pointer;
+  transition: color var(--motion-utility) var(--ease-paper);
+}
+
+.person-broadsheet__stamp-btn:hover {
+  color: var(--ink);
+  border-bottom-color: var(--highlight);
+}
+
+.person-broadsheet__error {
+  margin: 0 0 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--signal-red);
+}
+
+.person-broadsheet__name {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(30px, 2.7vw, 38px);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.person-broadsheet__subtitle {
+  margin: 10px 0 0;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.48;
+  color: var(--ink-quiet);
+}
+
+.person-broadsheet__meta-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline-subtle);
+}
+
+.person-broadsheet__meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--margin-text);
+}
+
+.person-broadsheet__dot {
+  opacity: 0.55;
+}
+
+.person-broadsheet__source {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-blue);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink-blue);
+  padding-bottom: 1px;
+  background-image: none;
+}
+
+/* Full-bleed unpadded portrait ("Dither the World. Never the Face.") */
+.person-portrait {
+  margin: 22px 0 24px;
+}
+
+.person-portrait__frame {
+  width: 100%;
+  max-width: 360px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  background: var(--linen);
+}
+
+.person-portrait__frame .archival-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  display: block;
+}
+
+.person-portrait__caption {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--margin-text);
+}
+
+.person-about {
+  margin-top: 20px;
+  max-width: 68ch;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.person-about__para {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+/* ---- Phase 1 Holistic Synthesis Band (Strictly Archival Cobalt Inferred) --- */
+
+.person-synthesis {
+  scroll-margin-top: 28px;
+  margin-top: 30px;
+  padding: 20px 22px;
+  background: var(--ink-blue-wash);
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.person-synthesis__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.person-synthesis__eyebrow {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-blue);
+}
+
+.person-synthesis__updated {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--margin-text);
+}
+
+.person-synthesis__summary {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.58;
+  color: var(--ink);
+}
+
+.person-synthesis__edge {
+  padding: 12px 14px;
+  background: var(--surface-dossier);
+  border: 1px solid var(--hairline);
+  border-left: 2px solid var(--highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.person-synthesis__edge-text {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.person-synthesis__block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.person-synthesis__sublabel {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-blue);
+}
+
+.person-synthesis__arcs,
+.person-synthesis__clusters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.person-synthesis__arc,
+.person-synthesis__cluster {
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline-subtle);
+}
+
+.person-synthesis__arc:first-child,
+.person-synthesis__cluster:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.person-synthesis__arc-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.person-synthesis__arc-rationale,
+.person-synthesis__cluster-evidence {
+  margin: 3px 0 0;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-quiet);
+}
+
+.person-synthesis__cluster-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.person-synthesis__cluster-name {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.person-synthesis__posture {
+  padding: 1px 6px;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-blue);
+}
+
+.person-synthesis__themes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.person-synthesis__theme {
+  padding: 3px 9px;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink);
+}
+
+/* ---- Double-Rule Archival Ledger & Provenance ------------------------------ */
+
+.person-ledger-divider {
+  margin: 36px 0 18px;
+  height: 4px;
+  border-top: 1px solid var(--hairline-strong);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.person-ledger__kicker {
+  margin: 0 0 18px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--margin-text);
+}
+
+.person-ledger-section {
+  scroll-margin-top: 28px;
+  margin-bottom: 18px;
+}
+
+.person-ledger-cell {
+  border: 1px solid var(--hairline);
+  background: var(--paper);
+}
+
+.person-ledger-cell__head {
+  margin: 0;
+  padding: 9px 14px;
+  background: var(--person-ledger-head);
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-quiet);
+}
+
+.person-ledger-cell__body {
+  padding: 14px 16px;
+}
+
+.person-rel-stack,
+.person-ledger-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ---- 3. Right Margin (~26% — Sticky Torn Le Billet Pocket Ticket) ---------- */
+
+.person-margin {
+  min-width: 0;
+  padding: 36px 28px 48px 24px;
+}
+
+.person-billet {
+  position: sticky;
+  top: 32px;
+  width: 100%;
+  max-width: 310px;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.person-billet__scallop-top {
+  display: block;
+  height: 6px;
+  width: 100%;
+  background-image: var(--person-scallop-top);
+  background-repeat: repeat-x;
+  background-size: 12px 6px;
+}
+
+.person-billet__body {
+  position: relative;
+  background: var(--person-billet-bg);
+  overflow: hidden;
+}
+
+.person-billet__grain {
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 220px 220px;
+  opacity: 0.025;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.person-billet__inner {
+  position: relative;
+  z-index: 1;
+  padding: 10px 18px 42px;
+}
+
+.person-billet__slip-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.person-billet__slip-no {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  color: var(--margin-text);
+}
+
+.person-billet__title-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.person-billet__title {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.person-billet__meta-row {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.person-billet__meta {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--margin-text);
+}
+
+.person-billet__notes-wrap {
+  padding-top: 14px;
+}
+
+.person-billet__feather-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.person-billet__feather {
+  flex: none;
+  color: var(--ink);
+}
+
+.person-billet__feather-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--margin-text);
+}
+
+.person-billet__seal-clip {
+  position: absolute;
+  right: 14px;
+  bottom: -14px;
+  z-index: 2;
+  color: var(--signal-red);
+  transform: rotate(-5deg);
+  pointer-events: none;
+}
+
+.person-billet__tear-bottom {
+  display: block;
+  height: 10px;
+  width: 100%;
+  background-image: var(--person-tear-bottom);
+  background-repeat: no-repeat;
+  background-size: 100% 10px;
+}
+
+/* ---- Responsive Collapse (Zero Horizontal Overflow at 375px) --------------- */
+
+@media (max-width: 1040px) {
+  .person-sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .person-index {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--hairline-subtle);
+  }
+
+  .person-index__sticky {
+    position: static;
+  }
+
+  .person-index__nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .person-index__item {
+    width: auto;
+    padding: 3px 0 3px 8px;
+  }
+
+  .person-center {
+    padding: 28px 24px 48px;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .person-margin {
+    padding: 0 24px 48px;
+  }
+
+  .person-billet {
+    position: static;
+    max-width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .person-index {
+    padding: 16px 18px 14px;
+  }
+
+  .person-center {
+    padding: 22px 18px 36px;
+  }
+
+  .person-margin {
+    padding: 0 18px 40px;
+  }
+
+  .person-synthesis {
+    padding: 16px;
+  }
+}
+
+/* ---- Reduced Motion -------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .person-index__back,
+  .person-index__item,
+  .person-broadsheet__stamp-btn {
+    transition-duration: 120ms !important;
+  }
+}
+
+[data-motion="reduce"] .person-index__back,
+[data-motion="reduce"] .person-index__item,
+[data-motion="reduce"] .person-broadsheet__stamp-btn {
+  transition-duration: 120ms !important;
+}

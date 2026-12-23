@@ -261,6 +261,7 @@ export function QuerySurface() {
                 key={run}
                 query={state.text}
                 blocks={state.response.blocks}
+                dormantMatches={state.response.dormant_matches ?? []}
                 stageRef={stageRef}
                 onClearToIdle={clearToIdle}
                 save={
