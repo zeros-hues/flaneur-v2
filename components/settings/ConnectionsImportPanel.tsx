@@ -29,11 +29,15 @@ interface ImportApiSummary {
   errors: Array<{ row: number; reason: string }>;
 }
 
+type ImportMode = "connections" | "saved_posts";
+
 const MAX_CSV_BYTES = 5 * 1024 * 1024;
+const MAX_JSON_BYTES = 10 * 1024 * 1024;
 
 /**
- * Two-step calm LinkedIn Connections.csv importer wired to POST /api/import/connections.
- * 1. Selecting/dropping a CSV runs a safe dryRun preview first.
+ * Two-step calm archive importer for both LinkedIn Connections.csv (`POST /api/import/connections`)
+ * and Saved Posts JSON (`POST /api/import/saved-posts`).
+ * 1. Selecting/dropping a file runs a safe dryRun preview first.
  * 2. Confirming imports in 40-row chunks strictly into the Dormant Substratum.
  */
 export function ConnectionsImportPanel({
@@ -48,44 +52,101 @@ export function ConnectionsImportPanel({
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [mode, setMode] = useState<ImportMode>("connections");
   const [dragOver, setDragOver] = useState(false);
   const [busy, setBusy] = useState<"preview" | "commit" | null>(null);
-  const [pendingFile, setPendingFile] = useState<{ name: string; csv: string } | null>(null);
+  const [pendingFile, setPendingFile] = useState<
+    | { kind: "connections"; name: string; csv: string }
+    | { kind: "saved_posts"; name: string; items: unknown[] }
+    | null
+  >(null);
   const [preview, setPreview] = useState<ImportApiSummary | null>(null);
   const [committed, setCommitted] = useState<ImportApiSummary | null>(null);
   const [stampPressed, setStampPressed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  function switchMode(next: ImportMode) {
+    if (busy) return;
+    setMode(next);
+    setPendingFile(null);
+    setPreview(null);
+    setCommitted(null);
+    setError(null);
+  }
+
   async function runPreview(file: File) {
     setError(null);
     setCommitted(null);
-    if (file.size > MAX_CSV_BYTES) {
-      setError("File exceeds the 5 MB upload cap. Use scripts/import/connections.mjs for larger archives.");
+    const maxBytes = mode === "connections" ? MAX_CSV_BYTES : MAX_JSON_BYTES;
+    if (file.size > maxBytes) {
+      setError(
+        mode === "connections"
+          ? "File exceeds the 5 MB upload cap. Use scripts/import/connections.mjs for larger archives."
+          : "File exceeds the 10 MB upload cap. Use scripts/import/saved-posts.mjs for larger archives.",
+      );
       return;
     }
 
     setBusy("preview");
     try {
-      const csv = await file.text();
-      const response = await fetch("/api/import/connections", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ csv, fileName: file.name, dryRun: true }),
-      });
-      if (!response.ok) {
-        setError(
-          response.status === 401
-            ? "Sign in again to import connections."
-            : response.status === 413
-              ? "File exceeds the 5 MB upload cap."
-              : "Could not read this CSV file. Ensure it is LinkedIn's Connections.csv export.",
-        );
-        return;
+      const rawText = await file.text();
+      if (mode === "connections") {
+        const response = await fetch("/api/import/connections", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ csv: rawText, fileName: file.name, dryRun: true }),
+        });
+        if (!response.ok) {
+          setError(
+            response.status === 401
+              ? "Sign in again to import connections."
+              : response.status === 413
+                ? "File exceeds the 5 MB upload cap."
+                : "Could not read this CSV file. Ensure it is LinkedIn's Connections.csv export.",
+          );
+          return;
+        }
+        const summary = (await response.json()) as ImportApiSummary;
+        setPendingFile({ kind: "connections", name: file.name, csv: rawText });
+        setPreview(summary);
+      } else {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch {
+          setError("Invalid JSON file. Export directly from the Flaneur Saved Posts Collector.");
+          return;
+        }
+        const items = Array.isArray(parsed)
+          ? parsed
+          : parsed !== null && typeof parsed === "object" && "items" in parsed && Array.isArray(parsed.items)
+            ? (parsed.items as unknown[])
+            : null;
+        if (!items) {
+          setError("Expected a JSON array of saved posts.");
+          return;
+        }
+        const response = await fetch("/api/import/saved-posts", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ items, fileName: file.name, dryRun: true }),
+        });
+        if (!response.ok) {
+          setError(
+            response.status === 401
+              ? "Sign in again to import saved posts."
+              : response.status === 413
+                ? "File exceeds the 10 MB upload cap."
+                : "Could not validate this Saved Posts JSON file.",
+          );
+          return;
+        }
+        const summary = (await response.json()) as ImportApiSummary;
+        setPendingFile({ kind: "saved_posts", name: file.name, items });
+        setPreview(summary);
       }
-      const summary = (await response.json()) as ImportApiSummary;
-      setPendingFile({ name: file.name, csv });
-      setPreview(summary);
     } catch {
       setError("Preview failed. Please try again.");
     } finally {
@@ -98,16 +159,18 @@ export function ConnectionsImportPanel({
     setBusy("commit");
     setError(null);
     try {
-      const response = await fetch("/api/import/connections", {
+      const endpoint =
+        pendingFile.kind === "connections" ? "/api/import/connections" : "/api/import/saved-posts";
+      const payload =
+        pendingFile.kind === "connections"
+          ? { csv: pendingFile.csv, fileName: pendingFile.name, dryRun: false, chunkSize: 40 }
+          : { items: pendingFile.items, fileName: pendingFile.name, dryRun: false, chunkSize: 40 };
+
+      const response = await fetch(endpoint, {
         method: "POST",
         credentials: "same-origin",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          csv: pendingFile.csv,
-          fileName: pendingFile.name,
-          dryRun: false,
-          chunkSize: 40,
-        }),
+        body: JSON.stringify(payload),
       });
       if (!response.ok) {
         setError(
@@ -158,9 +221,40 @@ export function ConnectionsImportPanel({
         </div>
       </div>
 
+      <div className="import-panel__tabs" role="tablist" aria-label="Import format">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "connections"}
+          className={`import-panel__tab${mode === "connections" ? " import-panel__tab--active" : ""}`}
+          onClick={() => switchMode("connections")}
+        >
+          CONNECTIONS.CSV
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "saved_posts"}
+          className={`import-panel__tab${mode === "saved_posts" ? " import-panel__tab--active" : ""}`}
+          onClick={() => switchMode("saved_posts")}
+        >
+          SAVED POSTS.JSON
+        </button>
+      </div>
+
       <p className="import-panel__note">
-        Imported LinkedIn connections enter the <strong>Dormant Substratum</strong> — searchable on
-        demand from The Street without flooding your stamped trail, The Walk, or Atlas.
+        {mode === "connections" ? (
+          <>
+            Imported LinkedIn connections enter the <strong>Dormant Substratum</strong> — searchable
+            on demand from The Street without flooding your stamped trail, The Walk, or Atlas.
+          </>
+        ) : (
+          <>
+            Upload a JSON archive exported from the <strong>Flaneur Saved Posts Collector</strong>{" "}
+            (v0.3.2 on LinkedIn Saved Posts). Posts enter the <strong>Dormant Substratum</strong>{" "}
+            and promote seamlessly if re-captured via Le Billet.
+          </>
+        )}
       </p>
 
       <div
@@ -175,20 +269,30 @@ export function ConnectionsImportPanel({
         <input
           ref={fileInputRef}
           type="file"
-          accept=".csv,text/csv"
+          accept={mode === "connections" ? ".csv,text/csv" : ".json,application/json"}
           className="import-drop__input"
           onChange={handleFileChange}
-          aria-label="Choose LinkedIn Connections.csv file"
+          aria-label={
+            mode === "connections"
+              ? "Choose LinkedIn Connections.csv file"
+              : "Choose Saved Posts JSON file"
+          }
         />
         <p className="import-drop__title">
           {busy === "preview"
-            ? "Inspecting Connections.csv…"
+            ? mode === "connections"
+              ? "Inspecting Connections.csv…"
+              : "Inspecting Saved Posts JSON…"
             : pendingFile
               ? pendingFile.name
-              : "Drop LinkedIn Connections.csv here"}
+              : mode === "connections"
+                ? "Drop LinkedIn Connections.csv here"
+                : "Drop flaneur-saved-posts.json here"}
         </p>
         <p className="import-drop__sub">
-          RFC-4180 CSV · up to 5 MB · previews parsed rows before writing
+          {mode === "connections"
+            ? "RFC-4180 CSV · up to 5 MB · previews parsed rows before writing"
+            : "Saved Posts JSON · up to 10 MB · previews valid posts before writing"}
         </p>
         <button
           type="button"
@@ -196,7 +300,7 @@ export function ConnectionsImportPanel({
           disabled={busy !== null}
           onClick={() => fileInputRef.current?.click()}
         >
-          SELECT CSV FILE →
+          {mode === "connections" ? "SELECT CSV FILE →" : "SELECT JSON FILE →"}
         </button>
       </div>
 

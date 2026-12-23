@@ -277,6 +277,37 @@
   color: var(--ink);
 }
 
+.import-panel__tabs {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1px solid var(--hairline-subtle);
+}
+
+.import-panel__tab {
+  appearance: none;
+  padding: 6px 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--margin-text);
+  cursor: pointer;
+  transition:
+    color var(--motion-utility) var(--ease-paper),
+    border-color var(--motion-micro) var(--ease-paper);
+}
+
+.import-panel__tab--active {
+  color: var(--ink);
+  font-weight: 500;
+  border-bottom-color: var(--ink-blue);
+}
+
 .import-panel__note {
   margin: 0;
   font-size: 13.5px;
