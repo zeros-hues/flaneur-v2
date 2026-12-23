@@ -7,6 +7,30 @@ import { EMBEDDING_MODEL_ID } from "./config";
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const EMBED_BATCH = 100;
 const RETRIES = 3;
+const MAX_RETRY_AFTER_MS = 60_000;
+
+/** Parses an HTTP Retry-After header (delta-seconds or HTTP-date), clamped to 0..60s. */
+export function parseRetryAfterMs(headerValue: string | null | undefined, nowMs = Date.now()): number | null {
+  const trimmed = headerValue?.trim();
+  if (!trimmed) return null;
+  if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
+    const seconds = Number(trimmed);
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      return Math.min(MAX_RETRY_AFTER_MS, Math.round(seconds * 1000));
+    }
+  }
+  const dateMs = Date.parse(trimmed);
+  if (!Number.isNaN(dateMs)) {
+    return Math.min(MAX_RETRY_AFTER_MS, Math.max(0, dateMs - nowMs));
+  }
+  return null;
+}
+
+/** True when a Gemini API error indicates daily quota exhaustion (non-recoverable via short retries). */
+export function isDailyQuotaError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  return /PerDay/i.test(message);
+}
 
 function apiKey(): string {
   const key = process.env.GEMINI_API_KEY?.trim().replace(/^"(.*)"$/, "$1");
@@ -26,13 +50,15 @@ async function post(path: string, body: unknown): Promise<unknown> {
 
     const detail = await response.text().catch(() => "");
     // A per-day quota will not recover within any backoff; retrying only burns time.
-    const daily = /PerDay/.test(detail);
+    const daily = /PerDay/i.test(detail);
     const retryable = (response.status === 429 && !daily) || response.status >= 500;
     if (!retryable || attempt >= RETRIES) {
       const quota = /Quota exceeded for metric: [^\n"]*/.exec(detail)?.[0];
       throw new Error(`Gemini ${path} failed: HTTP ${response.status} ${quota ?? detail.slice(0, 300)}`);
     }
-    await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+    const retryAfterMs = parseRetryAfterMs(response.headers.get("retry-after"));
+    const backoffMs = retryAfterMs ?? Math.min(MAX_RETRY_AFTER_MS, 1000 * 2 ** attempt);
+    await new Promise((r) => setTimeout(r, backoffMs));
   }
 }
 

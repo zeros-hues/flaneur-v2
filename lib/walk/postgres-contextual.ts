@@ -9,7 +9,7 @@ export async function contextualCandidatesTransaction(tx: postgres.TransactionSq
     select r.id,r.kind,case when r.kind='person' then p.name else coalesce(a.body_text,a.source_url) end as label,
       to_char(coalesce(p.first_captured_at,a.captured_at,r.created_at) at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as "savedAt"
     from public.object_ref r left join public.person p on p.id=r.id left join public.artifact a on a.id=r.id
-    where r.kind in ('person','artifact') and r.archived_at is null
+    where r.kind in ('person','artifact') and r.archived_at is null and r.attention_tier='stamped'
       and not exists(select 1 from public.object_alias x where x.former_object_id=r.id) order by r.id`;
   const byId = new Map(rows.map(row => [row.id, row]));
   return output.candidates.flatMap(candidate => {

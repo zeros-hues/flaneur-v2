@@ -108,10 +108,30 @@ export interface DiversifiedCandidate<T> {
   hasUserObservation: boolean;
 }
 
+/** Multi-author social/publishing platforms where distinct authors share one root domain. */
+export const MULTI_AUTHOR_DOMAINS = new Set([
+  "linkedin.com",
+  "x.com",
+  "twitter.com",
+  "medium.com",
+  "substack.com",
+  "youtube.com",
+]);
+
+function isMultiAuthorDomain(domain: string): boolean {
+  const normalized = domain.trim().toLowerCase().replace(/^www\./, "");
+  if (MULTI_AUTHOR_DOMAINS.has(normalized)) return true;
+  for (const root of MULTI_AUTHOR_DOMAINS) {
+    if (normalized.endsWith(`.${root}`)) return true;
+  }
+  return false;
+}
+
 /**
  * Deterministic diversity pass:
  * - Deduplicates identical target objects
- * - Suppresses near-identical artifacts from the same author or source domain once threshold reached
+ * - Suppresses near-identical artifacts from the same author or single-publisher domain once threshold reached
+ * - Does NOT apply the 2-per-domain cap across unrelated authors on multi-author platforms when authorId is absent
  * - Preserves deterministic tie-breaking by score and candidate ID
  */
 export function applyDeterministicDiversity<T extends { candidate: Candidate; score: number }>(
@@ -138,9 +158,10 @@ export function applyDeterministicDiversity<T extends { candidate: Candidate; sc
       }
     }
 
-    // Check source domain limit
+    // Check source domain limit (multi-author platforms are governed by authorId, never a global domain cap)
     const sourceDomain = candidate.sourceDomain;
-    if (sourceDomain) {
+    const applyDomainCap = Boolean(sourceDomain && !isMultiAuthorDomain(sourceDomain));
+    if (sourceDomain && applyDomainCap) {
       const currentDomainCount = domainCounts.get(sourceDomain) ?? 0;
       if (currentDomainCount >= config.diversity.maxPerAuthorOrSource) {
         const hasUserObservation = candidate.evidence.some((e) => e.layer === "user");
@@ -150,7 +171,7 @@ export function applyDeterministicDiversity<T extends { candidate: Candidate; sc
 
     seenCandidateIds.add(candidate.id);
     if (authorId) authorCounts.set(authorId, (authorCounts.get(authorId) ?? 0) + 1);
-    if (sourceDomain) domainCounts.set(sourceDomain, (domainCounts.get(sourceDomain) ?? 0) + 1);
+    if (sourceDomain && applyDomainCap) domainCounts.set(sourceDomain, (domainCounts.get(sourceDomain) ?? 0) + 1);
     result.push(item);
 
     if (result.length >= config.diversity.maxSurfacedMatches) break;

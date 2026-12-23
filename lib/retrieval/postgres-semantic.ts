@@ -48,7 +48,7 @@ export async function generateSemanticCandidates(
   const qLiteral = sql`${toVectorLiteral(queryVector)}::vector`;
   const cLiteral = sql`${toVectorLiteral(conceptQueryVector)}::vector`;
 
-  // 1. Artifact Candidates (top 25)
+  // 1. Stamped Artifact Candidates (top 25)
   const artifactRows = await sql<{
     id: string;
     personId: string | null;
@@ -58,14 +58,14 @@ export async function generateSemanticCandidates(
     select a.id, a.person_id as "personId", a.source_url as "sourceUrl",
            1 - (a.item_embedding <=> ${qLiteral}) as similarity
     from public.artifact a
-    join public.object_ref r on r.id = a.id and r.kind = 'artifact' and r.archived_at is null
+    join public.object_ref r on r.id = a.id and r.kind = 'artifact' and r.archived_at is null and r.attention_tier = 'stamped'
     where a.item_embedding is not null
       and not exists (select 1 from public.object_alias alias where alias.former_object_id = a.id)
     order by a.item_embedding <=> ${qLiteral} asc
     limit 25
   `;
 
-  // 2. Person Candidates (top 25)
+  // 2. Stamped Person Candidates (top 25)
   const personRows = await sql<{
     id: string;
     similarity: number;
@@ -73,7 +73,7 @@ export async function generateSemanticCandidates(
     select p.id,
            1 - (p.profile_embedding <=> ${qLiteral}) as similarity
     from public.person p
-    join public.object_ref r on r.id = p.id and r.kind = 'person' and r.archived_at is null
+    join public.object_ref r on r.id = p.id and r.kind = 'person' and r.archived_at is null and r.attention_tier = 'stamped'
     where p.profile_embedding is not null
       and not exists (select 1 from public.object_alias alias where alias.former_object_id = p.id)
     order by p.profile_embedding <=> ${qLiteral} asc
@@ -139,7 +139,7 @@ export async function generateSemanticCandidates(
       select l.artifact_id as "artifactId", l.concept_id as "conceptId"
       from public.concept_link l
       join public.artifact artifact on artifact.id=l.artifact_id
-      join public.object_ref r on r.id = l.artifact_id and r.kind = 'artifact' and r.archived_at is null
+      join public.object_ref r on r.id = l.artifact_id and r.kind = 'artifact' and r.archived_at is null and r.attention_tier = 'stamped'
       where l.concept_id = any(${conceptIds})
         and (artifact.migration_key not like 'capture-source-v1:%' or artifact.migration_key is null or exists(
           select 1 from public.observation o join public.processing_head h
@@ -180,7 +180,7 @@ export async function generateSemanticCandidates(
     }[]>`
       select r.from_object_id as "personId", r.to_object_id as "conceptId"
       from public.relationship r
-      join public.object_ref p on p.id = r.from_object_id and p.kind = 'person' and p.archived_at is null
+      join public.object_ref p on p.id = r.from_object_id and p.kind = 'person' and p.archived_at is null and p.attention_tier = 'stamped'
       where r.predicate = 'associated_with_concept' and r.state = 'active'
         and r.to_object_id = any(${conceptIds})
       limit 100
@@ -206,4 +206,199 @@ export async function generateSemanticCandidates(
   }
 
   return [...candidatesById.values()];
+}
+
+export interface DormantSearchResult {
+  id: string;
+  kind: "person" | "artifact";
+  label: string;
+  subtitle: string | null;
+  sourceUrl: string | null;
+  score: number;
+  matchBasis: "semantic" | "lexical";
+}
+
+export interface DormantSearchOptions {
+  limit?: number;
+  kinds?: Array<"person" | "artifact">;
+  minSemanticFloor?: number;
+  embedQuery?: (text: string) => Promise<number[] | null>;
+}
+
+function escapeIlike(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+/**
+ * Explicit secondary recall over the Dormant Substratum (bulk-imported Connections & Saved Posts).
+ * Bounded by HNSW cosine similarity + lexical fallback so it never scans the full population.
+ */
+export async function searchDormantArchive(
+  sql: postgres.Sql | postgres.TransactionSql,
+  queryText: string,
+  options: DormantSearchOptions = {},
+): Promise<DormantSearchResult[]> {
+  const q = sql as postgres.TransactionSql;
+  const trimmed = queryText.trim();
+  if (!trimmed) return [];
+
+  const limit = Math.max(1, Math.min(options.limit ?? 10, 50));
+  const kinds = options.kinds?.length ? options.kinds : (["person", "artifact"] as Array<"person" | "artifact">);
+  const minSemanticFloor = options.minSemanticFloor ?? SCORING_CONFIG.floors.minSemanticFloor;
+  const includePeople = kinds.includes("person");
+  const includeArtifacts = kinds.includes("artifact");
+
+  let queryVector: number[] | null = null;
+  try {
+    if (options.embedQuery) {
+      queryVector = await options.embedQuery(trimmed);
+    } else {
+      const [vec] = await embed([trimmed], "RETRIEVAL_QUERY");
+      queryVector = vec ?? null;
+    }
+  } catch {
+    queryVector = null;
+  }
+
+  const byId = new Map<string, DormantSearchResult>();
+
+  if (queryVector) {
+    const qLiteral = q`${toVectorLiteral(queryVector)}::vector`;
+    if (includePeople) {
+      const rows = await q<{
+        id: string;
+        name: string;
+        headline: string | null;
+        profileUrl: string | null;
+        similarity: number;
+      }[]>`
+        select p.id, p.name, p.headline, p.profile_url as "profileUrl",
+               1 - (p.profile_embedding <=> ${qLiteral}) as similarity
+        from public.person p
+        join public.object_ref r on r.id = p.id and r.kind = 'person' and r.archived_at is null and r.attention_tier = 'dormant'
+        where p.profile_embedding is not null
+          and not exists (select 1 from public.object_alias alias where alias.former_object_id = p.id)
+        order by p.profile_embedding <=> ${qLiteral} asc
+        limit ${limit}
+      `;
+      for (const row of rows) {
+        const score = Number(row.similarity);
+        if (score >= minSemanticFloor) {
+          byId.set(row.id, {
+            id: row.id,
+            kind: "person",
+            label: row.name,
+            subtitle: row.headline,
+            sourceUrl: row.profileUrl,
+            score,
+            matchBasis: "semantic",
+          });
+        }
+      }
+    }
+    if (includeArtifacts) {
+      const rows = await q<{
+        id: string;
+        bodyText: string | null;
+        authorHeadline: string | null;
+        sourceUrl: string;
+        similarity: number;
+      }[]>`
+        select a.id, a.body_text as "bodyText", a.author_headline_snapshot as "authorHeadline",
+               a.source_url as "sourceUrl",
+               1 - (a.item_embedding <=> ${qLiteral}) as similarity
+        from public.artifact a
+        join public.object_ref r on r.id = a.id and r.kind = 'artifact' and r.archived_at is null and r.attention_tier = 'dormant'
+        where a.item_embedding is not null
+          and not exists (select 1 from public.object_alias alias where alias.former_object_id = a.id)
+        order by a.item_embedding <=> ${qLiteral} asc
+        limit ${limit}
+      `;
+      for (const row of rows) {
+        const score = Number(row.similarity);
+        if (score >= minSemanticFloor) {
+          const preview = (row.bodyText ?? row.sourceUrl).replace(/\s+/g, " ").trim().slice(0, 140);
+          byId.set(row.id, {
+            id: row.id,
+            kind: "artifact",
+            label: preview || row.sourceUrl,
+            subtitle: row.authorHeadline,
+            sourceUrl: row.sourceUrl,
+            score,
+            matchBasis: "semantic",
+          });
+        }
+      }
+    }
+  }
+
+  // Bounded lexical fallback (ensures exact name/title/keyword hits work even before embeddings complete)
+  if (byId.size < limit) {
+    const pattern = `%${escapeIlike(trimmed)}%`;
+    const remaining = limit - byId.size;
+    if (includePeople) {
+      const rows = await q<{
+        id: string;
+        name: string;
+        headline: string | null;
+        profileUrl: string | null;
+      }[]>`
+        select p.id, p.name, p.headline, p.profile_url as "profileUrl"
+        from public.person p
+        join public.object_ref r on r.id = p.id and r.kind = 'person' and r.archived_at is null and r.attention_tier = 'dormant'
+        where (p.name ilike ${pattern} escape '\\' or coalesce(p.headline, '') ilike ${pattern} escape '\\')
+          and not exists (select 1 from public.object_alias alias where alias.former_object_id = p.id)
+        order by p.first_captured_at desc, p.id asc
+        limit ${remaining}
+      `;
+      for (const row of rows) {
+        if (!byId.has(row.id)) {
+          byId.set(row.id, {
+            id: row.id,
+            kind: "person",
+            label: row.name,
+            subtitle: row.headline,
+            sourceUrl: row.profileUrl,
+            score: 0.55,
+            matchBasis: "lexical",
+          });
+        }
+      }
+    }
+    if (includeArtifacts && byId.size < limit) {
+      const rows = await q<{
+        id: string;
+        bodyText: string | null;
+        authorHeadline: string | null;
+        sourceUrl: string;
+      }[]>`
+        select a.id, a.body_text as "bodyText", a.author_headline_snapshot as "authorHeadline",
+               a.source_url as "sourceUrl"
+        from public.artifact a
+        join public.object_ref r on r.id = a.id and r.kind = 'artifact' and r.archived_at is null and r.attention_tier = 'dormant'
+        where (coalesce(a.body_text, '') ilike ${pattern} escape '\\' or coalesce(a.author_headline_snapshot, '') ilike ${pattern} escape '\\')
+          and not exists (select 1 from public.object_alias alias where alias.former_object_id = a.id)
+        order by a.captured_at desc, a.id asc
+        limit ${limit}
+      `;
+      for (const row of rows) {
+        if (!byId.has(row.id)) {
+          const preview = (row.bodyText ?? row.sourceUrl).replace(/\s+/g, " ").trim().slice(0, 140);
+          byId.set(row.id, {
+            id: row.id,
+            kind: "artifact",
+            label: preview || row.sourceUrl,
+            subtitle: row.authorHeadline,
+            sourceUrl: row.sourceUrl,
+            score: 0.55,
+            matchBasis: "lexical",
+          });
+        }
+      }
+    }
+  }
+
+  return [...byId.values()]
+    .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.id.localeCompare(b.id)))
+    .slice(0, limit);
 }

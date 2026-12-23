@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type postgres from "postgres";
+import { promoteToStamped } from "../memory/attention-tier";
 import type { CaptureSourcePlan } from "./source-plan";
 
 export interface CaptureSourceResolution {artifactId:string|null;state:"created"|"matched"|"unresolved";reason:string|null}
@@ -18,6 +19,7 @@ export async function resolveCaptureSource(sql:postgres.TransactionSql,plan:Capt
     existing.migration_key!==plan.migrationKey||existing.resolution_layer!=="extracted"||existing.assertion_id!==null)
    return {artifactId:null,state:"unresolved",reason:"registered_source_conflict"};
   await sql`update public.artifact set last_captured_at=greatest(coalesce(last_captured_at,captured_at),${receivedAt}) where id=${existing.object_id}`;
+  await promoteToStamped(sql, existing.object_id, receivedAt);
   return {artifactId:existing.object_id,state:"matched",reason:null};
  }
  const id=randomUUID();

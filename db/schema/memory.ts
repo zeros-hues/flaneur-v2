@@ -9,7 +9,14 @@ export const objectRef = pgTable("object_ref", {
   kind: text("kind").notNull(),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
   archivedAt: timestamptz("archived_at"),
-}, (t) => [check("object_ref_kind", sql`${t.kind} in ('person','artifact','concept','organisation','encounter','observation')`)]);
+  attentionTier: text("attention_tier").notNull().default("stamped"),
+  promotedAt: timestamptz("promoted_at"),
+}, (t) => [
+  check("object_ref_kind", sql`${t.kind} in ('person','artifact','concept','organisation','encounter','observation')`),
+  check("object_ref_attention_tier", sql`${t.attentionTier} in ('stamped','dormant')`),
+  index("object_ref_stamped_kind_idx").on(t.kind, t.id).where(sql`${t.archivedAt} is null and ${t.attentionTier} = 'stamped'`),
+  index("object_ref_tier_kind_idx").on(t.attentionTier, t.kind, t.id).where(sql`${t.archivedAt} is null`),
+]);
 
 export const encounter = pgTable("encounter", {
   id: uuid("id").primaryKey().references(() => objectRef.id),
