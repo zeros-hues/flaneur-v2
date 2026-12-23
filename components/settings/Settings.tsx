@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { setPref, usePrefs } from "@/lib/prefs";
+import { useCallback, useState } from "react";
+import { OwnerLogout } from "@/components/auth/OwnerLogout";
+import { HankoSeal } from "@/components/query/ArchivalStamps";
+import { playHankoThud, playSlipLockClick } from "@/lib/audio/hanko";
+import { setPref, usePrefs, useReducedMotion } from "@/lib/prefs";
 import type { SearchHit } from "@/lib/search/types";
 import { formatDay } from "@/lib/views/format";
-import { OwnerLogout } from "@/components/auth/OwnerLogout";
+import { ConnectionsImportPanel, type ImportHistoryRow } from "./ConnectionsImportPanel";
 import { NotebookExport } from "./NotebookExport";
 import "./settings.css";
 
@@ -14,6 +17,16 @@ export interface SavedQueryRow {
   text: string;
   lastRunAt: string | null;
 }
+
+type SettingsSectionKey = "sensory" | "import" | "tools" | "trails" | "session";
+
+const SECTIONS: ReadonlyArray<{ key: SettingsSectionKey; code: string; label: string }> = [
+  { key: "sensory", code: "01", label: "SENSORY" },
+  { key: "import", code: "02", label: "ARCHIVE IMPORT" },
+  { key: "tools", code: "03", label: "EXTENSION & EXPORT" },
+  { key: "trails", code: "04", label: "SAVED TRAILS" },
+  { key: "session", code: "05", label: "SESSION" },
+];
 
 type Run =
   | { kind: "idle" }
@@ -35,7 +48,6 @@ function SavedQuery({ query }: { query: SavedQueryRow }) {
   const lastRun = run.kind === "done" ? run.at : query.lastRunAt;
   return (
     <li className="settings-query">
-      {/* Signal-red marks a saved query whose results changed: restrained live relevance. */}
       <p className="settings-query__text" data-new={run.kind === "done" && run.isNew ? "" : undefined}>
         {query.text}
         {run.kind === "done" && run.isNew && (
@@ -48,11 +60,11 @@ function SavedQuery({ query }: { query: SavedQueryRow }) {
         <span>{lastRun ? `last run ${formatDay(new Date(lastRun))}` : "not run yet"}</span>
         {run.kind === "running" ? (
           <span className="settings-thinking" role="status">
-            thinking...
+            tracing…
           </span>
         ) : (
-          <button type="button" className="textlink" onClick={() => void go()}>
-            run
+          <button type="button" className="settings-action-link" onClick={() => void go()}>
+            RUN →
           </button>
         )}
       </p>
@@ -77,51 +89,190 @@ function SavedQuery({ query }: { query: SavedQueryRow }) {
   );
 }
 
-export function Settings({ saved }: { saved: SavedQueryRow[] }) {
+/**
+ * Page 04: Settings (FL-04) — Balanced 2-Column Luminous Archival Ledger.
+ * Includes sensory/motion preferences with live FL / 04 test stamp, two-step Connections.csv
+ * Dormant Substratum importer, Chrome extension package, notebook export, and saved trails.
+ */
+export function Settings({
+  saved,
+  importHistory = [],
+  stampedCount = 0,
+  dormantCount = 0,
+}: {
+  saved: SavedQueryRow[];
+  importHistory?: ImportHistoryRow[];
+  stampedCount?: number;
+  dormantCount?: number;
+}) {
   const prefs = usePrefs();
+  const reducedMotion = useReducedMotion();
+  const [activeSection, setActiveSection] = useState<SettingsSectionKey>("sensory");
+  const [stampPressed, setStampPressed] = useState(false);
+
+  const jumpTo = useCallback(
+    (key: SettingsSectionKey) => {
+      setActiveSection(key);
+      playSlipLockClick();
+      const target = document.getElementById(`settings-${key}`);
+      if (target) {
+        target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      }
+    },
+    [reducedMotion],
+  );
+
+  function triggerTestStamp() {
+    playHankoThud();
+    setStampPressed(true);
+    window.setTimeout(() => setStampPressed(false), 180);
+  }
+
   return (
-    <div className="settings">
-      <OwnerLogout />
-      <section className="settings-section">
-        <h2 className="sheet-label">sound</h2>
-        <button type="button" className="textlink settings-toggle" aria-pressed={prefs.sound} onClick={() => setPref("sound", !prefs.sound)}>
-          {prefs.sound ? "on" : "off"}
-        </button>
-      </section>
+    <main className="settings-sheet">
+      <aside className="settings-index" aria-label="Settings sections">
+        <div className="settings-index__sticky">
+          <div className="settings-index__back-row">
+            <Link href="/" className="settings-index__back">
+              ← BACK TO STREET
+            </Link>
+          </div>
+          <nav className="settings-index__nav" aria-label="Jump to section">
+            {SECTIONS.map((item) => {
+              const active = activeSection === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={`settings-index__item${active ? " settings-index__item--active" : ""}`}
+                  aria-current={active ? "location" : undefined}
+                  onClick={() => jumpTo(item.key)}
+                >
+                  <span>{item.code}</span>
+                  <span className="settings-index__sep" aria-hidden="true">·</span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </aside>
 
-      <section className="settings-section">
-        <h2 className="sheet-label">motion</h2>
-        <button
-          type="button"
-          className="textlink settings-toggle"
-          aria-pressed={prefs.reduceMotion}
-          onClick={() => setPref("reduceMotion", !prefs.reduceMotion)}
-        >
-          {prefs.reduceMotion ? "always reduced" : "as your system sets it"}
-        </button>
-      </section>
+      <div className="settings-main">
+        <header className="settings-head">
+          <div>
+            <p className="settings-head__eyebrow">FL-04 · PERSONAL ARCHIVE LEDGER</p>
+            <h1 className="settings-head__title">Settings &amp; Archive</h1>
+          </div>
+          <HankoSeal code="04" size={34} pressed={stampPressed} className="settings-head__seal" />
+        </header>
 
-      <section className="settings-section">
-        <h2 className="sheet-label">extension</h2>
-        <a href="/flaneur-extension.zip" download>
-          download extension
-        </a>
-      </section>
+        {/* 01 · SENSORY & MOTION */}
+        <section id="settings-sensory" className="settings-cell">
+          <h2 className="settings-cell__head">01 · SENSORY &amp; MOTION</h2>
+          <div className="settings-cell__body">
+            <div className="settings-row">
+              <div>
+                <p className="settings-row__title">Dry-Ink Stamp Audio</p>
+                <p className="settings-row__desc">
+                  Quiet 180 Hz tactile impression thud when stamping notes, slips, or walk turns.
+                </p>
+              </div>
+              <div className="settings-row__controls">
+                <button
+                  type="button"
+                  className="settings-toggle"
+                  aria-pressed={prefs.sound}
+                  onClick={() => setPref("sound", !prefs.sound)}
+                >
+                  {prefs.sound ? "ON" : "OFF"}
+                </button>
+                <button
+                  type="button"
+                  className="settings-action-link"
+                  onClick={triggerTestStamp}
+                >
+                  TEST STAMP
+                </button>
+              </div>
+            </div>
 
-      <NotebookExport />
+            <div className="settings-row">
+              <div>
+                <p className="settings-row__title">Motion Physics</p>
+                <p className="settings-row__desc">
+                  Critically damped paper glides, or collapsed 120 ms opacity cross-fades.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="settings-toggle"
+                aria-pressed={prefs.reduceMotion}
+                onClick={() => setPref("reduceMotion", !prefs.reduceMotion)}
+              >
+                {prefs.reduceMotion ? "ALWAYS REDUCED" : "SYSTEM DEFAULT"}
+              </button>
+            </div>
+          </div>
+        </section>
 
-      <section className="settings-section">
-        <h2 className="sheet-label">saved queries</h2>
-        {saved.length ? (
-          <ol className="settings-queries">
-            {saved.map((q) => (
-              <SavedQuery key={q.id} query={q} />
-            ))}
-          </ol>
-        ) : (
-          <p className="settings-query__meta">None saved yet.</p>
-        )}
-      </section>
-    </div>
+        {/* 02 · ARCHIVE IMPORT (DORMANT SUBSTRATUM) */}
+        <section id="settings-import" className="settings-cell">
+          <h2 className="settings-cell__head">02 · ARCHIVE IMPORT (DORMANT SUBSTRATUM)</h2>
+          <div className="settings-cell__body">
+            <ConnectionsImportPanel
+              history={importHistory}
+              stampedCount={stampedCount}
+              dormantCount={dormantCount}
+            />
+          </div>
+        </section>
+
+        {/* 03 · EXTENSION & NOTEBOOK EXPORT */}
+        <section id="settings-tools" className="settings-cell">
+          <h2 className="settings-cell__head">03 · EXTENSION &amp; EXPORT</h2>
+          <div className="settings-cell__body">
+            <div className="settings-row">
+              <div>
+                <p className="settings-row__title">Le Billet Chrome Extension</p>
+                <p className="settings-row__desc">
+                  Borderless pocket ticket for capturing LinkedIn posts and profiles mid-stride.
+                </p>
+              </div>
+              <a href="/flaneur-extension.zip" download className="settings-action-link">
+                DOWNLOAD ZIP ↓
+              </a>
+            </div>
+            <div className="settings-export-wrap">
+              <NotebookExport />
+            </div>
+          </div>
+        </section>
+
+        {/* 04 · SAVED TRAILS */}
+        <section id="settings-trails" className="settings-cell">
+          <h2 className="settings-cell__head">04 · SAVED TRAILS</h2>
+          <div className="settings-cell__body">
+            {saved.length ? (
+              <ol className="settings-queries">
+                {saved.map((q) => (
+                  <SavedQuery key={q.id} query={q} />
+                ))}
+              </ol>
+            ) : (
+              <p className="settings-query__meta">None saved yet.</p>
+            )}
+          </div>
+        </section>
+
+        {/* 05 · SESSION */}
+        <section id="settings-session" className="settings-cell">
+          <h2 className="settings-cell__head">05 · SESSION</h2>
+          <div className="settings-cell__body">
+            <OwnerLogout />
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }

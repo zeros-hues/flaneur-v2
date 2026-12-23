@@ -9,10 +9,12 @@ import { useId } from "react";
 export function HankoSeal({
   pressed = false,
   size = 44,
+  code = "01",
   className,
 }: {
   pressed?: boolean;
   size?: number;
+  code?: string;
   className?: string;
 }) {
   const rawId = useId();
@@ -54,7 +56,7 @@ export function HankoSeal({
           fontFamily="var(--mono)"
           letterSpacing="-0.02em"
         >
-          01
+          {code}
         </text>
       </svg>
     </span>

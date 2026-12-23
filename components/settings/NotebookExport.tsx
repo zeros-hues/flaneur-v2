@@ -35,7 +35,7 @@ export function NotebookExport() {
       }
       const filename = response.headers
         .get("content-disposition")
-        ?.match(/filename="(flaneur-memory-v[23]-\d{4}-\d{2}-\d{2}\.json)"/)?.[1];
+        ?.match(/filename="(flaneur-memory-v[2-9]-\d{4}-\d{2}-\d{2}\.json)"/)?.[1];
       if (!filename || !response.headers.get("content-type")?.startsWith("application/json")) {
         throw new Error("INVALID_DOWNLOAD");
       }
