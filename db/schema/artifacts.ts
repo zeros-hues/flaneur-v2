@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { check, index, integer, pgTable, real, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
-import { bytea, embedding, ivfflatCosine, timestamptz } from "./columns";
+import { bytea, embedding, hnswCosine, timestamptz } from "./columns";
 import { artifactStatus, artifactType, captureType, scheduleAction } from "./enums";
 import { organisation, person } from "./people";
 
@@ -38,7 +38,7 @@ export const artifact = pgTable(
     uniqueIndex("artifact_urn_idx").on(t.urn),
     check("artifact_one_author", sql`num_nonnulls(${t.personId}, ${t.organisationId}) <= 1`),
     check("artifact_publication_precision", sql`(${t.publishedAt} is null and ${t.publishedPrecision} = 'absent') or (${t.publishedAt} is not null and ${t.publishedPrecision} in ('day','month','year'))`),
-    ivfflatCosine("artifact_item_embedding_idx", t.itemEmbedding),
+    hnswCosine("artifact_item_embedding_idx", t.itemEmbedding),
   ],
 );
 

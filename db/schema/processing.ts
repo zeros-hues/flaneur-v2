@@ -17,7 +17,7 @@ export const captureRequest = pgTable("capture_request", {
 
 export const processingJob = pgTable("processing_job", {
   id: uuid("id").primaryKey().defaultRandom(),
-  snapshotId: uuid("snapshot_id").notNull().references(() => snapshot.id),
+  snapshotId: uuid("snapshot_id").references(() => snapshot.id),
   targetId: uuid("target_id").references(() => objectRef.id),
   kind: text("kind").notNull(),
   scopeKey: text("scope_key").notNull().references(() => processingHead.scopeKey),
@@ -33,7 +33,7 @@ export const processingJob = pgTable("processing_job", {
   index("processing_job_available_idx").on(t.state, t.availableAt),
   index("processing_job_target_idx").on(t.targetId),
   check("processing_job_kind", sql`${t.kind} in ('parse','enrich','index')`),
-  check("processing_job_scope", sql`(${t.kind} = 'parse' and ${t.scopeKey} = 'parse:snapshot:' || ${t.snapshotId}::text) or (${t.kind} in ('enrich','index') and ${t.targetId} is not null and ${t.scopeKey} = ${t.kind} || ':object:' || ${t.targetId}::text)`),
+  check("processing_job_scope", sql`(${t.kind} = 'parse' and ${t.snapshotId} is not null and ${t.scopeKey} = 'parse:snapshot:' || ${t.snapshotId}::text) or (${t.kind} in ('enrich','index') and ${t.targetId} is not null and ${t.scopeKey} = ${t.kind} || ':object:' || ${t.targetId}::text)`),
   check("processing_job_state", sql`${t.state} in ('queued','leased','succeeded','failed','superseded','quarantined')`),
   check("processing_job_attempts", sql`${t.attempts} >= 0 and ${t.maxAttempts} > 0 and ${t.attempts} <= ${t.maxAttempts}`),
   check("processing_job_lease", sql`(${t.state} = 'leased' and ${t.leaseToken} is not null and ${t.leasedUntil} is not null) or (${t.state} <> 'leased' and ${t.leaseToken} is null and ${t.leasedUntil} is null)`),

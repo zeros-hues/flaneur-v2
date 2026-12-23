@@ -1,6 +1,6 @@
 import { index, integer, pgTable, primaryKey, text, uuid } from "drizzle-orm/pg-core";
 import { artifact } from "./artifacts";
-import { embedding, ivfflatCosine, timestamptz } from "./columns";
+import { embedding, hnswCosine, timestamptz } from "./columns";
 import { conceptKind, conceptLinkSource } from "./enums";
 
 export const concept = pgTable(
@@ -15,7 +15,7 @@ export const concept = pgTable(
     documentFrequency: integer("document_frequency").notNull().default(0),
     firstSeenAt: timestamptz("first_seen_at").notNull().defaultNow(),
   },
-  (t) => [ivfflatCosine("concept_embedding_idx", t.embedding)],
+  (t) => [hnswCosine("concept_embedding_idx", t.embedding)],
 );
 
 // concept_id leads the PK, so only artifact_id needs its own index.

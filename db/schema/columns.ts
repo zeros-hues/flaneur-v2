@@ -21,6 +21,9 @@ export const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   },
 });
 
-/** ivfflat index using cosine distance, shared by all vector columns. */
-export const ivfflatCosine = (name: string, column: ExtraConfigColumn) =>
-  index(name).using("ivfflat", column.op("vector_cosine_ops")).with({ lists: 100 });
+/** HNSW index using cosine distance, shared by all vector columns (upgraded in 0020). */
+export const hnswCosine = (name: string, column: ExtraConfigColumn) =>
+  index(name).using("hnsw", column.op("vector_cosine_ops")).with({ m: 16, ef_construction: 64 });
+
+/** Legacy alias preserved for backward-compatible imports. */
+export const ivfflatCosine = hnswCosine;

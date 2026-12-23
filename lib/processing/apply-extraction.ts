@@ -8,6 +8,7 @@ import type { ExtractionResult } from "./extraction";
 import type { Lease } from "./worker";
 import { extractionBindings } from "./derivation";
 import { projectCapturedArtifact } from "./artifact-projection";
+import { persistCaptureSpecimen } from "./specimen";
 
 /** Prepared callback for postgresJobs. Requires its current-lease transaction; never creates one. */
 export async function applyExtraction(sql: postgres.TransactionSql, lease: Lease, result: ExtractionResult) {
@@ -80,6 +81,13 @@ export async function applyExtraction(sql: postgres.TransactionSql, lease: Lease
     locators: result.fields.map((field) => ({ evidenceId: field.evidenceId, start: field.start, end: field.end, quote: field.quote })) },
   evidenceStoreInTransaction(sql));
   await projectCapturedArtifact(sql,source);
+  if (result.specimen) {
+    await persistCaptureSpecimen(sql, {
+      snapshotId: lease.snapshotId,
+      personId: result.subject?.personId ?? null,
+      specimen: result.specimen,
+    });
+  }
   for (const binding of bindings) {
     await sql`insert into public.observation_derivation (observation_id, snapshot_id, identity_observation_id,
       job_id, representation_id, input_fingerprint) values (${binding.observationId}, ${binding.snapshotId},

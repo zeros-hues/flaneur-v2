@@ -141,6 +141,13 @@
       "when": 1797299000000,
       "tag": "0019_snapshot_media",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797912000000,
+      "tag": "0020_intelligence_hnsw_and_synthesis",
+      "breakpoints": true
     }
   ]
 }

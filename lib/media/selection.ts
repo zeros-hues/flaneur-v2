@@ -18,9 +18,11 @@ export function verifyMediaSelection(parent: MediaParent, input: MediaRegistrati
     html = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch { mediaFail('media_source_invalid', 400); }
   const { document } = parseHTML(`<html><body>${html}</body></html>`);
-  const root = document.body.firstElementChild;
+  // Ignore trailing Le Billet <figure data-flaneur-specimen> siblings appended outside the post root.
+  const roots = Array.from(document.body.children).filter((el) => !el.matches("figure[data-flaneur-specimen]"));
+  const root = roots[0];
   const selector = '[role="listitem"][componentkey^="update-card-focus"]';
-  if (!root || document.body.children.length !== 1 || !root.matches(selector) || root.querySelector(selector))
+  if (!root || roots.length !== 1 || !root.matches(selector) || root.querySelector(selector))
     mediaFail('media_post_root_unsupported', 400);
   let node: Element | undefined = root;
   for (const index of input.selection.path) node = node?.children[index];

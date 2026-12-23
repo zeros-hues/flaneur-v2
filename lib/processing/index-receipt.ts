@@ -24,13 +24,23 @@ export type IndexReceipt = z.infer<typeof receiptSchema>;
 export interface IndexInput {
   targetId: string; snapshotId: string; representationId: string; textHash: string;
   parseFingerprint: string; indexFingerprint: string; text: string;
-  notes: { id: string; body: string }[]; model: string; dimensions: number;
+  notes: { id: string; body: string }[];
+  significance?: { coreClaim: string; significance: string } | null;
+  model: string; dimensions: number;
 }
 const sha256 = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 
-/** Mirrors capture-semantic-v1's exact UTF-16 slicing and ordered note format. */
-export function captureDocumentText(input: Pick<IndexInput, 'text' | 'notes'>) {
-  return input.text.slice(0, 8000) + input.notes.map(note => `\nOwner reason: ${note.body}`).join('').slice(0, 5000);
+/**
+ * Mirrors capture-semantic-v1's exact UTF-16 slicing and ordered note format,
+ * enriching the embedded document with `core_claim` + `significance` when available.
+ */
+export function captureDocumentText(
+  input: Pick<IndexInput, 'text' | 'notes'> & { significance?: { coreClaim: string; significance: string } | null },
+) {
+  const base = input.text.slice(0, 8000) + input.notes.map(note => `\nOwner reason: ${note.body}`).join('').slice(0, 5000);
+  if (!input.significance) return base;
+  const sigBlock = `\nCore claim: ${input.significance.coreClaim}\nSignificance: ${input.significance.significance}`.slice(0, 1200);
+  return base + sigBlock;
 }
 
 export function indexBinding(input: IndexInput): IndexBinding {

@@ -10,7 +10,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { embedding, ivfflatCosine, timestamptz } from "./columns";
+import { embedding, hnswCosine, timestamptz } from "./columns";
 import { datePrecision, profileSection, roleMode } from "./enums";
 
 export const organisation = pgTable(
@@ -45,8 +45,8 @@ export const person = pgTable(
   },
   (t) => [
     uniqueIndex("person_profile_url_idx").on(t.profileUrl),
-    ivfflatCosine("person_about_embedding_idx", t.aboutEmbedding),
-    ivfflatCosine("person_profile_embedding_idx", t.profileEmbedding),
+    hnswCosine("person_about_embedding_idx", t.aboutEmbedding),
+    hnswCosine("person_profile_embedding_idx", t.profileEmbedding),
   ],
 );
 

@@ -5,6 +5,7 @@ import { normalizeCapture } from "../retrieval/normalize";
 import { extractProfileFields, type ExtractedField } from "../retrieval/fields";
 import type { Representation } from "../retrieval/representation";
 import { parseFingerprint } from "./parse-input";
+import { extractBilletSpecimen, type ExtractedSpecimen } from "./specimen";
 import type { Lease } from "./worker";
 
 export interface ExtractionSnapshot {
@@ -17,6 +18,7 @@ export interface ExtractionSnapshot {
 export interface ExtractionResult {
   snapshotId: string; inputFingerprint: string; representation: Representation | null;
   fields: ExtractedField[]; subject: ExtractionSnapshot["subject"];
+  specimen?: ExtractedSpecimen | null;
   state: "extracted" | "unresolved" | "quarantined";
   adapterId?: string;
   omittedCount: number; code: "NORMALIZATION_FAILED" | null;
@@ -38,17 +40,19 @@ export function extractionProcessor(read: (snapshotId: string) => Promise<Extrac
       throw new Error("SNAPSHOT_HASH_MISMATCH");
     const html = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     if (!await renew()) throw new Error("EXTRACTION_LEASE_LOST");
+    // Extract embedded Le Billet specimen BEFORE normalizeCapture strips [hidden] & <img> nodes.
+    const specimen = extractBilletSpecimen(html);
     const base = { adapterId: snapshot.adapterId, snapshotId: snapshot.id, inputFingerprint: lease.inputFingerprint, subject: snapshot.subject };
     let source: Representation;
     try { source = normalizeCapture(snapshot.id, snapshot.kind, html, snapshot.normalizerVersion); }
     catch {
-      const result: ExtractionResult = { ...base, representation: null, fields: [], state: "quarantined",
+      const result: ExtractionResult = { ...base, representation: null, fields: [], specimen: null, state: "quarantined",
         omittedCount: 0, code: "NORMALIZATION_FAILED" };
       return { result, outcome: "quarantined" as const };
     }
     const extracted = snapshot.kind === "profile_page" && snapshot.subject
       ? extractProfileFields(html, source, snapshot.subject.personId, lease.inputFingerprint) : { fields: [], omitted: [] };
-    const result: ExtractionResult = { ...base, representation: source, fields: extracted.fields,
+    const result: ExtractionResult = { ...base, representation: source, fields: extracted.fields, specimen,
       state: snapshot.subject ? "extracted" : "unresolved", omittedCount: extracted.omitted.length, code: null };
     return { result, outcome: "succeeded" as const };
   };

@@ -29,6 +29,7 @@ export function postgresJobs<Result>(connection: ReturnType<typeof postgres>,
         // Never leave exhausted jobs permanently leased after a worker disappears.
         // Lock jobs before their runs, matching reclaim/fail/invalidation. Skip other workers' rows.
         const exhausted = await sql`select id, lease_token from processing_job where state = 'leased'
+          and snapshot_id is not null
           and kind = any(${kinds}) and (${snapshotIds === undefined} or snapshot_id = any(${snapshotIds ?? []}))
           and leased_until <= clock_timestamp() and attempts >= max_attempts
           order by id for update skip locked`;
@@ -42,7 +43,7 @@ export function postgresJobs<Result>(connection: ReturnType<typeof postgres>,
         }
         const rows = await sql`select j.* from processing_job j join processing_head h on h.scope_key = j.scope_key
           and h.input_fingerprint = j.input_fingerprint
-          where j.kind = any(${kinds}) and (${snapshotIds === undefined} or j.snapshot_id = any(${snapshotIds ?? []}))
+          where j.snapshot_id is not null and j.kind = any(${kinds}) and (${snapshotIds === undefined} or j.snapshot_id = any(${snapshotIds ?? []}))
             and j.attempts < j.max_attempts and ((j.state = 'queued' and j.available_at <= now())
             or (j.state = 'leased' and j.leased_until <= clock_timestamp()))
           order by j.available_at, j.id limit 1 for update of j skip locked`;
