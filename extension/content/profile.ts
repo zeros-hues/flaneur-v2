@@ -1,3 +1,4 @@
+import { findActiveProfileRoot } from "../lib/dom-visibility";
 import { acquireAndCompressMedia, embedSpecimenInHtml, extractProfilePhotoSrc } from "../lib/media-extract";
 import type { CapturePayload } from "../lib/messages";
 import { serialise } from "../lib/serialise";
@@ -11,11 +12,7 @@ const ROUTE_POLL_MS = 1_000;
 
 // Present on both the profile page and /details/* pages in captured HTML.
 function findProfileRoot(): Element | null {
-  return (
-    document.querySelector('main#workspace section[aria-label="Primary content"]') ??
-    document.querySelector("main#workspace") ??
-    document.querySelector("main")
-  );
+  return findActiveProfileRoot(document);
 }
 
 export function isProfileRoute(): boolean {
@@ -28,7 +25,7 @@ export function captureCurrentProfile(): void {
   let pending: CapturePayload | null = null;
   const sourceUrl = location.origin + location.pathname;
   const subject = profileSubject();
-  const mediaSrc = extractProfilePhotoSrc(document);
+  const mediaSrc = extractProfilePhotoSrc(document, subject?.name);
   const mediaPromise = mediaSrc ? acquireAndCompressMedia(mediaSrc, "person") : Promise.resolve(null);
 
   openCaptureOverlay({

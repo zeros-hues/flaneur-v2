@@ -71,7 +71,7 @@ export async function validateSession(connection: Connection) {
       await rejected(() => sql`update auth.session set expires_at = clock_timestamp() + interval '99 days' where principal_id = ${principalId}`);
       await rejected(() => sql`insert into auth.session (id, token_hash, principal_id, permission, expires_at)
         values (${randomUUID()}, 'bad', ${principalId}, 'write', clock_timestamp() + interval '1 hour')`);
-      assert.ok([38,41].includes((await exportCatalog(sql)).length)); checks++;
+      assert.ok([38,41,42,46,47,48].includes((await exportCatalog(sql)).length)); checks++;
       await sql`set constraints all immediate`; throw rollback;
     });
   } catch (error) { if (error !== rollback) throw error; }

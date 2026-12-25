@@ -2,6 +2,8 @@
 // Supports both LinkedIn Posts (feed images, active carousel slides, video posters, og:image)
 // and LinkedIn Person Profiles (highest-resolution headshot, rejecting blank ghost silhouettes).
 
+import { findActiveProfileTopcard, isElementVisible } from "./dom-visibility";
+
 export interface ExtractedMedia {
   kind: "artifact" | "person";
   /** Original CDN URL extracted from the DOM (used as immediate preview fallback). */
@@ -34,7 +36,8 @@ function isValidHttpOrDataImage(src: string | null | undefined): src is string {
   if (!trimmed || trimmed.startsWith("data:image/svg+xml")) return false;
   if (trimmed.startsWith("data:image/")) return !GHOST_PATTERNS.some((re) => re.test(trimmed));
   try {
-    const u = new URL(trimmed, location.href);
+    const base = typeof location !== "undefined" ? location.href : "https://www.linkedin.com/";
+    const u = new URL(trimmed, base);
     return u.protocol === "https:" || u.protocol === "http:";
   } catch {
     return false;
@@ -165,16 +168,40 @@ export function extractPostMediaSrc(container: Element): string | null {
   return null;
 }
 
+function isTinyOrNonHeadshot(img: HTMLImageElement, src: string): boolean {
+  if (/profile-displaybackgroundimage|company-logo|school-logo|entity-background/i.test(src)) {
+    return true;
+  }
+  if (
+    img.closest(
+      'aside, .pv-browsemap-section, [aria-label*="More profiles" i], [aria-label*="People also viewed" i], .member-insights, .pv-top-card--list, .global-nav',
+    )
+  ) {
+    return true;
+  }
+  const rect = typeof img.getBoundingClientRect === "function" ? img.getBoundingClientRect() : null;
+  const w = rect && rect.width > 0 ? rect.width : img.naturalWidth || img.width || 0;
+  const h = rect && rect.height > 0 ? rect.height : img.naturalHeight || img.height || 0;
+  // Reject tiny mutual-connection bubbles / navbar avatars (<= 72px) and wide cover banners
+  if (w > 0 && h > 0) {
+    if (w <= 72 || h <= 72) return true;
+    const ratio = w / h;
+    if (ratio < 0.72 || ratio > 1.38) return true;
+  }
+  return false;
+}
+
 /**
- * Extracts the highest-resolution profile headshot from a LinkedIn Person Profile header.
- * Explicitly detects and rejects LinkedIn's default blank ghost silhouette placeholder.
+ * Extracts the highest-resolution profile headshot from the CURRENTLY VISIBLE LinkedIn Profile header.
+ * Ignores hidden SPA-cached Topcards from previous profiles, right-rail suggestions, mutual
+ * connection bubbles, cover banners, and LinkedIn's blank ghost silhouette placeholders.
  */
-export function extractProfilePhotoSrc(root: Document | Element = document): string | null {
-  const scope =
-    root.querySelector('[componentkey$="Topcard"], [id$="Topcard"], .pv-top-card') ??
-    root.querySelector("main#workspace") ??
-    root.querySelector("main") ??
-    root;
+export function extractProfilePhotoSrc(
+  root: Document | Element = document,
+  expectedName?: string | null,
+): string | null {
+  const scope = findActiveProfileTopcard(root) ?? root;
+  const normalizedName = expectedName?.trim().toLowerCase() || "";
 
   const selectors = [
     "img.pv-top-card-profile-picture__image--show",
@@ -184,35 +211,45 @@ export function extractProfilePhotoSrc(root: Document | Element = document): str
     'button[aria-label*="profile picture" i] img[src]',
     'img[src*="profile-displayphoto-shrink"]',
     'img[src*="profile-displayphoto-scale"]',
+    'img[src*="media.licdn.com/dms/image"]',
   ];
 
-  for (const sel of selectors) {
-    const img = scope.querySelector<HTMLImageElement>(sel);
-    if (!img) continue;
-    if (isGhostAvatar(img)) return null;
-    const src = img.currentSrc || img.src;
-    if (isValidHttpOrDataImage(src)) return src;
-  }
+  const seen = new Set<HTMLImageElement>();
+  let bestImg: HTMLImageElement | null = null;
+  let bestScore = -Infinity;
 
-  // Fallback: largest square-ish non-banner LinkedIn media image in the top card
-  let best: HTMLImageElement | null = null;
-  let bestArea = 0;
-  for (const img of Array.from(scope.querySelectorAll<HTMLImageElement>('img[src*="media.licdn.com/dms/image"]'))) {
-    const src = img.currentSrc || img.src;
-    if (!isValidHttpOrDataImage(src) || isGhostAvatar(img)) continue;
-    if (/profile-displaybackgroundimage|company-logo|school-logo/i.test(src)) continue;
-    const w = img.naturalWidth || img.getBoundingClientRect().width || 0;
-    const h = img.naturalHeight || img.getBoundingClientRect().height || 0;
-    if (w < 80 || h < 80) continue;
-    const ratio = w / h;
-    if (ratio < 0.75 || ratio > 1.35) continue;
-    const area = w * h;
-    if (area > bestArea) {
-      bestArea = area;
-      best = img;
+  for (let tier = 0; tier < selectors.length; tier++) {
+    const sel = selectors[tier]!;
+    for (const img of Array.from(scope.querySelectorAll<HTMLImageElement>(sel))) {
+      if (seen.has(img)) continue;
+      seen.add(img);
+      if (!isElementVisible(img)) continue;
+
+      const src = img.currentSrc || img.src || img.getAttribute("src") || "";
+      if (isGhostAvatar(img)) {
+        // Explicit ghost headshot in primary top-card slot means this profile has no real photo
+        if (tier <= 4) return null;
+        continue;
+      }
+      if (!isValidHttpOrDataImage(src)) continue;
+      if (isTinyOrNonHeadshot(img, src)) continue;
+
+      const alt = (img.alt || img.getAttribute("alt") || "").trim().toLowerCase();
+      let score = (selectors.length - tier) * 15;
+      if (normalizedName && alt && (alt === normalizedName || alt.includes(normalizedName))) {
+        score += 120;
+      }
+      if (/profile-displayphoto/i.test(src)) score += 40;
+      score += Math.min(40, Math.round(scoreImageArea(img) / 2500));
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestImg = img;
+      }
     }
   }
-  return best ? best.currentSrc || best.src : null;
+
+  return bestImg ? bestImg.currentSrc || bestImg.src || bestImg.getAttribute("src") || null : null;
 }
 
 /** Extracts og:image / twitter:image for generic web page captures (`web.ts`). */

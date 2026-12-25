@@ -89,3 +89,39 @@ export const isMediaMessage = (message: unknown): message is MediaMessage =>
   "kind" in message &&
   typeof message.kind === "string" &&
   MEDIA_MESSAGE_KINDS.has(message.kind);
+
+export interface AmbientCheckRequest {
+  kind: "ambient-check";
+  profileUrl: string;
+  allowScrollFollowUp?: boolean;
+}
+
+export interface AmbientEnrichRequest {
+  kind: "ambient-enrich";
+  profileUrl: string;
+  html: string;
+  extensionVersion: string;
+  clientCapturedAt: string;
+  isScrollFollowUp?: boolean;
+}
+
+export type AmbientMessage = AmbientCheckRequest | AmbientEnrichRequest;
+
+export interface AmbientCheckResponse {
+  ok: boolean;
+  eligible?: boolean;
+  reason?: string;
+}
+
+export interface AmbientEnrichResponse {
+  ok: boolean;
+  status?: "enriched" | "skipped";
+  reason?: string;
+  sectionsCovered?: string[];
+}
+
+export const isAmbientMessage = (message: unknown): message is AmbientMessage =>
+  typeof message === "object" &&
+  message !== null &&
+  "kind" in message &&
+  (message.kind === "ambient-check" || message.kind === "ambient-enrich");

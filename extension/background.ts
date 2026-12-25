@@ -1,4 +1,4 @@
-import { POST_MENU_ID,isMediaMessage,type CapturePayload,type PostMenuClicked,type ToolbarCaptureClicked } from "./lib/messages";
+import { POST_MENU_ID,isAmbientMessage,isMediaMessage,type AmbientMessage,type CapturePayload,type PostMenuClicked,type ToolbarCaptureClicked } from "./lib/messages";
 import { readSecret } from "./lib/secret";
 import { chromeCaptureStorage } from "./lib/capture-storage";
 import { captureQueue } from "./lib/capture-queue";
@@ -10,6 +10,22 @@ const ALARM="flaneur-delivery-v2";
 const MEDIA_PRESERVATION_ENABLED=false;
 // Reject an insecure configured transport; credentials/source never travel over HTTP.
 const endpoint=new URL("/api/capture/v2",__APP_URL__);
+const ambientCheckEndpoint=new URL("/api/ambient/profile/check",__APP_URL__);
+const ambientEnrichEndpoint=new URL("/api/ambient/profile",__APP_URL__);
+
+async function sendAmbient(message:AmbientMessage){
+ if(ambientCheckEndpoint.protocol!=="https:")return {ok:false,error:"HTTPS_REQUIRED"};
+ const secret=await readSecret();
+ if(!secret)return {ok:false,error:"SECRET_MISSING"};
+ const target=message.kind==="ambient-check"?ambientCheckEndpoint.href:ambientEnrichEndpoint.href;
+ const body=message.kind==="ambient-check"
+  ?{profileUrl:message.profileUrl,allowScrollFollowUp:message.allowScrollFollowUp}
+  :{profileUrl:message.profileUrl,html:message.html,extensionVersion:message.extensionVersion,clientCapturedAt:message.clientCapturedAt,isScrollFollowUp:message.isScrollFollowUp};
+ const response=await fetch(target,{method:"POST",headers:{"content-type":"application/json","x-capture-secret":secret},body:JSON.stringify(body),signal:AbortSignal.timeout(15_000)});
+ if(!response.ok)return {ok:false,error:`HTTP_${response.status}`};
+ const data=await response.json() as Record<string,unknown>;
+ return {ok:true,...data};
+}
 let queuePromise:Promise<ReturnType<typeof captureQueue>>|undefined;
 function queue(){return queuePromise??=chromeCaptureStorage().then(store=>captureQueue(store,async payload=>{
  if(endpoint.protocol!=="https:")return {state:"blocked",code:"HTTPS_REQUIRED"};
@@ -61,6 +77,11 @@ chrome.runtime.onMessage.addListener((raw:unknown,sender,respond)=>{
   if(!allowed)return false;
   if(!MEDIA_PRESERVATION_ENABLED){respond({ok:false,error:"MEDIA_DISABLED"});return false;}
   return false;
+ }
+ else if(isAmbientMessage(raw)){
+  if(!content||!linkedinPage(sender.url))return false;
+  void sendAmbient(raw).then(result=>respond(result),()=>respond({ok:false,error:"AMBIENT_UNAVAILABLE"}));
+  return true;
  }
  else return false;
  void work.then(result=>{respond(result);if(message.kind==="capture"||message.kind==="capture-resume")quietly(pump());},()=>respond({ok:false,error:"Capture could not be stored or read on this device. Retry keeps the same capture."}));

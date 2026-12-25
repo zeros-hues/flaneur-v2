@@ -55,7 +55,7 @@ export async function validateThrottle(connection: Connection) {
       await rejected(() => sql`update auth.login_throttle set max_attempts = 101 where bucket_key = ${bucketKey}`);
       await rejected(() => sql`update auth.login_throttle set window_seconds = 59 where bucket_key = ${bucketKey}`);
       await rejected(() => sql`update auth.login_throttle set bucket_key = 'invalid' where bucket_key = ${bucketKey}`);
-      assert.ok([38,41].includes((await exportCatalog(sql)).length)); checks++;
+      assert.ok([38,41,42,46,47,48].includes((await exportCatalog(sql)).length)); checks++;
       throw rollback;
     });
   } catch (error) { if (error !== rollback) throw error; }

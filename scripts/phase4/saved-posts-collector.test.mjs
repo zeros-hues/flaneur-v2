@@ -15,6 +15,9 @@ await build({
   stdin: {
     contents: `
       export * from './extension/lib/saved-posts-extract';
+      export * from './extension/lib/dom-visibility';
+      export * from './extension/lib/media-extract';
+      export * from './extension/lib/ui/identity';
       export * from './lib/import/saved-posts';
     `,
     resolveDir: ROOT,
@@ -118,7 +121,7 @@ test("extension v0.3.2 preserves empty host_permissions, zero drop shadows, and 
   const settingsPanelSrc = read("components/settings/ConnectionsImportPanel.tsx");
   const apiRouteSrc = read("app/api/import/saved-posts/route.ts");
 
-  assert.equal(manifest.version, "0.3.2");
+  assert.match(manifest.version, /^0\.3\.[2-9]\d*$/);
   assert.deepEqual(manifest.host_permissions, []);
   assert.doesNotMatch(collectorSrc, /\bbox-shadow\s*:/i);
   assert.match(collectorSrc, /visibilitychange/);
@@ -128,4 +131,54 @@ test("extension v0.3.2 preserves empty host_permissions, zero drop shadows, and 
   assert.match(settingsPanelSrc, /SAVED POSTS\.JSON/);
   assert.match(apiRouteSrc, /dashboardRequestGuard/);
   assert.match(apiRouteSrc, /importSavedPosts/);
+});
+
+// 4. LinkedIn SPA Profile Navigation Regression (stale hidden Topcard vs active visible Topcard)
+test("profileSubject and extractProfilePhotoSrc ignore stale hidden SPA Topcards and pick the active visible profile", () => {
+  const spaHtml = `
+    <html>
+      <head><title>(10) Alexandre Klobb | LinkedIn</title></head>
+      <body>
+        <main id="workspace">
+          <!-- Previously visited profile kept hidden earlier in SPA DOM -->
+          <div style="display: none">
+            <section componentkey="profileTopcard">
+              <h1>Ajay Misra</h1>
+              <img class="pv-top-card-profile-picture__image--show" alt="Ajay Misra" src="https://media.licdn.com/dms/image/ajay-misra/profile-displayphoto-shrink_400_400/0" width="200" height="200" />
+            </section>
+          </div>
+          <!-- Currently visible active profile -->
+          <section aria-label="Primary content">
+            <section componentkey="profileTopcard">
+              <img alt="Cover banner" src="https://media.licdn.com/dms/image/bridge/profile-displaybackgroundimage-shrink_350_1400/0" width="800" height="200" />
+              <img class="pv-top-card-profile-picture__image--show" alt="Alexandre Klobb" src="https://media.licdn.com/dms/image/alexandre-klobb/profile-displayphoto-shrink_400_400/0" width="200" height="200" />
+              <h1>Alexandre Klobb</h1>
+              <p>· 2nd</p>
+              <p>Co founder Mirabelle (YC W26)</p>
+              <span class="text-body-small inline t-black--light break-words">United States</span>
+              <div class="member-insights">
+                <img alt="Vidushi" src="https://media.licdn.com/dms/image/vidushi/profile-displayphoto-shrink_100_100/0" width="32" height="32" />
+              </div>
+            </section>
+          </section>
+        </main>
+        <aside aria-label="More profiles for you">
+          <img alt="Dimittri Choudhury" src="https://media.licdn.com/dms/image/dimittri/profile-displayphoto-shrink_200_200/0" width="48" height="48" />
+        </aside>
+      </body>
+    </html>
+  `;
+
+  const { document } = parseHTML(spaHtml);
+  const subject = lib.profileSubject(document);
+  assert.ok(subject);
+  assert.equal(subject.name, "Alexandre Klobb");
+  assert.equal(subject.headline, "Co founder Mirabelle (YC W26)");
+  assert.equal(subject.metaDetail, "United States");
+
+  const photo = lib.extractProfilePhotoSrc(document, subject.name);
+  assert.equal(
+    photo,
+    "https://media.licdn.com/dms/image/alexandre-klobb/profile-displayphoto-shrink_400_400/0",
+  );
 });

@@ -1,3 +1,4 @@
+import { clearAmbientLog, readAmbientState, setAmbientEnabled } from "./lib/ambient-settings";
 import { readSecret, writeSecret } from "./lib/secret";
 import type { QueueStatus } from "./lib/capture-queue";
 import type { MediaJournalSummary } from "./lib/media-journal";
@@ -10,6 +11,51 @@ const status = document.querySelector<HTMLParagraphElement>("#status");
 const list = document.querySelector<HTMLDivElement>("#queue");
 const mediaSection = document.querySelector<HTMLElement>("#media-section");
 const mediaList = document.querySelector<HTMLDivElement>("#media-queue");
+const ambientToggle = document.querySelector<HTMLButtonElement>("#ambient-toggle");
+const ambientLog = document.querySelector<HTMLDivElement>("#ambient-log");
+
+async function refreshAmbient() {
+  if (!ambientToggle || !ambientLog) return;
+  const state = await readAmbientState();
+  ambientToggle.textContent = state.enabled ? "on" : "off";
+  ambientToggle.setAttribute("aria-pressed", String(state.enabled));
+  ambientLog.replaceChildren();
+  if (!state.recent.length) return;
+  for (const item of state.recent) {
+    const row = document.createElement("div");
+    row.className = "queue-row";
+    const title = document.createElement("p");
+    title.className = "queue-title";
+    title.textContent = item.name;
+    const detail = document.createElement("p");
+    detail.className = "quiet";
+    const date = new Date(item.at);
+    const when = Number.isNaN(date.getTime())
+      ? "recently"
+      : date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    detail.textContent = `Quietly enriched · ${when}`;
+    row.append(title, detail);
+    ambientLog.append(row);
+  }
+  const clearBtn = document.createElement("button");
+  clearBtn.type = "button";
+  clearBtn.className = "textlink";
+  clearBtn.textContent = "clear enrichment log";
+  clearBtn.addEventListener("click", () => {
+    void clearAmbientLog().then(() => refreshAmbient());
+  });
+  ambientLog.append(clearBtn);
+}
+
+ambientToggle?.addEventListener("click", () => {
+  ambientToggle.disabled = true;
+  void readAmbientState()
+    .then((state) => setAmbientEnabled(!state.enabled))
+    .then(() => refreshAmbient())
+    .finally(() => {
+      ambientToggle.disabled = false;
+    });
+});
 
 async function refreshMedia() {
   if (!mediaSection || !mediaList) return;
@@ -102,6 +148,7 @@ async function refresh() {
     list.textContent = "Captures could not be read. They have not been removed; try refreshing this page.";
   }
   await refreshMedia();
+  await refreshAmbient();
 }
 
 if (form && input && status) {

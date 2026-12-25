@@ -2,6 +2,8 @@
 // Read-only and best-effort: strips scraped LinkedIn UI clutter like "(7)", "| LinkedIn",
 // connection badges, and repost prefixes. Capture HTML serialization never depends on this.
 
+import { findActiveProfileTopcard, isElementVisible } from "../dom-visibility";
+
 export interface Subject {
   name: string;
   headline: string | null;
@@ -43,29 +45,40 @@ function formatTodayShort(): string {
   return `${months[d.getMonth()] ?? "DEC"} ${d.getDate()}`;
 }
 
-/** The profile's top card: name, headline, and city/location when present. */
-export function profileSubject(): Subject | null {
-  const card = document.querySelector('[componentkey$="Topcard"], [id$="Topcard"], .pv-top-card');
-  const heading = card?.querySelector("h1, h2");
-  const rawName = text(heading);
-  if (!card || !heading || !rawName) return null;
+/** The profile's active visible top card: name, headline, and city/location when present. */
+export function profileSubject(root: Document | Element = document): Subject | null {
+  const card = findActiveProfileTopcard(root);
+  const doc = "title" in root ? (root as Document) : root.ownerDocument ?? document;
+  const heading = card
+    ? Array.from(card.querySelectorAll("h1, h2")).find((el) => isElementVisible(el) && Boolean(text(el)))
+    : null;
+  const titleFallback = sanitizeBilletLabel(doc.title ?? "", 36);
+  const rawName = text(heading) ?? (titleFallback && titleFallback.toLowerCase() !== "linkedin" ? titleFallback : null);
+  if (!rawName) return null;
 
   const name = sanitizeBilletLabel(rawName, 36);
-  const ordered = Array.from(card.querySelectorAll("h1, h2, p, span.text-body-small"));
-  const after = ordered.slice(ordered.indexOf(heading) + 1).map(text);
-  let lastDegree = -1;
-  after.slice(0, 6).forEach((t, i) => {
-    if (t !== null && DEGREE.test(t)) lastDegree = i;
-  });
-  const headline =
-    (lastDegree >= 0 ? after.slice(lastDegree + 1) : after).find(
-      (t) => t !== null && !t.startsWith("·") && !PRONOUNS.test(t) && t !== rawName,
-    ) ?? null;
+  let headline: string | null = null;
+  let city: string | null = null;
 
-  // Best-effort city/location extraction (e.g. "Paris, Île-de-France, France" -> "PARIS")
-  const locEl = card.querySelector(".text-body-small.inline.t-black--light.break-words");
-  const rawLoc = text(locEl);
-  const city = rawLoc ? sanitizeBilletLabel(rawLoc.split(",")[0] ?? rawLoc, 22) : null;
+  if (card && heading) {
+    const ordered = Array.from(card.querySelectorAll("h1, h2, p, span.text-body-small, div.text-body-medium")).filter(
+      (el) => isElementVisible(el),
+    );
+    const after = ordered.slice(ordered.indexOf(heading) + 1).map(text);
+    let lastDegree = -1;
+    after.slice(0, 6).forEach((t, i) => {
+      if (t !== null && DEGREE.test(t)) lastDegree = i;
+    });
+    headline =
+      (lastDegree >= 0 ? after.slice(lastDegree + 1) : after).find(
+        (t) => t !== null && !t.startsWith("·") && !PRONOUNS.test(t) && t !== rawName,
+      ) ?? null;
+
+    // Best-effort city/location extraction (e.g. "Paris, Île-de-France, France" -> "PARIS")
+    const locEl = card.querySelector(".text-body-small.inline.t-black--light.break-words");
+    const rawLoc = isElementVisible(locEl) ? text(locEl) : null;
+    city = rawLoc ? sanitizeBilletLabel(rawLoc.split(",")[0] ?? rawLoc, 22) : null;
+  }
 
   return {
     name,
