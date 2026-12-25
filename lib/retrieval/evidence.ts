@@ -220,9 +220,10 @@ export function retrieveEvidence(request: Request, candidates: Candidate[]) {
     } else {
       // Every topical word still needs same-object evidence. Bounded regular
       // forms affect Recall only; hard constraints and source quotes stay exact.
+      // Factual Recall never matches on unverified LLM-inferred observations.
       const covered=new Set<string>();
       const relevant=[...byId.values()].filter(e=>{
-        if(e.filterOnly)return false;
+        if(e.filterOnly || e.layer === "inferred")return false;
         const evidenceForms=new Set([...recallWords(e.text).values()].flatMap(forms=>[...forms]));
         let matches=false;
         for(const [term,forms] of recallTerms)if(recallWordMatches(forms,evidenceForms)){covered.add(term);matches=true;}

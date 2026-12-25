@@ -70,3 +70,19 @@ export async function generateText(system: string, user: string): Promise<string
   if (!content) throw new Error("Groq returned an empty answer");
   return content;
 }
+
+/** JSON-object completion at temperature 0, with a system prompt (used by the query planner). */
+export async function generateJsonObject(system: string, user: string): Promise<string> {
+  const json = await post("/chat/completions", {
+    model: LLM_MODEL,
+    temperature: 0,
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ],
+    response_format: { type: "json_object" },
+  });
+  const content = chatResponse.parse(json).choices[0]?.message.content?.trim();
+  if (!content) throw new Error("Groq returned an empty JSON answer");
+  return content;
+}

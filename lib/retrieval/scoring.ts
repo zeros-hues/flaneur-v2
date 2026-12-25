@@ -62,19 +62,25 @@ export function computeResurfaceScore({
   const userSalienceComponent = userSalienceScore * weights.userSalience;
   const conceptComponent = conceptScore * weights.conceptBoost;
 
-  const compositeScore = semanticComponent + lexicalComponent + userSalienceComponent + conceptComponent;
+  // When semantic/concept embeddings are unavailable (rawSemantic === 0 && conceptScore === 0),
+  // pure-lexical fallback rescales lexical coverage so strong term hits (>= 0.6 coverage) can
+  // qualify above minQualificationScore instead of being mathematically capped at weights.lexical (0.25).
+  const isPureLexicalFallback = rawSemantic === 0 && conceptScore === 0 && distinctQueryWords.length > 0;
+  const compositeScore = isPureLexicalFallback
+    ? Math.min(1, lexicalCoverage * 0.70 + userSalienceComponent)
+    : semanticComponent + lexicalComponent + userSalienceComponent + conceptComponent;
 
   // Qualification Gates:
   // - Must meet minQualificationScore
-  // - If zero lexical coverage, must meet weakSemanticFloor
-  // - If zero semantic score, must have high lexical coverage (cannot pass on weak 1-token mention)
+  // - If zero lexical coverage, must meet weakSemanticFloor (or conceptMatchFloor)
+  // - If zero semantic score, must have high lexical coverage (>= 0.6; cannot pass on weak 1-token mention)
   let qualifies = compositeScore >= floors.minQualificationScore;
   if (distinctQueryWords.length > 0 && lexicalCoverage === 0) {
     if (rawSemantic < floors.weakSemanticFloor && conceptScore < floors.conceptMatchFloor) {
       qualifies = false;
     }
   }
-  if (rawSemantic === 0 && lexicalCoverage < 0.6) {
+  if (rawSemantic === 0 && conceptScore === 0 && distinctQueryWords.length > 0 && lexicalCoverage < 0.6) {
     // Pure lexical candidate in resurface mode must cover significant portion of query terms
     qualifies = false;
   }

@@ -7,7 +7,7 @@ import { db, sql as directSql } from "@/lib/db";
 import { postgresUserNoteReader } from "@/lib/notes/postgres-read";
 import {
   PERSON_SYNTHESIS_FIELD_KEY,
-  personProfileSynthesisSchema,
+  parseStoredPersonSynthesis,
   type PersonProfileSynthesis,
 } from "@/lib/processing/synthesis-prompts";
 
@@ -16,6 +16,7 @@ export interface LoadedPersonSynthesis {
   recordedAt: string;
   bodyText: string;
   data: PersonProfileSynthesis;
+  stale?: boolean;
 }
 
 export async function loadPerson(id: string) {
@@ -83,16 +84,21 @@ export async function loadPerson(id: string) {
       .where(and(eq(captureSpecimen.personId, id), eq(captureSpecimen.kind, "person")))
       .orderBy(desc(captureSpecimen.extractedAt))
       .limit(1),
-    directSql<{ id: string; bodyText: string; structuredValue: unknown; recordedAt: string }[]>`
+    directSql<{ id: string; bodyText: string; structuredValue: unknown; recordedAt: string; headFingerprint: string | null }[]>`
       select o.id, o.body_text as "bodyText", o.structured_value as "structuredValue",
-             to_char(o.recorded_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as "recordedAt"
+             to_char(o.recorded_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as "recordedAt",
+             h.input_fingerprint as "headFingerprint"
       from public.observation o
       join public.object_ref r on r.id = o.id and r.archived_at is null
+      left join public.processing_head h on h.scope_key = 'enrich:object:' || o.subject_id::text
       where o.subject_id = ${id}
         and o.truth_layer = 'inferred'
         and o.field_key = ${PERSON_SYNTHESIS_FIELD_KEY}
         and not exists (select 1 from public.observation newer where newer.supersedes_id = o.id)
-        and not exists (select 1 from public.observation_review rev where rev.observation_id = o.id)
+        and not exists (
+          select 1 from public.observation_review rev
+          where rev.observation_id = o.id and rev.decision = 'rejected'
+        )
       order by o.recorded_at desc
       limit 1
     `.catch(() => []),
@@ -101,13 +107,19 @@ export async function loadPerson(id: string) {
   let holisticSynthesis: LoadedPersonSynthesis | null = null;
   const latestSynth = synthesisRows[0];
   if (latestSynth?.structuredValue) {
-    const parsed = personProfileSynthesisSchema.safeParse(latestSynth.structuredValue);
-    if (parsed.success) {
+    const parsed = parseStoredPersonSynthesis(latestSynth.structuredValue);
+    if (parsed) {
+      const stale = Boolean(
+        latestSynth.headFingerprint &&
+          parsed.inputFingerprint &&
+          latestSynth.headFingerprint !== parsed.inputFingerprint,
+      );
       holisticSynthesis = {
         id: latestSynth.id,
         recordedAt: latestSynth.recordedAt,
         bodyText: latestSynth.bodyText,
         data: parsed.data,
+        ...(stale ? { stale: true } : {}),
       };
     }
   }

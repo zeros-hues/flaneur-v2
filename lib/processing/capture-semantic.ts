@@ -145,6 +145,7 @@ export async function semanticInput(sql: postgres.TransactionSql, snapshotId: st
       and o.truth_layer='inferred'
       and o.field_key=${ARTIFACT_SIGNIFICANCE_FIELD_KEY}
       and not exists(select 1 from public.observation newer where newer.supersedes_id=o.id)
+      and not exists(select 1 from public.observation_review rev where rev.observation_id=o.id and rev.decision='rejected')
     order by o.recorded_at desc, o.id desc
     limit 1`;
   const significance: ArtifactSignificanceRef | null =
@@ -272,9 +273,9 @@ export async function applyArtifactSignificance(
         limit 2`;
       if (orgs.length === 1) {
         const orgId = orgs[0]!.id;
-        const relOrigin = `${ARTIFACT_SIGNIFICANCE_FIELD_KEY}:rel:${current.artifactId}:authored_by:${orgId}`;
+        const relOrigin = `${ARTIFACT_SIGNIFICANCE_FIELD_KEY}:rel:${current.artifactId}:relevant_to:${orgId}`;
         await sql`insert into public.relationship(id,from_object_id,to_object_id,predicate,state,origin_key)
-          values(${migrationId(relOrigin)},${current.artifactId},${orgId},'authored_by','candidate',${relOrigin})
+          values(${migrationId(relOrigin)},${current.artifactId},${orgId},'relevant_to','candidate',${relOrigin})
           on conflict do nothing`;
       }
     } else if (entity.kind === 'person') {
@@ -288,9 +289,9 @@ export async function applyArtifactSignificance(
         limit 2`;
       if (people.length === 1) {
         const personId = people[0]!.id;
-        const relOrigin = `${ARTIFACT_SIGNIFICANCE_FIELD_KEY}:rel:${current.artifactId}:authored_by:${personId}`;
+        const relOrigin = `${ARTIFACT_SIGNIFICANCE_FIELD_KEY}:rel:${current.artifactId}:relevant_to:${personId}`;
         await sql`insert into public.relationship(id,from_object_id,to_object_id,predicate,state,origin_key)
-          values(${migrationId(relOrigin)},${current.artifactId},${personId},'authored_by','candidate',${relOrigin})
+          values(${migrationId(relOrigin)},${current.artifactId},${personId},'relevant_to','candidate',${relOrigin})
           on conflict do nothing`;
       }
     }

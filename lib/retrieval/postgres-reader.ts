@@ -35,6 +35,11 @@ export async function readRetrievalTransaction(sql:postgres.TransactionSql,reque
             where head.scope_key='enrich:object:'||o.subject_id::text
               and head.input_fingerprint=o.structured_value->>'inputFingerprint'
               and parsed.input_fingerprint=o.structured_value->>'parseFingerprint'))
+          or (o.field_key in ('synthesis:person_profile_v1','synthesis:artifact_significance_v1') and exists(
+            select 1 from public.processing_head head join public.processing_job job
+              on job.scope_key=head.scope_key and job.input_fingerprint=head.input_fingerprint and job.state='succeeded'
+            where head.scope_key='enrich:object:'||o.subject_id::text
+              and head.input_fingerprint <> coalesce(o.structured_value->>'inputFingerprint', '')))
           or (o.field_key='reviewed_trajectory' and o.origin_key like 'explicit-trajectory-v1:%' and exists(
        select 1 from jsonb_array_elements(jsonb_build_array(o.structured_value#>'{request,from}',o.structured_value#>'{request,to}')) endpoint
        where not exists(select 1 from public.concept c join public.object_ref cr on cr.id=c.id and cr.archived_at is null
@@ -138,6 +143,114 @@ export async function readRetrievalTransaction(sql:postgres.TransactionSql,reque
         order by r.id limit 50001`;
       if (capturedSources.length > 50000) throw new Error("READER_EVIDENCE_LIMIT");
       const output=readCandidates({ objects, observations, locators, facts, encounters, links, derivationHeads, dependencies,legacyNotes,capturedSources });
+      if (request.mode !== "reflect") {
+        const candidateById = new Map(output.candidates.map((c) => [c.id, c]));
+        const personIds = objects.filter((o) => o.kind === "person").map((o) => o.id);
+        const artifactIds = objects.filter((o) => o.kind === "artifact").map((o) => o.id);
+        const safeHttpUrl = (raw: string | null | undefined): string | undefined => {
+          if (!raw) return undefined;
+          try {
+            const url = new URL(raw);
+            if ((url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password) return url.href;
+          } catch { /* ignore invalid url */ }
+          return undefined;
+        };
+
+        if (personIds.length > 0) {
+          const [personRows, roleRows, eduRows] = await Promise.all([
+            sql<{ id: string; name: string; headline: string | null; about: string | null; location: string | null; profileUrl: string | null }[]>`
+              select p.id, p.name, p.headline, p.about, p.location, p.profile_url as "profileUrl"
+              from public.person p
+              where p.id = any(${personIds})
+            `,
+            sql<{ personId: string; title: string; description: string | null; company: string | null }[]>`
+              select r.person_id as "personId", r.title, r.description, o.display_name as company
+              from public.role r
+              left join public.organisation o on o.id = r.organisation_id
+              where r.person_id = any(${personIds})
+              order by r.sort_index asc
+            `,
+            sql<{ personId: string; school: string | null; degree: string | null; fieldOfStudy: string | null }[]>`
+              select e.person_id as "personId", e.school, e.degree, e.field_of_study as "fieldOfStudy"
+              from public.education e
+              where e.person_id = any(${personIds})
+              order by e.sort_index asc
+            `,
+          ]);
+          const rolesByPerson = new Map<string, string[]>();
+          for (const r of roleRows) {
+            const parts = [r.title, r.company ? `at ${r.company}` : null, r.description].filter(Boolean).join(" — ");
+            if (!parts) continue;
+            const list = rolesByPerson.get(r.personId) ?? [];
+            list.push(parts);
+            rolesByPerson.set(r.personId, list);
+          }
+          const eduByPerson = new Map<string, string[]>();
+          for (const e of eduRows) {
+            const parts = [e.degree, e.fieldOfStudy, e.school].filter(Boolean).join(", ");
+            if (!parts) continue;
+            const list = eduByPerson.get(e.personId) ?? [];
+            list.push(parts);
+            eduByPerson.set(e.personId, list);
+          }
+          for (const p of personRows) {
+            const candidate = candidateById.get(p.id);
+            if (!candidate) continue;
+            const parts = [
+              p.name,
+              p.headline,
+              p.location,
+              p.about,
+              ...(rolesByPerson.get(p.id) ?? []),
+              ...(eduByPerson.get(p.id) ?? []),
+            ]
+              .map((v) => v?.trim())
+              .filter((v): v is string => Boolean(v));
+            if (!parts.length) continue;
+            const sourceUrl = safeHttpUrl(p.profileUrl);
+            candidate.evidence.push({
+              id: `person-profile:${p.id}`,
+              objectId: p.id,
+              text: parts.join(" · "),
+              layer: "extracted",
+              verified: false,
+              provenance: {
+                supportStatus: "profile_projection",
+                ...(sourceUrl ? { sourceUrl } : {}),
+              },
+            });
+          }
+        }
+
+        if (artifactIds.length > 0) {
+          const artifactRows = await sql<{ id: string; bodyText: string | null; authorHeadline: string | null; sourceUrl: string | null }[]>`
+            select a.id, a.body_text as "bodyText", a.author_headline_snapshot as "authorHeadline", a.source_url as "sourceUrl"
+            from public.artifact a
+            where a.id = any(${artifactIds})
+              and (coalesce(length(trim(a.body_text)), 0) > 0 or coalesce(length(trim(a.author_headline_snapshot)), 0) > 0)
+          `;
+          for (const a of artifactRows) {
+            const candidate = candidateById.get(a.id);
+            if (!candidate) continue;
+            // Skip duplicate projection when captured_source already supplies the normalized snapshot text.
+            if (candidate.evidence.some((e) => e.id.startsWith("captured-source:"))) continue;
+            const text = [a.bodyText?.trim(), a.authorHeadline?.trim()].filter(Boolean).join(" · ");
+            if (!text) continue;
+            const sourceUrl = safeHttpUrl(a.sourceUrl);
+            candidate.evidence.push({
+              id: `artifact-body:${a.id}`,
+              objectId: a.id,
+              text,
+              layer: "source",
+              verified: false,
+              provenance: {
+                supportStatus: "artifact_projection",
+                ...(sourceUrl ? { sourceUrl } : {}),
+              },
+            });
+          }
+        }
+      }
       await addRelationshipFilters(sql,request,output.candidates);
       if (request.mode === "resurface") {
         const queryText = request.question || request.terms.join(" ");

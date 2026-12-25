@@ -229,6 +229,38 @@ function escapeIlike(value: string): string {
   return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
 
+const DORMANT_STOPWORDS = new Set([
+  "a", "an", "the", "and", "or", "but", "of", "to", "in", "on", "for", "with", "at", "by", "from", "about",
+  "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do", "does", "did",
+  "i", "me", "my", "we", "you", "your", "they", "them", "who", "what", "which", "where", "when", "why", "how",
+  "that", "this", "these", "those", "it", "its", "into", "could", "would", "should", "can", "might", "may",
+  "saved", "save", "encountered", "remember", "find", "place", "people", "person", "posts", "post", "articles", "article",
+  "moved", "worked", "studied",
+]);
+
+/** Splits a user query into up to 6 meaningful lowercase tokens for multi-word dormant lexical recall. */
+export function extractDormantTokens(queryText: string): string[] {
+  const trimmed = queryText.trim();
+  if (!trimmed) return [];
+  const raw = trimmed.normalize("NFKC").toLocaleLowerCase("en").match(/[\p{L}\p{N}]+/gu) ?? [];
+  const meaningful = [...new Set(raw.filter((t) => t.length >= 2 && !DORMANT_STOPWORDS.has(t)))].slice(0, 6);
+  if (meaningful.length > 0) return meaningful;
+  const fallback = [...new Set(raw.filter((t) => t.length >= 2))].slice(0, 6);
+  return fallback.length > 0 ? fallback : [trimmed.toLocaleLowerCase("en")];
+}
+
+function lexicalTokenScore(haystack: string, tokens: string[]): number {
+  if (!tokens.length) return 0.52;
+  const lower = haystack.normalize("NFKC").toLocaleLowerCase("en");
+  let matched = 0;
+  for (const token of tokens) {
+    if (lower.includes(token)) matched += 1;
+  }
+  const ratio = matched / tokens.length;
+  // Keeps multi-token lexical matches ranked above single-token hits (0.50..0.62) without eclipsing strong semantic hits.
+  return Math.round((0.50 + 0.12 * ratio) * 1000) / 1000;
+}
+
 /**
  * Explicit secondary recall over the Dormant Substratum (bulk-imported Connections & Saved Posts).
  * Bounded by HNSW cosine similarity + lexical fallback so it never scans the full population.
@@ -332,34 +364,73 @@ export async function searchDormantArchive(
     }
   }
 
-  // Bounded lexical fallback (ensures exact name/title/keyword hits work even before embeddings complete)
+  // Bounded tokenized lexical fallback (ensures multi-word name/role/about/education/post hits work before embeddings complete)
   if (byId.size < limit) {
-    const pattern = `%${escapeIlike(trimmed)}%`;
-    const remaining = limit - byId.size;
+    const tokens = extractDormantTokens(trimmed);
+    const patterns = tokens.map((token) => `%${escapeIlike(token)}%`);
+    const candidateFetchLimit = Math.min(limit * 3, 60);
     if (includePeople) {
       const rows = await q<{
         id: string;
         name: string;
         headline: string | null;
+        about: string | null;
+        location: string | null;
         profileUrl: string | null;
+        roleText: string | null;
+        eduText: string | null;
       }[]>`
-        select p.id, p.name, p.headline, p.profile_url as "profileUrl"
+        select p.id, p.name, p.headline, p.about, p.location, p.profile_url as "profileUrl",
+               (
+                 select string_agg(concat_ws(' ', rl.title, org.display_name), ' · ')
+                 from public.role rl
+                 left join public.organisation org on org.id = rl.organisation_id
+                 where rl.person_id = p.id
+               ) as "roleText",
+               (
+                 select string_agg(concat_ws(' ', ed.school, ed.field_of_study, ed.degree), ' · ')
+                 from public.education ed
+                 where ed.person_id = p.id
+               ) as "eduText"
         from public.person p
         join public.object_ref r on r.id = p.id and r.kind = 'person' and r.archived_at is null and r.attention_tier = 'dormant'
-        where (p.name ilike ${pattern} escape '\\' or coalesce(p.headline, '') ilike ${pattern} escape '\\')
+        where (
+            p.name ilike any(${patterns}) escape '\\'
+            or coalesce(p.headline, '') ilike any(${patterns}) escape '\\'
+            or coalesce(p.about, '') ilike any(${patterns}) escape '\\'
+            or coalesce(p.location, '') ilike any(${patterns}) escape '\\'
+            or exists (
+              select 1 from public.role rl
+              left join public.organisation org on org.id = rl.organisation_id
+              where rl.person_id = p.id
+                and (rl.title ilike any(${patterns}) escape '\\'
+                  or coalesce(org.display_name, '') ilike any(${patterns}) escape '\\'
+                  or coalesce(rl.description, '') ilike any(${patterns}) escape '\\')
+            )
+            or exists (
+              select 1 from public.education ed
+              where ed.person_id = p.id
+                and (coalesce(ed.school, '') ilike any(${patterns}) escape '\\'
+                  or coalesce(ed.field_of_study, '') ilike any(${patterns}) escape '\\'
+                  or coalesce(ed.degree, '') ilike any(${patterns}) escape '\\')
+            )
+          )
           and not exists (select 1 from public.object_alias alias where alias.former_object_id = p.id)
         order by p.first_captured_at desc, p.id asc
-        limit ${remaining}
+        limit ${candidateFetchLimit}
       `;
       for (const row of rows) {
         if (!byId.has(row.id)) {
+          const haystack = [row.name, row.headline, row.about, row.location, row.roleText, row.eduText]
+            .filter(Boolean)
+            .join(" ");
           byId.set(row.id, {
             id: row.id,
             kind: "person",
             label: row.name,
             subtitle: row.headline,
             sourceUrl: row.profileUrl,
-            score: 0.55,
+            score: lexicalTokenScore(haystack, tokens),
             matchBasis: "lexical",
           });
         }
@@ -376,21 +447,25 @@ export async function searchDormantArchive(
                a.source_url as "sourceUrl"
         from public.artifact a
         join public.object_ref r on r.id = a.id and r.kind = 'artifact' and r.archived_at is null and r.attention_tier = 'dormant'
-        where (coalesce(a.body_text, '') ilike ${pattern} escape '\\' or coalesce(a.author_headline_snapshot, '') ilike ${pattern} escape '\\')
+        where (
+            coalesce(a.body_text, '') ilike any(${patterns}) escape '\\'
+            or coalesce(a.author_headline_snapshot, '') ilike any(${patterns}) escape '\\'
+          )
           and not exists (select 1 from public.object_alias alias where alias.former_object_id = a.id)
         order by a.captured_at desc, a.id asc
-        limit ${limit}
+        limit ${candidateFetchLimit}
       `;
       for (const row of rows) {
         if (!byId.has(row.id)) {
           const preview = (row.bodyText ?? row.sourceUrl).replace(/\s+/g, " ").trim().slice(0, 140);
+          const haystack = [row.bodyText, row.authorHeadline].filter(Boolean).join(" ");
           byId.set(row.id, {
             id: row.id,
             kind: "artifact",
             label: preview || row.sourceUrl,
             subtitle: row.authorHeadline,
             sourceUrl: row.sourceUrl,
-            score: 0.55,
+            score: lexicalTokenScore(haystack, tokens),
             matchBasis: "lexical",
           });
         }

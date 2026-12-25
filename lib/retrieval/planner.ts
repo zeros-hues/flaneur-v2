@@ -74,10 +74,15 @@ export function parsePlan(reply: string, question: string) {
     const cleaned = reply.replace(/^\s*```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "").trim();
     parsed = JSON.parse(cleaned);
   } catch { return { state: "invalid" as const }; }
-  if (parsed && typeof parsed === "object" && Array.isArray(parsed.ambiguities)) {
-    parsed.ambiguities = parsed.ambiguities.map((a: any) =>
-      typeof a === "string" ? a : (a?.detail || a?.message || JSON.stringify(a))
-    );
+  if (parsed && typeof parsed === "object") {
+    if (Array.isArray(parsed.ambiguities)) {
+      parsed.ambiguities = parsed.ambiguities.map((a: any) =>
+        typeof a === "string" ? a : (a?.detail || a?.message || JSON.stringify(a))
+      );
+    }
+    if (parsed.objectKinds === null || (Array.isArray(parsed.objectKinds) && parsed.objectKinds.length === 0)) {
+      delete parsed.objectKinds;
+    }
   }
   const result = planSchema.safeParse(parsed);
   if (!result.success || !question.trim() || question.length > 4000) return { state: "invalid" as const };
@@ -121,4 +126,41 @@ export async function planQuery(question: string, referenceInstant: string, prov
   try {
     return parsePlan(await provider.plan(PLANNER_INSTRUCTIONS+'\n'+RELATIONSHIP_PLANNER_INSTRUCTIONS+CONTEXTUAL_PEOPLE_PLANNER_INSTRUCTIONS+GENERIC_MEMORY_PLANNER_INSTRUCTIONS, JSON.stringify({ question, referenceInstant })), question);
   } catch { return { state: "unavailable" as const }; }
+}
+
+const FALLBACK_STOPWORDS = new Set([
+  "a", "an", "the", "and", "or", "but", "of", "to", "in", "on", "for", "with", "at", "by", "from", "about",
+  "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do", "does", "did",
+  "i", "me", "my", "we", "you", "your", "they", "them", "who", "what", "which", "where", "when", "why", "how",
+  "that", "this", "these", "those", "it", "its", "into", "could", "would", "should", "can", "might", "may",
+  "saved", "save", "encountered", "remember", "find", "place", "people", "person", "posts", "post", "articles", "article",
+  "anything", "something", "someone", "before", "help", "working", "project", "related", "inspire", "looking",
+]);
+
+/**
+ * Deterministic local fallback plan when the LLM query planner is unavailable or returns malformed output.
+ * Produces a valid Resurface JSON payload so The Street stays functional during Groq outages/rate limits.
+ */
+export function buildFallbackResurfacePlan(question: string) {
+  const trimmed = question.trim();
+  const rawTokens = trimmed.normalize("NFKC").toLocaleLowerCase("en").match(/[\p{L}\p{N}]+/gu) ?? [];
+  const filtered = [...new Set(rawTokens.filter((t) => t.length >= 2 && !FALLBACK_STOPWORDS.has(t)))].slice(0, 12);
+  const terms = filtered.length > 0 ? filtered : [...new Set(rawTokens.filter((t) => t.length >= 2))].slice(0, 8);
+  const isPeopleOnly = /^\s*(?:who|which\s+people|which\s+person)\b/i.test(trimmed);
+  const isArtifactsOnly = /^\s*(?:which\s+(?:posts?|articles?)|what\s+(?:posts?|articles?))\b/i.test(trimmed);
+  const objectKinds: ("person" | "artifact")[] | undefined = isPeopleOnly
+    ? ["person"]
+    : isArtifactsOnly
+      ? ["artifact"]
+      : undefined;
+
+  return {
+    mode: "resurface" as const,
+    ...(objectKinds ? { objectKinds } : {}),
+    terms: terms.length > 0 ? terms : [trimmed.slice(0, 100)],
+    constraints: [] as { field: string; value: string }[],
+    encounteredBetween: null,
+    ambiguities: [] as string[],
+    interpretation: "Searching saved memory locally (fallback resurface plan).",
+  };
 }

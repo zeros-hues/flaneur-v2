@@ -63,6 +63,53 @@ export const personProfileSynthesisSchema = z
 
 export type PersonProfileSynthesis = z.infer<typeof personProfileSynthesisSchema>;
 
+/**
+ * Stored `observation.structured_value` wrapper written by `applyPersonSynthesis`.
+ * Keeps `personProfileSynthesisSchema` strictly validating LLM output while permitting
+ * provenance metadata (`inputFingerprint`, `model`, `promptVersion`) persisted alongside it.
+ */
+export const storedPersonSynthesisSchema = personProfileSynthesisSchema
+  .extend({
+    inputFingerprint: z.string().optional(),
+    model: z.string().optional(),
+    promptVersion: z.string().optional(),
+  })
+  .passthrough();
+
+export function parseStoredPersonSynthesis(raw: unknown): {
+  data: PersonProfileSynthesis;
+  inputFingerprint: string | null;
+  model: string | null;
+  promptVersion: string | null;
+} | null {
+  const parsed = storedPersonSynthesisSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  const {
+    who_they_are,
+    trajectory_arcs,
+    capability_clusters,
+    distinctive_edge,
+    recurring_themes,
+    evidence_refs,
+    inputFingerprint,
+    model,
+    promptVersion,
+  } = parsed.data;
+  return {
+    data: {
+      who_they_are,
+      trajectory_arcs,
+      capability_clusters,
+      distinctive_edge,
+      recurring_themes,
+      evidence_refs,
+    },
+    inputFingerprint: inputFingerprint ?? null,
+    model: model ?? null,
+    promptVersion: promptVersion ?? null,
+  };
+}
+
 export const personProfileSynthesisJsonSchema = {
   type: "object",
   additionalProperties: false,

@@ -16,15 +16,20 @@ try {
       throw Object.assign(new Error('Invalid options'), { code: 'INVALID_WORKER_OPTIONS' });
     const outfile = resolve('node_modules/.cache/flaneur/capture-worker.mjs');
     await build({ stdin: { contents: `export {runCaptureCycle} from './scripts/processing/capture-runtime';
-      export {liveCaptureProviders} from './lib/processing/capture-semantic';`, resolveDir: process.cwd() },
+      export {liveCaptureProviders} from './lib/processing/capture-semantic';
+      export {runPersonSynthesisBatch, livePersonSynthesisProviders} from './lib/processing/person-synthesis';`, resolveDir: process.cwd() },
       outfile, bundle: true, platform: 'node', format: 'esm', packages: 'external', logLevel: 'silent' });
-    const { runCaptureCycle, liveCaptureProviders } = await import(pathToFileURL(outfile).href);
+    const { runCaptureCycle, liveCaptureProviders, runPersonSynthesisBatch, livePersonSynthesisProviders } = await import(pathToFileURL(outfile).href);
     connection = postgres(databaseUrl('DIRECT_URL'), { max: 2, connect_timeout: 15, idle_timeout: 5, onnotice: () => {} });
     process.once('SIGINT', stop); process.once('SIGTERM', stop);
     do {
       const report = await runCaptureCycle(connection, process.env, liveCaptureProviders,
         { maxJobs: 5, maxRuntimeMs: 30000, leaseDurationMs: 300000, signal: shutdown.signal });
-      console.log(JSON.stringify({ status: 'controlled_capture_cycle', ...report, historical_queue: false }));
+      const personSynthesis = shutdown.signal.aborted
+        ? null
+        : await runPersonSynthesisBatch(connection, livePersonSynthesisProviders,
+            { maxJobs: 5, maxRuntimeMs: 30000, leaseDurationMs: 120000, signal: shutdown.signal });
+      console.log(JSON.stringify({ status: 'controlled_capture_cycle', ...report, personSynthesis, historical_queue: false }));
       if (!args.includes('--watch') || shutdown.signal.aborted) break;
       await new Promise(resolve => { const done = () => { clearTimeout(timer); shutdown.signal.removeEventListener('abort', done); resolve(); };
         const timer = setTimeout(done, 5000); shutdown.signal.addEventListener('abort', done, { once: true }); });

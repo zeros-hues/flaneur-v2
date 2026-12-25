@@ -1,6 +1,7 @@
 import "server-only";
 import { sql } from "@/lib/db";
-import { generateText } from "@/lib/enrich/groq";
+import { generateJsonObject } from "@/lib/enrich/groq";
+import { buildFallbackResurfacePlan, parsePlan } from "../retrieval/planner";
 import { postgresRetrievalReader } from "../retrieval/postgres-reader";
 import { searchDormantArchive } from "../retrieval/postgres-semantic";
 import type { DormantMatchItem } from "./blocks";
@@ -19,7 +20,18 @@ function sanitizeDormantCopy(raw: string | null | undefined): string {
 /** Planner receives query/reference only. Stored evidence is displayed locally, not sent for synthesis. */
 export async function runMemoryQuery(question: string) {
   const block = await memoryQuery(question, new Date().toISOString(), {
-    planner: { plan: generateText },
+    planner: {
+      async plan(instructions, input) {
+        try {
+          const reply = await generateJsonObject(instructions, input);
+          const check = parsePlan(reply, question);
+          if (check.state !== "invalid") return reply;
+        } catch {
+          // Fall back cleanly to deterministic local resurface plan when Groq is unavailable.
+        }
+        return JSON.stringify(buildFallbackResurfacePlan(question));
+      },
+    },
     reader: postgresRetrievalReader(sql),
     async labels(ids) {
       if (!ids.length) return [];

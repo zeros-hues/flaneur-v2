@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type postgres from "postgres";
+import { schedulePersonSynthesis } from "../processing/person-synthesis";
 
 export type AttentionTier = "stamped" | "dormant";
 
@@ -80,6 +81,10 @@ export async function promoteMemoryWithOptionalNote(
         ${`promote-note-v1:${existing.id}:${observationId}`}
       )
     `;
+  }
+
+  if (existing.kind === "person" && (promo.promoted || Boolean(observationId))) {
+    await schedulePersonSynthesis(sql, existing.id);
   }
 
   return {

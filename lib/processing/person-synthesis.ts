@@ -623,3 +623,59 @@ export function personSynthesisWorker(
 
   return { claim, renew, complete, fail, processOne };
 }
+
+export interface PersonSynthesisBatchOptions {
+  maxJobs?: number;
+  maxRuntimeMs?: number;
+  leaseDurationMs?: number;
+  personIds?: string[];
+  signal?: AbortSignal;
+}
+
+export interface PersonSynthesisBatchReport {
+  processed: number;
+  succeeded: number;
+  stale: number;
+  retryOrFailed: number;
+  stopReason: "idle" | "max_jobs" | "max_runtime" | "aborted";
+}
+
+/**
+ * Drains queued `enrich:object:<personId>` Holistic Person Synthesis jobs in a bounded batch.
+ * Safe to invoke alongside `runCaptureCycle` or from the dedicated `worker:synthesis` runner.
+ */
+export async function runPersonSynthesisBatch(
+  connection: ReturnType<typeof postgres>,
+  providers: PersonSynthesisProviders = livePersonSynthesisProviders,
+  options: PersonSynthesisBatchOptions = {},
+): Promise<PersonSynthesisBatchReport> {
+  const maxJobs = Math.max(1, options.maxJobs ?? 5);
+  const maxRuntimeMs = Math.max(1_000, options.maxRuntimeMs ?? 30_000);
+  const leaseDurationMs = Math.max(10_000, options.leaseDurationMs ?? 120_000);
+  const worker = personSynthesisWorker(connection, providers, options.personIds);
+
+  const startedAt = Date.now();
+  let processed = 0;
+  let succeeded = 0;
+  let stale = 0;
+  let retryOrFailed = 0;
+
+  while (processed < maxJobs) {
+    if (options.signal?.aborted) {
+      return { processed, succeeded, stale, retryOrFailed, stopReason: "aborted" };
+    }
+    if (Date.now() - startedAt >= maxRuntimeMs) {
+      return { processed, succeeded, stale, retryOrFailed, stopReason: "max_runtime" };
+    }
+    const outcome = await worker.processOne(leaseDurationMs);
+    if (outcome === "idle") {
+      return { processed, succeeded, stale, retryOrFailed, stopReason: "idle" };
+    }
+    processed += 1;
+    if (outcome === "succeeded") succeeded += 1;
+    else if (outcome === "stale") stale += 1;
+    else retryOrFailed += 1;
+  }
+
+  return { processed, succeeded, stale, retryOrFailed, stopReason: "max_jobs" };
+}

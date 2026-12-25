@@ -5,6 +5,7 @@
   "scripts": {
     "capture:dev": "node scripts/capture/dev.mjs",
     "worker:capture": "node scripts/processing/capture.mjs",
+    "worker:synthesis": "node scripts/processing/synthesis.mjs",
     "worker:parse": "node scripts/processing/run.mjs",
     "auth:setup": "node scripts/auth/setup-owner.mjs",
     "auth:status": "node scripts/auth/status-owner.mjs",

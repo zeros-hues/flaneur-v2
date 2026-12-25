@@ -2,6 +2,7 @@ import type postgres from "postgres";
 import { promoteToStamped } from "../memory/attention-tier";
 import type { UserNoteStore } from "./authoring";
 import { withDependencyTransaction,invalidateDependencies } from "../processing/postgres-dependencies";
+import { schedulePersonSynthesis } from "../processing/person-synthesis";
 
 export function postgresUserNoteStore(connection:ReturnType<typeof postgres>):UserNoteStore{
   return {transaction(personId,work){
@@ -23,7 +24,10 @@ export function postgresUserNoteStore(connection:ReturnType<typeof postgres>):Us
         await sql`insert into public.observation(id,subject_id,truth_layer,semantic_role,body_text,support_status,origin_key)
           values(${note.id},${note.personId},'user','note',${note.body},'verified',${note.originKey})`;
       },
-      async invalidate(id){await invalidateDependencies(sql,context,id);},
+      async invalidate(id){
+        await invalidateDependencies(sql,context,id);
+        await schedulePersonSynthesis(sql, personId);
+      },
     }));
   }};
 }

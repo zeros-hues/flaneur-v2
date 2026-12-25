@@ -55,7 +55,7 @@ export const SCORING_CONFIG: ScoringConfig = {
     minSemanticFloor: 0.50,
     conceptMatchFloor: 0.80,
     minQualificationScore: 0.40,
-    weakSemanticFloor: 0.65,
+    weakSemanticFloor: 0.67,
     weakLexicalFloor: 0.15,
   },
   diversity: {
