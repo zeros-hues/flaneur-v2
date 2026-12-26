@@ -47,11 +47,21 @@ export interface ImportBatchSummary {
   errors: ConnectionCsvParseError[];
 }
 
+export interface ImportConnectionsProgress {
+  chunkIndex: number;
+  totalChunks: number;
+  processed: number;
+  totalRows: number;
+  insertedCount: number;
+  skippedCount: number;
+}
+
 export interface ImportConnectionsOptions {
   fileName?: string | null;
   chunkSize?: number;
   dryRun?: boolean;
   now?: Date;
+  onProgress?: (progress: ImportConnectionsProgress) => void;
 }
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -455,6 +465,15 @@ export async function importConnectionsCsv(
             last_cursor = ${offset + chunk.length}
         where id = ${batchId}
       `;
+
+      options.onProgress?.({
+        chunkIndex: chunksProcessed,
+        totalChunks: Math.ceil(parsed.rows.length / chunkSize),
+        processed: offset + chunk.length,
+        totalRows: parsed.rows.length,
+        insertedCount,
+        skippedCount,
+      });
     }
 
     const finalStatus = runtimeErrors.length > 0 ? "partial" : "completed";

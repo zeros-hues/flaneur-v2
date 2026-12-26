@@ -1,6 +1,12 @@
 import type postgres from "postgres";
 import { EMBEDDING_MODEL } from "../enrich/config";
 import { embed, isDailyQuotaError, toVectorLiteral, type EmbedTask } from "../enrich/gemini";
+import {
+  DORMANT_POST_SYNTHESIS_FIELD_KEY,
+  dormantPostSynthesisEmbeddingText,
+  dormantPostSynthesisSchema,
+  type DormantPostSynthesis,
+} from "./synthesis-prompts";
 
 export const DEFAULT_DORMANT_EMBED_BATCH_SIZE = 80;
 export const MAX_DORMANT_EMBED_BATCH_SIZE = 100;
@@ -22,6 +28,7 @@ export interface DormantArtifactEmbedRow {
   authorHeadline: string | null;
   hashtags: string[] | null;
   sourceUrl: string;
+  synthesisValue?: unknown;
 }
 
 export interface DormantEmbedCursor {
@@ -39,6 +46,12 @@ export interface DormantBatchEmbedOptions {
   embedFn?: (texts: string[], task: EmbedTask) => Promise<number[][]>;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
+  onProgress?: (progress: {
+    kind: "person" | "artifact";
+    batchesExecuted: number;
+    embeddedPeople: number;
+    embeddedArtifacts: number;
+  }) => void;
 }
 
 export interface DormantBatchEmbedResult {
@@ -74,6 +87,26 @@ export function dormantPersonEmbeddingText(row: DormantPersonEmbedRow): string {
 
 /** Builds a compact, high-signal embedding document for a dormant imported saved post. */
 export function dormantArtifactEmbeddingText(row: DormantArtifactEmbedRow): string {
+  if (row.synthesisValue && typeof row.synthesisValue === "object") {
+    const raw = row.synthesisValue as Record<string, unknown>;
+    const parsed = dormantPostSynthesisSchema.safeParse({
+      one_line_thesis: raw.one_line_thesis,
+      post_archetype: raw.post_archetype,
+      concrete_entities: raw.concrete_entities,
+      concepts_and_domains: raw.concepts_and_domains,
+      actionable_takeaways: raw.actionable_takeaways,
+      inferred_utility: raw.inferred_utility,
+    });
+    if (parsed.success) {
+      return dormantPostSynthesisEmbeddingText({
+        authorHeadline: row.authorHeadline,
+        bodyText: row.bodyText,
+        hashtags: row.hashtags,
+        synthesis: parsed.data as DormantPostSynthesis,
+      });
+    }
+  }
+
   const parts: string[] = [];
   if (row.authorHeadline?.trim()) parts.push(row.authorHeadline.trim());
   if (row.bodyText?.trim()) parts.push(row.bodyText.trim());
@@ -231,6 +264,12 @@ export async function runDormantBatchEmbed(
 
       resumeCursor.personAfterId = lastSeenId;
       batchesExecuted++;
+      options.onProgress?.({
+        kind: "person",
+        batchesExecuted,
+        embeddedPeople,
+        embeddedArtifacts,
+      });
       if (rows.length < batchSize) break;
     }
   }
@@ -241,12 +280,25 @@ export async function runDormantBatchEmbed(
       const afterId = resumeCursor.artifactAfterId ?? ZERO_UUID;
       const rows = await connection<DormantArtifactEmbedRow[]>`
         select a.id, a.body_text as "bodyText", a.author_headline_snapshot as "authorHeadline",
-               a.hashtags, a.source_url as "sourceUrl"
+               a.hashtags, a.source_url as "sourceUrl",
+               synth.structured_value as "synthesisValue"
         from public.artifact a
         join public.object_ref r on r.id = a.id
           and r.kind = 'artifact'
           and r.archived_at is null
           and r.attention_tier = 'dormant'
+        left join lateral (
+          select o.structured_value
+          from public.observation o
+          join public.object_ref orf on orf.id = o.id and orf.archived_at is null
+          where o.subject_id = a.id
+            and o.field_key = ${DORMANT_POST_SYNTHESIS_FIELD_KEY}
+            and o.truth_layer = 'inferred'
+            and not exists (select 1 from public.observation newer where newer.supersedes_id = o.id)
+            and not exists (select 1 from public.observation_review rv where rv.observation_id = o.id and rv.decision = 'rejected')
+          order by o.recorded_at desc, o.id desc
+          limit 1
+        ) synth on true
         where a.item_embedding is null
           and a.id > ${afterId}::uuid
           and not exists (select 1 from public.object_alias al where al.former_object_id = a.id)
@@ -312,6 +364,12 @@ export async function runDormantBatchEmbed(
 
       resumeCursor.artifactAfterId = lastSeenId;
       batchesExecuted++;
+      options.onProgress?.({
+        kind: "artifact",
+        batchesExecuted,
+        embeddedPeople,
+        embeddedArtifacts,
+      });
       if (rows.length < batchSize) break;
     }
   }

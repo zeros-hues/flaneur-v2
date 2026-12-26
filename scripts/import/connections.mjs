@@ -1,8 +1,9 @@
 // CLI entrypoint for bulk-importing LinkedIn Connections.csv into the Dormant Substratum.
 // Usage: node scripts/import/connections.mjs <path/to/Connections.csv> [--dry-run] [--chunk-size=40]
+import AdmZip from "adm-zip";
 import * as esbuild from "esbuild";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import postgres from "postgres";
 
@@ -44,11 +45,37 @@ await esbuild.build({
 });
 
 const { importConnectionsCsv } = await import(pathToFileURL(outfile).href);
-const csvText = readFileSync(resolve(filePath), "utf8");
+const resolvedPath = resolve(filePath);
+const stats = statSync(resolvedPath);
+let csvText;
+let displayFileName = basename(resolvedPath);
+if (stats.isDirectory()) {
+  const entries = readdirSync(resolvedPath);
+  const match = entries.find((name) => /^connections\.csv$/i.test(name));
+  if (!match) {
+    console.error(`Connections.csv was not found inside directory: ${resolvedPath}`);
+    process.exit(1);
+  }
+  csvText = readFileSync(join(resolvedPath, match), "utf8");
+  displayFileName = match;
+} else if (resolvedPath.toLowerCase().endsWith(".zip")) {
+  const zip = new AdmZip(resolvedPath);
+  const entry = zip
+    .getEntries()
+    .find((e) => !e.isDirectory && /(^|\/)connections\.csv$/i.test(e.entryName));
+  if (!entry) {
+    console.error("Connections.csv was not found inside the ZIP archive.");
+    process.exit(1);
+  }
+  csvText = entry.getData().toString("utf8");
+  displayFileName = basename(entry.entryName);
+} else {
+  csvText = readFileSync(resolvedPath, "utf8");
+}
 
 if (dryRun) {
   const summary = await importConnectionsCsv(null, csvText, {
-    fileName: basename(filePath),
+    fileName: displayFileName,
     chunkSize,
     dryRun: true,
   });
@@ -65,9 +92,14 @@ if (!databaseUrl) {
 const sql = postgres(databaseUrl, { max: 2 });
 try {
   const summary = await importConnectionsCsv(sql, csvText, {
-    fileName: basename(filePath),
+    fileName: displayFileName,
     chunkSize,
     dryRun: false,
+    onProgress({ chunkIndex, totalChunks, processed, totalRows, insertedCount, skippedCount }) {
+      console.log(
+        `[${chunkIndex}/${totalChunks}] ${processed}/${totalRows} · inserted ${insertedCount} · skipped ${skippedCount}`,
+      );
+    },
   });
   console.log(JSON.stringify(summary, null, 2));
 } finally {

@@ -62,15 +62,6 @@ function normalizeConceptLabel(label: string): string {
   return label.normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
 }
 
-function normalizeSlug(name: string): string {
-  return name
-    .normalize('NFKC')
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
 export function semanticFingerprint(input: SemanticInput, kind: 'index' | 'enrich') {
   const base =
     kind === 'index' && input.significance
@@ -250,51 +241,22 @@ export async function applyArtifactSignificance(
         'supports',${ARTIFACT_SIGNIFICANCE_PROMPT_VERSION}) on conflict do nothing`;
   }
 
-  // Persist suggested_entities strictly as `state = 'candidate'` relationships (NEVER auto-promoted to 'active')
+  // Persist concept `suggested_entities` strictly as `state = 'candidate'` `mentions_concept` relationships
+  // (NEVER auto-promoted to 'active'). Person and organisation mentions remain strictly inside the
+  // `synthesis:artifact_significance_v1` observation's `structured_value` so LLM inference never
+  // collides with owner-reviewed `authored_by` edges or violates `0008_artifact_evidence_support.sql`
+  // endpoint-kind constraints (`relevant_to` targets `encounter` only).
   for (const entity of sig.suggested_entities) {
-    if (entity.kind === 'concept') {
-      const label = normalizeConceptLabel(entity.name);
-      const vector = conceptVectors.get(label);
-      if (!label || !vector) continue;
-      const conceptId = await ensureConcept(sql, label, vector);
-      if (!conceptId) continue;
-      const relOrigin = `${ARTIFACT_SIGNIFICANCE_FIELD_KEY}:rel:${current.artifactId}:mentions_concept:${conceptId}`;
-      await sql`insert into public.relationship(id,from_object_id,to_object_id,predicate,state,origin_key)
-        values(${migrationId(relOrigin)},${current.artifactId},${conceptId},'mentions_concept','candidate',${relOrigin})
-        on conflict do nothing`;
-    } else if (entity.kind === 'organisation') {
-      const slug = normalizeSlug(entity.name);
-      const lowerName = entity.name.normalize('NFKC').toLowerCase().trim();
-      const orgs = await sql<{ id: string }[]>`
-        select o.id from public.organisation o
-        join public.object_ref r on r.id=o.id and r.archived_at is null
-        where (lower(o.display_name)=${lowerName} or (${slug.length > 0} and o.slug=${slug}))
-          and not exists(select 1 from public.object_alias a where a.former_object_id=o.id)
-        limit 2`;
-      if (orgs.length === 1) {
-        const orgId = orgs[0]!.id;
-        const relOrigin = `${ARTIFACT_SIGNIFICANCE_FIELD_KEY}:rel:${current.artifactId}:relevant_to:${orgId}`;
-        await sql`insert into public.relationship(id,from_object_id,to_object_id,predicate,state,origin_key)
-          values(${migrationId(relOrigin)},${current.artifactId},${orgId},'relevant_to','candidate',${relOrigin})
-          on conflict do nothing`;
-      }
-    } else if (entity.kind === 'person') {
-      // Never fabricate new Person rows from LLM output; link strictly as candidate only on unique existing name match.
-      const lowerName = entity.name.normalize('NFKC').toLowerCase().trim();
-      const people = await sql<{ id: string }[]>`
-        select p.id from public.person p
-        join public.object_ref r on r.id=p.id and r.archived_at is null
-        where lower(p.name)=${lowerName}
-          and not exists(select 1 from public.object_alias a where a.former_object_id=p.id)
-        limit 2`;
-      if (people.length === 1) {
-        const personId = people[0]!.id;
-        const relOrigin = `${ARTIFACT_SIGNIFICANCE_FIELD_KEY}:rel:${current.artifactId}:relevant_to:${personId}`;
-        await sql`insert into public.relationship(id,from_object_id,to_object_id,predicate,state,origin_key)
-          values(${migrationId(relOrigin)},${current.artifactId},${personId},'relevant_to','candidate',${relOrigin})
-          on conflict do nothing`;
-      }
-    }
+    if (entity.kind !== 'concept') continue;
+    const label = normalizeConceptLabel(entity.name);
+    const vector = conceptVectors.get(label);
+    if (!label || !vector) continue;
+    const conceptId = await ensureConcept(sql, label, vector);
+    if (!conceptId) continue;
+    const relOrigin = `${ARTIFACT_SIGNIFICANCE_FIELD_KEY}:rel:${current.artifactId}:mentions_concept:${conceptId}`;
+    await sql`insert into public.relationship(id,from_object_id,to_object_id,predicate,state,origin_key)
+      values(${migrationId(relOrigin)},${current.artifactId},${conceptId},'mentions_concept','candidate',${relOrigin})
+      on conflict do nothing`;
   }
 
   return { observationId, supersededId };

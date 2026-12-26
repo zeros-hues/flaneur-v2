@@ -171,13 +171,13 @@ test("P0-03/P1-11: applyArtifactSignificance writes relevant_to instead of autho
     conceptVectors: new Map([["spatial ui", unitVec(2)]]),
   });
 
-  assert.equal(insertedPredicates.length, 3);
+  assert.equal(insertedPredicates.length, 1, "Only concept entities insert mentions_concept candidate edges");
   for (const row of insertedPredicates) {
     assert.doesNotMatch(row.sqlText, /'authored_by'/, "LLM significance must never write authored_by predicate");
+    assert.doesNotMatch(row.sqlText, /'relevant_to'/, "relevant_to targets encounter only under 0008 trigger");
+    assert.match(row.sqlText, /'mentions_concept'/);
     assert.match(row.sqlText, /'candidate'/);
   }
-  const relevantRows = insertedPredicates.filter((r) => r.sqlText.includes("'relevant_to'"));
-  assert.equal(relevantRows.length, 2, "Organisation and Person suggested entities must use relevant_to");
 
   const semanticSrc = read("lib/processing/capture-semantic.ts");
   assert.match(semanticSrc, /rev\.decision\s*=\s*'rejected'/);

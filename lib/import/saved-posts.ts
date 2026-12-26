@@ -17,6 +17,7 @@ export const savedPostImportItemSchema = z
     authorHeadline: z.string().trim().nullable().optional(),
     bodyText: z.string().trim().min(1).max(40_000),
     publishedAt: z.string().trim().nullable().optional(),
+    savedAt: z.string().trim().nullable().optional(),
     postType: z.string().trim().max(80).nullable().optional(),
     hashtags: z.array(z.string().trim().min(1).max(100)).max(50).optional(),
   })
@@ -48,11 +49,21 @@ export interface SavedPostsImportSummary {
   errors: Array<{ row: number; reason: string }>;
 }
 
+export interface SavedPostsImportProgress {
+  chunkIndex: number;
+  totalChunks: number;
+  processed: number;
+  totalRows: number;
+  insertedCount: number;
+  skippedCount: number;
+}
+
 export interface ImportSavedPostsOptions {
   fileName?: string | null;
   chunkSize?: number;
   dryRun?: boolean;
   now?: Date;
+  onProgress?: (progress: SavedPostsImportProgress) => void;
 }
 
 /**
@@ -107,11 +118,23 @@ export function resolveSavedPostIdentity(item: Pick<SavedPostImportItem, "urn" |
   };
 }
 
+function parseIsoOrLinkedinDate(raw: string | null | undefined): Date | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  // LinkedIn CSV uses "YYYY-MM-DD HH:MM:SS" in UTC without a trailing Z.
+  const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(trimmed)
+    ? `${trimmed.replace(" ", "T")}Z`
+    : trimmed;
+  const parsed = Date.parse(normalized);
+  if (Number.isNaN(parsed)) return null;
+  return new Date(parsed);
+}
+
 function parsePublishedAt(raw: string | null | undefined): { publishedAt: Date | null; precision: "absent" | "day" } {
-  if (!raw) return { publishedAt: null, precision: "absent" };
-  const parsed = Date.parse(raw);
-  if (Number.isNaN(parsed)) return { publishedAt: null, precision: "absent" };
-  return { publishedAt: new Date(parsed), precision: "day" };
+  const date = parseIsoOrLinkedinDate(raw);
+  if (!date) return { publishedAt: null, precision: "absent" };
+  return { publishedAt: date, precision: "day" };
 }
 
 function normalizeHashtags(hashtags: string[] | undefined): string[] {
@@ -194,91 +217,111 @@ export async function importSavedPosts(
   let insertedCount = 0;
   let skippedCount = 0;
   let chunksProcessed = 0;
+  const totalChunks = Math.ceil(validItems.length / chunkSize);
 
   try {
     for (let offset = 0; offset < validItems.length; offset += chunkSize) {
       const chunk = validItems.slice(offset, offset + chunkSize);
-      const chunkResult = await connection.begin(async (tx) => {
-        let chunkInserted = 0;
-        let chunkSkipped = 0;
+      const runChunk = async () =>
+        connection.begin(async (tx) => {
+          let chunkInserted = 0;
+          let chunkSkipped = 0;
 
-        for (const { item, identity } of chunk) {
-          const [existingIdentity] = await tx<{ objectId: string }[]>`
-            select object_id as "objectId"
-            from public.source_identity
-            where adapter_id = ${identity.adapterId}
-              and identity_kind = ${identity.identityKind}
-              and external_key = ${identity.externalKey}
-            limit 1
-          `;
-
-          let existingArtifactId = existingIdentity?.objectId ?? null;
-          if (!existingArtifactId) {
-            const [existingArtifact] = await tx<{ id: string }[]>`
-              select id from public.artifact
-              where migration_key = ${identity.migrationKey}
-                 or (${identity.urn}::text is not null and urn = ${identity.urn})
+          for (const { item, identity } of chunk) {
+            const [existingIdentity] = await tx<{ objectId: string }[]>`
+              select object_id as "objectId"
+              from public.source_identity
+              where adapter_id = ${identity.adapterId}
+                and identity_kind = ${identity.identityKind}
+                and external_key = ${identity.externalKey}
               limit 1
             `;
-            existingArtifactId = existingArtifact?.id ?? null;
+
+            let existingArtifactId = existingIdentity?.objectId ?? null;
+            if (!existingArtifactId) {
+              const [existingArtifact] = await tx<{ id: string }[]>`
+                select id from public.artifact
+                where migration_key = ${identity.migrationKey}
+                   or (${identity.urn}::text is not null and urn = ${identity.urn})
+                limit 1
+              `;
+              existingArtifactId = existingArtifact?.id ?? null;
+            }
+
+            if (existingArtifactId) {
+              chunkSkipped++;
+              continue;
+            }
+
+            const artifactId = randomUUID();
+            const { publishedAt, precision } = parsePublishedAt(item.publishedAt);
+            const capturedAt = parseIsoOrLinkedinDate(item.savedAt) ?? now;
+            const authorSnapshot =
+              item.authorName && item.authorHeadline
+                ? `${item.authorName} · ${item.authorHeadline}`
+                : item.authorHeadline ?? item.authorName ?? null;
+            const hashtags = normalizeHashtags(item.hashtags);
+
+            await tx`
+              insert into public.object_ref (id, kind, attention_tier)
+              values (${artifactId}, 'artifact', 'dormant')
+            `;
+            await tx`
+              insert into public.artifact (
+                id, type, source_url, urn, migration_key,
+                published_at, published_precision, post_type, body_text,
+                hashtags, author_headline_snapshot, captured_at, last_captured_at
+              ) values (
+                ${artifactId},
+                ${identity.type},
+                ${identity.sourceUrl},
+                ${identity.urn},
+                ${identity.migrationKey},
+                ${publishedAt},
+                ${precision},
+                ${item.postType ?? null},
+                ${item.bodyText},
+                ${hashtags},
+                ${authorSnapshot},
+                ${capturedAt},
+                ${now}
+              )
+            `;
+            await tx`
+              insert into public.source_identity (
+                object_id, adapter_id, identity_kind, external_key, canonical_url, resolution_layer
+              ) values (
+                ${artifactId},
+                ${identity.adapterId},
+                ${identity.identityKind},
+                ${identity.externalKey},
+                ${identity.sourceUrl},
+                'extracted'
+              )
+            `;
+
+            chunkInserted++;
           }
 
-          if (existingArtifactId) {
-            chunkSkipped++;
-            continue;
-          }
+          return { chunkInserted, chunkSkipped };
+        });
 
-          const artifactId = randomUUID();
-          const { publishedAt, precision } = parsePublishedAt(item.publishedAt);
-          const authorSnapshot =
-            item.authorName && item.authorHeadline
-              ? `${item.authorName} · ${item.authorHeadline}`
-              : item.authorHeadline ?? item.authorName ?? null;
-          const hashtags = normalizeHashtags(item.hashtags);
-
-          await tx`
-            insert into public.object_ref (id, kind, attention_tier)
-            values (${artifactId}, 'artifact', 'dormant')
-          `;
-          await tx`
-            insert into public.artifact (
-              id, type, source_url, urn, migration_key,
-              published_at, published_precision, post_type, body_text,
-              hashtags, author_headline_snapshot, captured_at, last_captured_at
-            ) values (
-              ${artifactId},
-              ${identity.type},
-              ${identity.sourceUrl},
-              ${identity.urn},
-              ${identity.migrationKey},
-              ${publishedAt},
-              ${precision},
-              ${item.postType ?? null},
-              ${item.bodyText},
-              ${hashtags},
-              ${authorSnapshot},
-              ${now},
-              ${now}
-            )
-          `;
-          await tx`
-            insert into public.source_identity (
-              object_id, adapter_id, identity_kind, external_key, canonical_url, resolution_layer
-            ) values (
-              ${artifactId},
-              ${identity.adapterId},
-              ${identity.identityKind},
-              ${identity.externalKey},
-              ${identity.sourceUrl},
-              'extracted'
-            )
-          `;
-
-          chunkInserted++;
+      let chunkResult: { chunkInserted: number; chunkSkipped: number };
+      for (let attempt = 0; ; attempt++) {
+        try {
+          chunkResult = await runChunk();
+          break;
+        } catch (err) {
+          const code = err && typeof err === "object" && "code" in err ? String(err.code) : "";
+          const transient =
+            code === "CONNECTION_CLOSED" ||
+            code === "CONNECTION_ENDED" ||
+            code === "ECONNRESET" ||
+            code === "ETIMEDOUT";
+          if (!transient || attempt >= 2) throw err;
+          await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
         }
-
-        return { chunkInserted, chunkSkipped };
-      });
+      }
 
       insertedCount += chunkResult.chunkInserted;
       skippedCount += chunkResult.chunkSkipped;
@@ -291,6 +334,15 @@ export async function importSavedPosts(
             last_cursor = ${offset + chunk.length}
         where id = ${batchId}
       `;
+
+      options.onProgress?.({
+        chunkIndex: chunksProcessed,
+        totalChunks,
+        processed: offset + chunk.length,
+        totalRows: validItems.length,
+        insertedCount,
+        skippedCount,
+      });
     }
 
     const finalStatus = errors.length > 0 ? "partial" : "completed";

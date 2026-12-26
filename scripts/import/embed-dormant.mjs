@@ -1,5 +1,6 @@
 // CLI entrypoint for batched, RPM-paced Gemini embedding of Dormant Substratum records.
-// Usage: node scripts/import/embed-dormant.mjs [--target=both|person|artifact] [--batch-size=80] [--rpm=30] [--max-batches=N] [--dry-run] [--after-person=<uuid>] [--after-artifact=<uuid>]
+// Defaults to --batch-size=45 --rpm=2 (~90 items/min) to stay cleanly under Gemini Free Tier's 100 items/min cap.
+// Usage: node scripts/import/embed-dormant.mjs [--target=both|person|artifact] [--batch-size=45] [--rpm=2] [--max-batches=N] [--dry-run] [--after-person=<uuid>] [--after-artifact=<uuid>]
 import * as esbuild from "esbuild";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -20,8 +21,8 @@ const args = process.argv.slice(2);
 const flag = (prefix) => args.find((arg) => arg.startsWith(`${prefix}=`))?.slice(prefix.length + 1);
 
 const target = flag("--target") ?? "both";
-const batchSize = flag("--batch-size") ? Number(flag("--batch-size")) : undefined;
-const requestsPerMinute = flag("--rpm") ? Number(flag("--rpm")) : undefined;
+const batchSize = flag("--batch-size") ? Number(flag("--batch-size")) : 45;
+const requestsPerMinute = flag("--rpm") ? Number(flag("--rpm")) : 2;
 const maxBatches = flag("--max-batches") ? Number(flag("--max-batches")) : undefined;
 const personAfterId = flag("--after-person") ?? null;
 const artifactAfterId = flag("--after-artifact") ?? null;
@@ -50,8 +51,11 @@ await esbuild.build({
 });
 
 const { runDormantBatchEmbed } = await import(pathToFileURL(outfile).href);
-const sql = postgres(databaseUrl, { max: 2 });
+const sql = postgres(databaseUrl, { max: 2, idle_timeout: 20, max_lifetime: 300 });
 try {
+  console.log(
+    `[flaneur] Embedding dormant ${target} (batchSize=${batchSize}, rpm=${requestsPerMinute}, ~${batchSize * requestsPerMinute} items/min)...`,
+  );
   const result = await runDormantBatchEmbed(sql, {
     target,
     batchSize,
@@ -59,6 +63,11 @@ try {
     maxBatches,
     dryRun,
     cursor: { personAfterId, artifactAfterId },
+    onProgress({ kind, batchesExecuted, embeddedPeople, embeddedArtifacts }) {
+      console.log(
+        `[batch ${batchesExecuted}] (${kind}) embedded ${embeddedPeople} people · ${embeddedArtifacts} artifacts`,
+      );
+    },
   });
   console.log(JSON.stringify(result, null, 2));
 } finally {

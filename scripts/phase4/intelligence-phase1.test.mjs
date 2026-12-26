@@ -390,10 +390,12 @@ test("applyArtifactSignificance persists inferred/partial observation and writes
   assert.match(insertedObs[0].sqlText, /'inferred','summary'/);
   assert.match(insertedObs[0].sqlText, /'partial'/);
   assert.equal(createdPeople.length, 0, "LLM must never fabricate new person rows");
-  assert.equal(insertedRels.length, 3, "Concept + matched org + matched existing person only");
+  assert.equal(insertedRels.length, 1, "Only concept suggested_entities write mentions_concept candidate relationships");
   for (const rel of insertedRels) {
+    assert.match(rel.sqlText, /'mentions_concept'/);
     assert.match(rel.sqlText, /'candidate'/, "Every LLM-suggested relationship must stay strictly state='candidate'");
     assert.doesNotMatch(rel.sqlText, /'active'/);
+    assert.doesNotMatch(rel.sqlText, /'authored_by'/);
   }
 });
 
